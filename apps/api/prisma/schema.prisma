@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  STAFF
+  ADMIN
+}
+enum PublicationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  passwordHash String? @map("password_hash")
+  role Role
+  active Boolean @default(false)
+  staff AcademicStaff?
+  reviews PublicationReview[]
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("users")
+}
+model Faculty {
+  id String @id @default(uuid())
+  name String @unique
+  departments Department[]
+  @@map("faculties")
+}
+model Department {
+  id String @id @default(uuid())
+  name String
+  facultyId String @map("faculty_id")
+  faculty Faculty @relation(fields: [facultyId], references: [id])
+  staff AcademicStaff[]
+  @@unique([facultyId, name])
+  @@map("departments")
+}
+model AcademicStaff {
+  id String @id @default(uuid())
+  userId String @unique @map("user_id")
+  user User @relation(fields: [userId], references: [id])
+  staffCode String @unique @map("staff_code")
+  fullName String @map("full_name")
+  departmentId String @map("department_id")
+  department Department @relation(fields: [departmentId], references: [id])
+  academicRank String @map("academic_rank")
+  biography String?
+  photoUrl String? @map("photo_url")
+  orcid String?
+  scholarUrl String? @map("scholar_url")
+  publicEmail Boolean @default(false) @map("public_email")
+  qualifications Qualification[]
+  authorships PublicationAuthor[]
+  interests StaffResearchInterest[]
+  submissions Publication[]
+  @@map("academic_staff")
+}
+model Qualification {
+  id String @id @default(uuid())
+  staffId String @map("staff_id")
+  staff AcademicStaff @relation(fields: [staffId], references: [id])
+  degree String
+  institution String
+  year Int
+  @@map("qualifications")
+}
+model Publication {
+  id String @id @default(uuid())
+  title String
+  abstract String
+  type String
+  year Int
+  venue String
+  doi String? @unique
+  url String?
+  keywords String[] @default([])
+  status PublicationStatus @default(PENDING)
+  submittedById String @map("submitted_by_id")
+  submittedBy AcademicStaff @relation(fields: [submittedById], references: [id])
+  authors PublicationAuthor[]
+  researchAreas PublicationResearchArea[]
+  reviews PublicationReview[]
+  embedding ResearchEmbedding?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@index([status, year])
+  @@map("publications")
+}
+model PublicationAuthor {
+  id String @id @default(uuid())
+  publicationId String @map("publication_id")
+  publication Publication @relation(fields: [publicationId], references: [id])
+  staffId String? @map("staff_id")
+  staff AcademicStaff? @relation(fields: [staffId], references: [id])
+  name String
+  position Int
+  @@unique([publicationId, position])
+  @@unique([publicationId, staffId])
+  @@map("publication_authors")
+}
+model ResearchArea {
+  id String @id @default(uuid())
+  name String @unique
+  publications PublicationResearchArea[]
+  staff StaffResearchInterest[]
+  @@map("research_areas")
+}
+model PublicationResearchArea {
+  publicationId String @map("publication_id")
+  publication Publication @relation(fields: [publicationId], references: [id])
+  areaId String @map("area_id")
+  area ResearchArea @relation(fields: [areaId], references: [id])
+  primary Boolean @default(false)
+  @@id([publicationId, areaId])
+  @@map("publication_research_areas")
+}
+model StaffResearchInterest {
+  staffId String @map("staff_id")
+  staff AcademicStaff @relation(fields: [staffId], references: [id])
+  areaId String @map("area_id")
+  area ResearchArea @relation(fields: [areaId], references: [id])
+  @@id([staffId, areaId])
+  @@map("staff_research_interests")
+}
+model ResearchEmbedding {
+  publicationId String @id @map("publication_id")
+  publication Publication @relation(fields: [publicationId], references: [id])
+  model String
+  vector Unsupported("vector(384)")?
+  @@map("research_embeddings")
+}
+model PublicationReview {
+  id String @id @default(uuid())
+  publicationId String @map("publication_id")
+  publication Publication @relation(fields: [publicationId], references: [id])
+  reviewerId String @map("reviewer_id")
+  reviewer User @relation(fields: [reviewerId], references: [id])
+  decision PublicationStatus
+  reason String?
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("publication_reviews")
+}

@@ -1,0 +1,23 @@
+{
+  "name": "aspras",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @aspras/web --filter @aspras/api dev",
+    "dev:web": "pnpm --filter @aspras/web dev",
+    "dev:api": "pnpm --filter @aspras/api dev",
+    "dev:intelligence": "bash -c 'cd apps/intelligence && .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port ${INTELLIGENCE_PORT:-8000} --reload'",
+    "dev:all": "bash scripts/dev.sh",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @aspras/api test && (cd apps/intelligence && .venv/bin/python -m pytest)",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @aspras/api db:generate",
+    "db:migrate": "pnpm --filter @aspras/api db:migrate",
+    "db:studio": "pnpm --filter @aspras/api db:studio"
+  }
+}

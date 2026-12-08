@@ -1,0 +1,28 @@
+# MVP route inventory
+
+- `/` — Academic research discovery
+- `/staff` — Academic staff
+- `/staff/[id]` — Academic profile
+- `/publications` — Publications
+- `/publications/[id]` — Publication details
+- `/login` — Sign in
+- `/forgot-password` — Forgot password
+- `/reset-password` — Reset password
+- `/activate-account` — Activate account
+- `/dashboard` — Staff dashboard
+- `/dashboard/profile` — My profile
+- `/dashboard/publications` — My publications
+- `/dashboard/publications/new` — Add publication
+- `/dashboard/publications/[id]/edit` — Edit publication
+- `/dashboard/collaborators` — Discover collaborators
+- `/dashboard/analytics` — Personal research analytics
+- `/dashboard/settings` — Settings
+- `/admin` — Admin dashboard
+- `/admin/staff` — Staff management
+- `/admin/staff/new` — Add academic staff
+- `/admin/staff/[id]` — Staff details
+- `/admin/departments` — Faculties and departments
+- `/admin/publications` — Publication management
+- `/admin/publications/[id]` — Publication review
+- `/admin/analytics` — Institutional analytics
+- `/admin/settings` — Settings

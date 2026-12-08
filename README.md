@@ -1,0 +1,213 @@
+# ASPRAS — Intelligent Academic Staff Profiling and Research Analytics System
+
+ASPRAS is a university research platform designed to centralize academic staff profiles, manage research publications, classify research interests, discover academic expertise, recommend potential research collaborators, and provide institutional research analytics.
+
+> **Current status (Phase 00 — Foundation):** This repository contains the initialized and verified monorepo foundation: 26 navigable placeholder routes, centralized Tailwind CSS v4 design tokens and foundational shadcn/ui components, an Express v5 REST API foundation (`/api/v1/health`, `/api/v1/ready`), a 12-entity Prisma schema with PostgreSQL + pgvector baseline migration, and a FastAPI intelligence service scaffold. MVP business features and authentication are intentionally deferred to subsequent phases. Do not expose this scaffold publicly or store real staff data yet.
+
+---
+
+## Approved Technology Stack
+
+- **Frontend (`apps/web`)**: Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, shadcn/ui, Lucide React, React Hook Form, Zod, TanStack Query, TanStack Table, Recharts, Sonner, Class Variance Authority, `clsx`, `tailwind-merge`, `date-fns`.
+- **Backend (`apps/api`)**: Node.js 22 LTS, Express 5, TypeScript (strict), Prisma ORM, Zod, Helmet, CORS, REST API (`/api/v1`).
+- **Intelligence Service (`apps/intelligence`)**: Python, FastAPI, Uvicorn, Pydantic, scikit-learn, sentence-transformers, NumPy, Pandas, pytest.
+- **Database & Infrastructure**: PostgreSQL 16 with `pgvector`, Docker Compose v2, pnpm workspaces, Git/GitHub.
+
+---
+
+## Architecture
+
+Responsibilities are strictly separated across three independently runnable applications:
+
+```text
+Next.js (apps/web :3000)
+   |
+   | REST API (/api/v1)
+   v
+Express (apps/api :4000)
+   |
+   |--- PostgreSQL + pgvector (:5432)
+   |
+   |--- Python FastAPI (apps/intelligence :8000)
+```
+
+- **Next.js** handles public pages, authentication UI, staff portal, and administrator portal. It communicates exclusively with Express and never accesses PostgreSQL or FastAPI directly.
+- **Express** owns authentication, authorization, validation, business logic, Prisma database access, and orchestration with FastAPI.
+- **FastAPI** handles research intelligence processing (classification, keyword extraction, embeddings, semantic search, collaborator recommendations) without automatically downloading ML models on startup.
+- **PostgreSQL + pgvector** stores relational institutional data and 384-dimensional research embeddings.
+
+---
+
+## Folder Structure
+
+```text
+aspras/
+├── apps/
+│   ├── web/              # Next.js App Router frontend (26 placeholder routes)
+│   ├── api/              # Express + TypeScript + Prisma backend
+│   └── intelligence/     # Python FastAPI intelligence service
+├── database/
+│   └── init.sql          # Enables pgvector extension on fresh container init
+├── docs/
+│   ├── architecture.md
+│   ├── design-system.md
+│   ├── roadmap.md
+│   └── routes.md
+├── scripts/
+│   ├── setup.sh          # Idempotent environment setup script (macOS)
+│   └── dev.sh            # Starts Web, API, and Intelligence with clean shutdown
+├── docker-compose.yml    # Local PostgreSQL 16 + pgvector service
+├── pnpm-workspace.yaml   # JavaScript workspace configuration (apps/web, apps/api)
+├── pnpm-lock.yaml        # Locked JS dependency graph
+├── .env.example          # Root environment variable template
+└── package.json          # Root orchestration scripts
+```
+
+---
+
+## Prerequisites (macOS)
+
+- **Node.js**: 22 LTS (`>= 22.12`)
+- **pnpm**: 10+
+- **Python**: 3.11 or 3.12 recommended (for full ML dependency compatibility)
+- **Docker Desktop**: with Docker Compose v2 (`docker compose`)
+- **Git**: 2.x
+
+---
+
+## Installation
+
+From the repository root:
+
+```bash
+bash scripts/setup.sh
+```
+
+The setup script is safe to rerun and will:
+1. Verify local prerequisites (`node`, `pnpm`, `python3`, `docker`).
+2. Create any missing local `.env` files from `.env.example` templates without overwriting existing ones.
+3. Install JavaScript workspace dependencies via `pnpm install`.
+4. Generate the Prisma client (`pnpm db:generate`).
+5. Create `apps/intelligence/.venv` (if missing) and install Python dependencies.
+
+To install only lightweight core Python dependencies during initial UI/API work:
+
+```bash
+INTELLIGENCE_REQUIREMENTS=apps/intelligence/requirements-core.txt bash scripts/setup.sh
+```
+
+---
+
+## Environment Variables
+
+Committed templates exist at:
+
+- `.env.example` (Docker Compose & shared local defaults)
+- `apps/web/.env.example` (`NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_API_URL`)
+- `apps/api/.env.example` (`NODE_ENV`, `PORT`, `WEB_ORIGIN`, `CORS_ALLOWED_ORIGINS`, `DATABASE_URL`, `INTELLIGENCE_URL`, `INTELLIGENCE_TIMEOUT_MS`)
+- `apps/intelligence/.env.example` (`APP_ENV`, `HOST`, `PORT`, `MODEL_NAME`)
+
+Never commit local `.env` files or expose server-only credentials via `NEXT_PUBLIC_` variables.
+
+---
+
+## Database Initialization
+
+Ensure Docker Desktop is running, then from the project root:
+
+```bash
+pnpm db:up
+```
+
+Verify the database container is healthy:
+
+```bash
+docker compose ps
+```
+
+Apply the baseline Prisma migration (creates all 12 core tables and enables `pgvector`):
+
+```bash
+pnpm db:migrate
+```
+
+Additional database commands:
+
+```bash
+pnpm db:generate   # Regenerate Prisma client
+pnpm db:studio     # Open Prisma Studio
+pnpm db:down       # Stop containers (preserves the postgres_data Docker volume)
+```
+
+---
+
+## Running the Applications
+
+From the repository root:
+
+```bash
+# Start Next.js and Express together
+pnpm dev
+
+# Start services individually
+pnpm dev:web
+pnpm dev:api
+pnpm dev:intelligence
+
+# Start all three services together (Next.js + Express + FastAPI)
+pnpm dev:all
+```
+
+---
+
+## Testing & Quality Checks
+
+```bash
+pnpm typecheck     # TypeScript strict checks across web and api
+pnpm lint          # ESLint across web and api
+pnpm build         # Production builds for web and api
+pnpm test          # Express API tests + Python FastAPI pytest suite
+```
+
+Verify live endpoints:
+
+```bash
+curl http://localhost:4000/api/v1/health
+curl http://localhost:4000/api/v1/ready
+curl http://127.0.0.1:8000/health
+```
+
+`GET /api/v1/ready` returns **HTTP 200** only when both PostgreSQL and FastAPI are reachable; otherwise it returns **HTTP 503** with per-dependency status.
+
+---
+
+## Local Service URLs
+
+| Service | URL | Notes |
+| --- | --- | --- |
+| Next.js Frontend | `http://localhost:3000` | Public site, `/login`, `/dashboard`, `/admin` |
+| Express API Base | `http://localhost:4000/api/v1` | REST API v1 |
+| Express Health | `http://localhost:4000/api/v1/health` | Process liveness check |
+| Express Readiness | `http://localhost:4000/api/v1/ready` | PostgreSQL + FastAPI connectivity |
+| FastAPI Intelligence | `http://127.0.0.1:8000` | Internal intelligence service |
+| FastAPI Health | `http://127.0.0.1:8000/health` | Service liveness (`model_loaded: false`) |
+| FastAPI OpenAPI Docs | `http://127.0.0.1:8000/docs` | Swagger UI |
+| PostgreSQL + pgvector | `localhost:5432` | Managed via Docker Compose |
+
+---
+
+## Troubleshooting
+
+- **Docker command not found / daemon not running**: Install [Docker Desktop for Mac](https://www.docker.com/products/docker-desktop/), launch the application, and wait until the whale icon reports Docker is running before executing `pnpm db:up`.
+- **Python 3.9 vs 3.11/3.12**: macOS ships with Python 3.9 by default. For full ML dependency compatibility (`sentence-transformers`, newer `torch`/`scikit-learn` wheels), install Python 3.11 or 3.12 (e.g., via Homebrew `brew install python@3.12` or python.org), remove `apps/intelligence/.venv`, and rerun `PYTHON_BIN=python3.12 bash scripts/setup.sh`.
+- **Port already in use**: Check processes occupying ports `3000`, `4000`, `5432`, or `8000` using `lsof -i :PORT` and adjust local `.env` values if needed.
+- **`GET /api/v1/ready` returns 503**: Expected if either PostgreSQL (`pnpm db:up`) or FastAPI (`pnpm dev:intelligence`) is not currently running. Inspect the `checks` field in the JSON response to see which dependency is down.
+
+---
+
+## Implementation Notes (Phase 00)
+
+- Preserved the provisional blue/slate palette in `apps/web/src/app/globals.css` and expanded semantic tokens (state foregrounds, shadows, monospace font) ahead of Phase 01 visual design.
+- Added foundational shadcn/ui primitives (`Button`, `Input`, `Textarea`, `Select`, `Card`, `Badge`, `Label`, `Avatar`, `Skeleton`, `Dialog`, `Table`, `Tabs`, `Tooltip`) and Sonner `<Toaster />`.
+- Preserved the 12-entity Prisma schema (`User`, `AcademicStaff`, `Faculty`, `Department`, `Qualification`, `Publication`, `PublicationAuthor`, `ResearchArea`, `PublicationResearchArea`, `StaffResearchInterest`, `ResearchEmbedding`, `PublicationReview`) with many-to-many staff authorship and `vector(384)`.
+- Added Express foundational middleware (request logging, Zod request validation, centralized error handling, standardized responses, multi-origin CORS) and ESLint configs for both `@aspras/web` and `@aspras/api`.

@@ -1,0 +1,4 @@
+export type NavItem = { label: string; href: string };
+export const publicNavigation: NavItem[] = [{label:"Home",href:"/"},{label:"Academic staff",href:"/staff"},{label:"Publications",href:"/publications"}];
+export const staffNavigation: NavItem[] = [{label:"Overview",href:"/dashboard"},{label:"My profile",href:"/dashboard/profile"},{label:"Publications",href:"/dashboard/publications"},{label:"Collaborators",href:"/dashboard/collaborators"},{label:"Analytics",href:"/dashboard/analytics"},{label:"Settings",href:"/dashboard/settings"}];
+export const adminNavigation: NavItem[] = [{label:"Overview",href:"/admin"},{label:"Staff",href:"/admin/staff"},{label:"Departments",href:"/admin/departments"},{label:"Publications",href:"/admin/publications"},{label:"Analytics",href:"/admin/analytics"},{label:"Settings",href:"/admin/settings"}];
