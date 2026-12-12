@@ -10,10 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   buildPublicStaffFilterHref,
-  PUBLIC_SEARCH_MAX_LENGTH
+  PUBLIC_STAFF_SEARCH_MAX_LENGTH,
+  type PublicStaffSearchMode
 } from "@/config/navigation";
 import { routes } from "@/config/routes";
 import type { PublicExpertiseArea, PublicFacultyCardData } from "@/features/home/types";
+import { StaffSearchMode } from "@/features/staff/components/public/staff-search-mode";
 
 export interface AcademicStaffSearchProps {
   faculties: PublicFacultyCardData[];
@@ -26,6 +28,7 @@ export function AcademicStaffSearch({
 }: AcademicStaffSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [searchMode, setSearchMode] = useState<PublicStaffSearchMode>("standard");
   const [facultyId, setFacultyId] = useState("all");
   const [departmentId, setDepartmentId] = useState("all");
 
@@ -68,6 +71,7 @@ export function AcademicStaffSearch({
     event.preventDefault();
     const href = buildPublicStaffFilterHref({
       q: query,
+      mode: searchMode,
       facultyId: facultyId === "all" ? undefined : facultyId,
       departmentId: departmentId === "all" ? undefined : departmentId
     });
@@ -82,6 +86,15 @@ export function AcademicStaffSearch({
         onSubmit={handleSubmit}
         className="space-y-3 rounded-lg border border-border bg-surface-raised p-4 shadow-xs"
       >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <StaffSearchMode value={searchMode} onChange={setSearchMode} compact />
+          <span className="text-caption text-muted-foreground">
+            {searchMode === "intelligent"
+              ? "Describe expertise, teaching, or research in natural language."
+              : "Match exact names, departments, specializations, or keywords."}
+          </span>
+        </div>
+
         <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_auto] md:items-end">
           <div className="space-y-1.5">
             <Label htmlFor="public-staff-search-input" className="text-caption font-medium">
@@ -96,9 +109,13 @@ export function AcademicStaffSearch({
                 id="public-staff-search-input"
                 type="search"
                 value={query}
-                maxLength={PUBLIC_SEARCH_MAX_LENGTH}
+                maxLength={PUBLIC_STAFF_SEARCH_MAX_LENGTH}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name, department, or expertise..."
+                placeholder={
+                  searchMode === "intelligent"
+                    ? "e.g. who teaches renewable energy systems or machine learning..."
+                    : "Search by name, department, or expertise..."
+                }
                 className="h-10 pl-9"
               />
             </div>

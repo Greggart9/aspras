@@ -1,0 +1,18 @@
+import "dotenv/config";
+import { disconnectDatabase, prisma } from "../src/config/database";
+import { createIntelligenceOrchestrator } from "../src/modules/intelligence/intelligence.orchestrator";
+
+async function main() {
+  const orchestrator = createIntelligenceOrchestrator({ prisma });
+  const summary = await orchestrator.getStatusSummary();
+  console.log(JSON.stringify(summary, null, 2));
+}
+
+main()
+  .catch((error) => {
+    console.error("Intelligence status failed:", error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await disconnectDatabase();
+  });

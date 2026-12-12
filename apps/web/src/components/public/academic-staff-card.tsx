@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import type { PublicAcademicStaffCardData } from "@/features/home/types";
+import { StaffMatchExplanation } from "@/features/staff/components/public/staff-match-explanation";
 
 export interface AcademicStaffCardProps {
   staff: PublicAcademicStaffCardData;
@@ -15,7 +16,7 @@ export function AcademicStaffCard({ staff }: AcademicStaffCardProps) {
   const hasInterests = staff.researchInterests.length > 0;
 
   return (
-    <Card className="flex h-full flex-col justify-between">
+    <Card className="flex h-full min-w-0 flex-col justify-between">
       <CardHeader className="space-y-3 pb-3">
         <div className="flex items-start gap-3">
           <UserAvatar
@@ -63,34 +64,34 @@ export function AcademicStaffCard({ staff }: AcademicStaffCardProps) {
         {hasSpecializations ? (
           <div className="space-y-1.5">
             <p className="text-caption font-medium text-muted-foreground">Specializations</p>
-            <div className="flex flex-wrap gap-1.5" aria-label="Areas of specialization">
+            <ul className="flex flex-wrap gap-1.5" role="list" aria-label="Areas of specialization">
               {staff.specializations.map((item) => (
-                <Badge key={item} variant="secondary" className="font-normal">
-                  {item}
-                </Badge>
+                <li key={item} className="min-w-0">
+                  <Badge variant="secondary" className="wrap-anywhere font-normal">{item}</Badge>
+                </li>
               ))}
               {staff.additionalSpecializationCount > 0 && (
-                <Badge variant="outline" className="font-normal">
-                  +{staff.additionalSpecializationCount} more
-                </Badge>
+                <li>
+                  <Badge variant="outline" className="font-normal">+{staff.additionalSpecializationCount} more</Badge>
+                </li>
               )}
-            </div>
+            </ul>
           </div>
         ) : hasInterests ? (
           <div className="space-y-1.5">
             <p className="text-caption font-medium text-muted-foreground">Research interests</p>
-            <div className="flex flex-wrap gap-1.5" aria-label="Research interests">
+            <ul className="flex flex-wrap gap-1.5" role="list" aria-label="Research interests">
               {staff.researchInterests.map((interest) => (
-                <Badge key={interest.id} variant="outline" className="font-normal">
-                  {interest.name}
-                </Badge>
+                <li key={interest.id} className="min-w-0">
+                  <Badge variant="outline" className="wrap-anywhere font-normal">{interest.name}</Badge>
+                </li>
               ))}
               {staff.additionalInterestCount > 0 && (
-                <Badge variant="outline" className="font-normal">
-                  +{staff.additionalInterestCount} more
-                </Badge>
+                <li>
+                  <Badge variant="outline" className="font-normal">+{staff.additionalInterestCount} more</Badge>
+                </li>
               )}
-            </div>
+            </ul>
           </div>
         ) : null}
 
@@ -103,6 +104,8 @@ export function AcademicStaffCard({ staff }: AcademicStaffCardProps) {
             </span>
           </p>
         )}
+
+        <StaffMatchExplanation items={staff.matchEvidence} />
       </CardContent>
 
       <CardFooter className="border-t border-border pt-3">

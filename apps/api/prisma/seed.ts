@@ -321,20 +321,24 @@ const QUALIFICATIONS = [
 ] as const;
 
 const RESEARCH_AREAS = [
-  { id: "60000000-0000-4000-8000-000000000001", slug: "artificial-intelligence", name: "Artificial Intelligence", description: "Machine learning, reasoning, and intelligent systems." },
-  { id: "60000000-0000-4000-8000-000000000002", slug: "software-engineering", name: "Software Engineering", description: "Software architecture, reliability, and engineering processes." },
-  { id: "60000000-0000-4000-8000-000000000003", slug: "cybersecurity", name: "Cybersecurity", description: "Cryptography, network security, and threat detection." },
-  { id: "60000000-0000-4000-8000-000000000004", slug: "data-science", name: "Data Science", description: "Statistical modeling, analytics, and large-scale data pipelines." },
-  { id: "60000000-0000-4000-8000-000000000005", slug: "computer-networks", name: "Computer Networks", description: "Communication protocols, edge networking, and telemetry." },
-  { id: "60000000-0000-4000-8000-000000000006", slug: "information-systems", name: "Information Systems", description: "Enterprise information architectures and digital governance." },
-  { id: "60000000-0000-4000-8000-000000000007", slug: "human-computer-interaction", name: "Human-Computer Interaction", description: "Usability, accessibility, and socio-technical interface design." },
-  { id: "60000000-0000-4000-8000-000000000008", slug: "cloud-computing", name: "Cloud Computing", description: "Distributed cloud infrastructure and fault-tolerant services." },
-  { id: "60000000-0000-4000-8000-000000000009", slug: "renewable-energy-systems", name: "Renewable Energy Systems", description: "Microgrids, solar integration, and power system stability." },
-  { id: "60000000-0000-4000-8000-000000000010", slug: "embedded-systems", name: "Embedded Systems", description: "Low-power hardware instrumentation and sensor nodes." },
-  { id: "60000000-0000-4000-8000-000000000011", slug: "bioinformatics", name: "Bioinformatics", description: "Computational genomics and biological sequence analysis." },
-  { id: "60000000-0000-4000-8000-000000000012", slug: "environmental-science", name: "Environmental Science", description: "Watershed ecology, climate resilience, and environmental monitoring." },
-  { id: "60000000-0000-4000-8000-000000000013", slug: "development-economics", name: "Development Economics", description: "Macroeconomic resilience, trade, and financial inclusion." },
-  { id: "60000000-0000-4000-8000-000000000014", slug: "public-policy-and-health", name: "Public Policy and Health Systems", description: "Governance, urban systems, and equitable public service delivery." }
+  { id: "60000000-0000-4000-8000-000000000001", slug: "artificial-intelligence", name: "Artificial Intelligence", description: "Intelligent computational systems, reasoning, natural language processing, computer vision, and automated decision making.", aliases: ["AI", "intelligent systems", "natural language processing", "NLP", "knowledge representation"] },
+  { id: "60000000-0000-4000-8000-000000000002", slug: "software-engineering", name: "Software Engineering", description: "Design, architecture, verification, testing, maintenance, and reliability of complex software systems.", aliases: ["software architecture", "software testing", "DevOps", "reliable software"] },
+  { id: "60000000-0000-4000-8000-000000000003", slug: "cybersecurity", name: "Cybersecurity", description: "Protection of digital systems, applications, networks, and information against vulnerabilities, unauthorized access, and cyber threats.", aliases: ["information security", "application security", "network security", "cryptography", "threat detection"] },
+  { id: "60000000-0000-4000-8000-000000000004", slug: "data-science", name: "Data Science", description: "Statistical modeling, predictive analytics, data mining, and large-scale data engineering pipelines.", aliases: ["data analytics", "statistical modeling", "big data", "data mining"] },
+  { id: "60000000-0000-4000-8000-000000000005", slug: "computer-networks", name: "Computer Networks", description: "Communication protocols, wireless and edge networking, routing architectures, and network telemetry.", aliases: ["networking", "wireless communications", "edge networking", "network protocols"] },
+  { id: "60000000-0000-4000-8000-000000000006", slug: "information-systems", name: "Information Systems", description: "Enterprise information architectures, socio-technical digital services, knowledge management, and digital governance.", aliases: ["digital governance", "enterprise systems", "knowledge graphs", "information management"] },
+  { id: "60000000-0000-4000-8000-000000000007", slug: "human-computer-interaction", name: "Human-Computer Interaction", description: "Usability engineering, digital accessibility, user experience research, and socio-technical interface design.", aliases: ["HCI", "accessibility", "usability", "UX research", "user interface design"] },
+  { id: "60000000-0000-4000-8000-000000000008", slug: "cloud-computing", name: "Cloud Computing", description: "Distributed cloud infrastructure, virtualization, container orchestration, and fault-tolerant backend services.", aliases: ["distributed systems", "cloud infrastructure", "fault tolerance", "microservices"] },
+  { id: "60000000-0000-4000-8000-000000000009", slug: "renewable-energy-systems", name: "Renewable Energy Systems", description: "Solar photovoltaic microgrids, wind energy, battery energy storage, electrical power grids, and clean energy engineering.", aliases: ["solar photovoltaic", "microgrids", "energy storage", "power systems", "electrical engineering"] },
+  { id: "60000000-0000-4000-8000-000000000010", slug: "embedded-systems", name: "Embedded Systems", description: "Low-power hardware instrumentation, microcontroller firmware, Internet of Things sensor nodes, and real-time systems.", aliases: ["IoT", "Internet of Things", "sensor networks", "microcontrollers", "hardware instrumentation"] },
+  { id: "60000000-0000-4000-8000-000000000011", slug: "bioinformatics", name: "Bioinformatics", description: "Computational genomics, biological sequence analysis, molecular modeling, and medical informatics.", aliases: ["computational biology", "genomics", "medical informatics", "DNA sequence analysis"] },
+  { id: "60000000-0000-4000-8000-000000000012", slug: "environmental-science", name: "Environmental Science", description: "Watershed ecology, climate resilience, water quality monitoring, pollution control, and ecosystem conservation.", aliases: ["ecology", "hydrology", "climate resilience", "water quality", "conservation"] },
+  { id: "60000000-0000-4000-8000-000000000013", slug: "development-economics", name: "Development Economics", description: "Macroeconomic resilience, international trade, poverty reduction, public finance, and financial inclusion.", aliases: ["economics", "financial inclusion", "macroeconomics", "policy modeling"] },
+  { id: "60000000-0000-4000-8000-000000000014", slug: "public-policy-and-health", name: "Public Policy and Health Systems", description: "Public health, epidemiology, disease surveillance, healthcare delivery, urban governance, and equitable public service policy.", aliases: ["public health", "epidemiology", "health systems", "urban governance", "immunization"] },
+  { id: "60000000-0000-4000-8000-000000000015", slug: "machine-learning", name: "Machine Learning", description: "Statistical learning algorithms, deep neural networks, supervised and unsupervised pattern recognition, and predictive modeling.", aliases: ["ML", "deep learning", "neural networks", "anomaly detection", "explainable AI"] },
+  { id: "60000000-0000-4000-8000-000000000016", slug: "financial-technology", name: "Financial Technology", description: "Digital banking, electronic payment systems, financial fraud detection, algorithmic finance, and regulatory technology.", aliases: ["FinTech", "mobile banking", "digital payments", "payment fraud"] },
+  { id: "60000000-0000-4000-8000-000000000017", slug: "agricultural-science", name: "Agricultural Science", description: "Crop production, agronomy, soil fertility, sustainable farming, precision irrigation, and food security.", aliases: ["agronomy", "crop yield", "soil science", "precision agriculture", "food security"] },
+  { id: "60000000-0000-4000-8000-000000000018", slug: "education", name: "Education", description: "Curriculum design, higher education pedagogy, formative assessment, educational technology, and student learning outcomes.", aliases: ["pedagogy", "curriculum", "higher education", "educational technology", "learning outcomes"] }
 ] as const;
 
 interface SeedAuthor {
@@ -1016,6 +1020,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<SeedSummary> {
           slug: area.slug,
           name: area.name,
           description: area.description,
+          aliases: [...area.aliases],
           isActive: true
         },
         create: {
@@ -1023,6 +1028,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<SeedSummary> {
           slug: area.slug,
           name: area.name,
           description: area.description,
+          aliases: [...area.aliases],
           isActive: true
         }
       });

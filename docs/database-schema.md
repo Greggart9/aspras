@@ -72,13 +72,20 @@ The schema contains 15 domain entities (the 12 core Phase 04 entities plus 3 Pha
 | `StaffAchievement` | `staff_achievements` | Academic awards, recognitions, certifications, memberships, and honors (`AchievementCategory`) |
 | `Publication` | `publications` | Unique research publications submitted for verification |
 | `PublicationAuthor` | `publication_authors` | Ordered internal and external authorships for each publication |
-| `ResearchArea` | `research_areas` | Controlled multidisciplinary research taxonomy |
-| `PublicationResearchArea` | `publication_research_areas` | Publication-to-research-area classifications (manual or model) |
+| `ResearchArea` | `research_areas` | Controlled multidisciplinary research taxonomy with descriptions and `aliases` (Phase 14) |
+| `ResearchAreaEmbedding` | `research_area_embeddings` | Versioned 384-d `pgvector` category embeddings for semantic classification (Phase 14) |
+| `PublicationResearchArea` | `publication_research_areas` | Effective publication-to-research-area classifications (`MANUAL` or confirmed `MODEL`, linked to classification run & confirmer) |
+| `PublicationClassificationRun` | `publication_classification_runs` | Auditable semantic classification & keyword extraction runs with taxonomy version and optimistic `review_revision` (Phase 14) |
+| `PublicationClassificationSuggestion` | `publication_classification_suggestions` | Immutable model category suggestions (`similarity_score`, `rank`) and review decisions (Phase 14) |
+| `PublicationKeywordSuggestion` | `publication_keyword_suggestions` | Source-grounded extracted keyword suggestions (`MODEL_GENERATED`) and review decisions (Phase 14) |
 | `StaffResearchInterest` | `staff_research_interests` | Academic staff research interests (manual or suggested) |
-| `ResearchEmbedding` | `research_embeddings` | Provisional `pgvector` storage for publication and staff vectors |
+| `ResearchEmbedding` | `research_embeddings` | Versioned 384-d `pgvector` storage for `ACADEMIC_PROFILE`, `PUBLICATION`, and `STAFF_RESEARCH_EXPERTISE` representations (Phase 13) |
+| `IntelligenceJob` | `intelligence_jobs` | Durable PostgreSQL lease-based processing queue for embedding generation, classification, retries, and deduplication (Phases 13–14) |
 | `PublicationReview` | `publication_reviews` | Immutable administrative verification decision history |
 
 Migration `20261001000000_phase00_10_profile_alignment` adds the `ExperienceCategory` and `AchievementCategory` enums, the `courses_taught`, `staff_experiences`, and `staff_achievements` tables (all cascading on `academic_staff` deletion with `staff_id` indexes), and the additive `specializations`, `teaching_interests`, `website_url`, `office_location`, and `public_office_location` columns on `academic_staff` without altering previously applied migrations or existing records.
+
+Migrations `20261301000000_phase13_intelligence_foundation` and `20261301000001_phase13_intelligence_constraints` extend `research_embeddings` (adding `ACADEMIC_PROFILE`, `STAFF_RESEARCH_EXPERTISE`, `EmbeddingStatus`, `model_revision`, `preprocessing_version`, `representation_version`, `normalized`, `source_generation`, `chunk_count`, `evidence_metadata`, `generated_at`, updated XOR check, and partial unique indexes) and add `intelligence_jobs` with `WHERE status = 'PENDING'` deduplication. See [intelligent-research-engine.md](intelligent-research-engine.md).
 
 ---
 
@@ -98,11 +105,11 @@ erDiagram
     AcademicStaff ||--o{ Publication : "submits"
     AcademicStaff ||--o{ PublicationAuthor : "authors"
     AcademicStaff ||--o{ StaffResearchInterest : "declares"
-    AcademicStaff ||--o| ResearchEmbedding : "has vector"
+    AcademicStaff ||--o{ ResearchEmbedding : "has vectors"
     Publication ||--o{ PublicationAuthor : "credited to"
     Publication ||--o{ PublicationResearchArea : "classified under"
     Publication ||--o{ PublicationReview : "reviewed in"
-    Publication ||--o| ResearchEmbedding : "has vector"
+    Publication ||--o{ ResearchEmbedding : "has vectors"
     ResearchArea ||--o{ PublicationResearchArea : "tags"
     ResearchArea ||--o{ StaffResearchInterest : "interests"
 

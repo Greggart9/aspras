@@ -20,7 +20,13 @@
     "db:studio": "prisma studio",
     "admin:create": "tsx scripts/create-admin.ts",
     "dev:invite-staff": "tsx scripts/invite-dev-staff.ts",
-    "auth:cleanup": "tsx scripts/cleanup-auth.ts"
+    "auth:cleanup": "tsx scripts/cleanup-auth.ts",
+    "intelligence:backfill": "tsx scripts/intelligence-backfill.ts",
+    "intelligence:status": "tsx scripts/intelligence-status.ts",
+    "intelligence:worker": "tsx scripts/intelligence-worker.ts",
+    "intelligence:taxonomy-sync": "tsx scripts/intelligence-taxonomy-sync.ts",
+    "intelligence:classify-backfill": "tsx scripts/intelligence-classify-backfill.ts",
+    "intelligence:classification-status": "tsx scripts/intelligence-classification-status.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",

@@ -43,27 +43,29 @@ export function InstitutionalStatistics({ statistics }: InstitutionalStatisticsP
       className="border-t border-border bg-surface py-10"
     >
       <PageContainer>
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="list">
           {items.map(({ label, value, description, icon: Icon }) => (
-            <Card key={label} className="bg-surface-raised">
-              <CardContent className="flex items-start justify-between gap-3 p-5">
-                <div className="min-w-0 space-y-1">
-                  <dt className="text-body-sm font-medium text-muted-foreground">{label}</dt>
-                  <dd className="text-heading-2 font-semibold tabular-nums text-foreground">
-                    {numberFormatter.format(value)}
-                  </dd>
-                  <p className="text-caption text-muted-foreground">{description}</p>
-                </div>
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"
-                >
-                  <Icon className="size-5" />
-                </span>
-              </CardContent>
-            </Card>
+            <li key={label} className="min-w-0">
+              <Card className="h-full bg-surface-raised">
+                <CardContent className="flex items-start justify-between gap-3 p-5">
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-body-sm font-medium text-muted-foreground">{label}</p>
+                    <p className="text-heading-2 font-semibold tabular-nums text-foreground">
+                      {numberFormatter.format(value)}
+                    </p>
+                    <p className="text-caption text-muted-foreground">{description}</p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"
+                  >
+                    <Icon className="size-5" />
+                  </span>
+                </CardContent>
+              </Card>
+            </li>
           ))}
-        </dl>
+        </ul>
       </PageContainer>
     </section>
   );

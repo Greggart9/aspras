@@ -1,0 +1,159 @@
+{
+  "datasetVersion": "pilot-v1",
+  "dataSource": "fictional-academic-pilot",
+  "note": "Small fictional pilot evaluation dataset for Phase 14 methodological validation. Formal academic evaluation with independent multi-annotator ground truth belongs to Phase 18.",
+  "taxonomy": [
+    {
+      "slug": "artificial-intelligence",
+      "name": "Artificial Intelligence",
+      "description": "Machine learning, neural networks, reasoning, natural language processing, and intelligent computational systems.",
+      "aliases": ["machine learning", "deep learning", "neural networks", "NLP", "intelligent systems"]
+    },
+    {
+      "slug": "software-engineering",
+      "name": "Software Engineering",
+      "description": "Design, architecture, verification, testing, maintenance, and reliability of software systems.",
+      "aliases": ["software architecture", "software testing", "devops", "reliable software"]
+    },
+    {
+      "slug": "cybersecurity",
+      "name": "Cybersecurity",
+      "description": "Protection of digital systems, applications, networks, and sensitive data against vulnerabilities, unauthorized access, and cyber threats.",
+      "aliases": ["information security", "application security", "cryptography", "network security", "threat detection", "fraud detection"]
+    },
+    {
+      "slug": "financial-technology",
+      "name": "Financial Technology",
+      "description": "Digital banking, electronic payment systems, algorithmic finance, credit risk modeling, and regulatory financial technology.",
+      "aliases": ["fintech", "mobile banking", "digital payments", "financial fraud"]
+    },
+    {
+      "slug": "public-policy-and-health",
+      "name": "Public Policy and Health Systems",
+      "description": "Public health, epidemiology, disease surveillance, healthcare delivery, urban governance, and equitable public policy.",
+      "aliases": ["public health", "epidemiology", "immunization", "primary healthcare", "health policy"]
+    },
+    {
+      "slug": "environmental-science",
+      "name": "Environmental Science",
+      "description": "Watershed ecology, climate resilience, water quality monitoring, pollution control, and ecosystem conservation.",
+      "aliases": ["ecology", "hydrology", "climate change", "water quality", "conservation"]
+    },
+    {
+      "slug": "agricultural-science",
+      "name": "Agricultural Science",
+      "description": "Crop production, agronomy, soil fertility, sustainable farming, irrigation, and food security systems.",
+      "aliases": ["agronomy", "crop yield", "soil science", "precision agriculture", "food security"]
+    },
+    {
+      "slug": "renewable-energy-systems",
+      "name": "Renewable Energy Systems",
+      "description": "Solar photovoltaic microgrids, wind power, battery energy storage, electrical power grids, and clean energy engineering.",
+      "aliases": ["solar photovoltaic", "microgrids", "electrical engineering", "power grid", "energy storage"]
+    },
+    {
+      "slug": "education",
+      "name": "Education",
+      "description": "Curriculum design, higher education pedagogy, student learning outcomes, formative assessment, and educational technology.",
+      "aliases": ["pedagogy", "curriculum", "higher education", "educational technology", "learning outcomes"]
+    }
+  ],
+  "examples": [
+    {
+      "id": "val-01",
+      "split": "validation",
+      "title": "Static Vulnerability Detection in Mobile Banking Applications",
+      "abstract": "This study investigates automated static analysis and cryptographic transport controls for protecting sensitive customer transactions in Android mobile banking applications against credential theft.",
+      "expectedLabels": ["cybersecurity", "financial-technology"],
+      "rationale": "Interdisciplinary mobile banking security combining application security and digital finance."
+    },
+    {
+      "id": "val-02",
+      "split": "validation",
+      "title": "Formative Assessment Strategies in Blended Undergraduate Engineering Courses",
+      "abstract": "Examines how structured classroom feedback, active learning rubrics, and blended digital curricula improve university student retention and academic learning outcomes.",
+      "expectedLabels": ["education"],
+      "rationale": "Focused on higher education pedagogy and formative assessment."
+    },
+    {
+      "id": "val-03",
+      "split": "validation",
+      "title": "Solar Photovoltaic Microgrid Dispatch with Lithium-Ion Storage",
+      "abstract": "Formulates an optimal inverter scheduling strategy for rural solar photovoltaic microgrids integrated with battery energy storage to stabilize voltage across electrical distribution feeders.",
+      "expectedLabels": ["renewable-energy-systems"],
+      "rationale": "Core electrical engineering and solar microgrid storage."
+    },
+    {
+      "id": "val-04",
+      "split": "validation",
+      "title": "Drought-Tolerant Maize Cultivation Under Variable Soil Nitrogen Regimes",
+      "abstract": "Evaluates multi-season field agronomy trials comparing drip irrigation and organic soil fertility amendments to improve maize crop yield and regional food security.",
+      "expectedLabels": ["agricultural-science"],
+      "rationale": "Core agronomy and crop production study."
+    },
+    {
+      "id": "test-01",
+      "split": "held_out",
+      "title": "Machine Learning Anomaly Detection for Real-Time Payment Fraud Prevention",
+      "abstract": "Evaluates gradient boosted trees and neural network classifiers for identifying fraudulent electronic payment transactions and defending digital banking APIs against automated credential abuse.",
+      "expectedLabels": ["artificial-intelligence", "cybersecurity", "financial-technology"],
+      "rationale": "Three-way interdisciplinary study across ML, security, and fintech."
+    },
+    {
+      "id": "test-02",
+      "split": "held_out",
+      "title": "Automated Mutation Testing for Microservice Software Architectures",
+      "abstract": "Introduces a contract-aware mutation testing pipeline that improves fault detection coverage and continuous integration reliability in modular backend software engineering workflows.",
+      "expectedLabels": ["software-engineering"],
+      "rationale": "Software testing and reliable software architecture."
+    },
+    {
+      "id": "test-03",
+      "split": "held_out",
+      "title": "Community Immunization Coverage and Primary Healthcare Access in Rural Districts",
+      "abstract": "Assesses maternal vaccination uptake, infectious disease surveillance reporting, and clinic staffing policies across primary healthcare centers to guide equitable public health interventions.",
+      "expectedLabels": ["public-policy-and-health"],
+      "rationale": "Public health epidemiology and healthcare delivery."
+    },
+    {
+      "id": "test-04",
+      "split": "held_out",
+      "title": "Watershed Stormwater Runoff Modeling and River Water Quality Monitoring",
+      "abstract": "Combines hydrological catchment modeling with seasonal dissolved oxygen and nitrate sampling to mitigate urban stormwater pollution and protect freshwater wetland ecosystems.",
+      "expectedLabels": ["environmental-science"],
+      "rationale": "Hydrology, water quality, and ecosystem conservation."
+    },
+    {
+      "id": "test-05",
+      "split": "held_out",
+      "title": "Deep Learning Satellite Imagery Analysis for Precision Crop Irrigation",
+      "abstract": "Applies convolutional neural networks to multispectral satellite imagery to estimate soil moisture stress and optimize irrigation scheduling for smallholder agricultural farms.",
+      "expectedLabels": ["artificial-intelligence", "agricultural-science"],
+      "rationale": "Interdisciplinary deep learning applied to precision agriculture."
+    },
+    {
+      "id": "test-06",
+      "split": "held_out",
+      "title": "Adaptive Intelligent Tutoring Systems for Secondary Mathematics Classrooms",
+      "abstract": "Investigates natural language feedback and personalized curriculum sequencing in educational technology platforms to support student problem solving in algebra.",
+      "expectedLabels": ["education", "artificial-intelligence"],
+      "rationale": "Educational technology combined with NLP/AI tutoring."
+    },
+    {
+      "id": "test-07",
+      "split": "held_out",
+      "title": "Zero-Trust Network Micro-Segmentation for Campus Research Servers",
+      "abstract": "Designs mutual TLS identity enforcement and intrusion detection policies to contain lateral movement and protect institutional research networks against unauthorized access.",
+      "expectedLabels": ["cybersecurity"],
+      "rationale": "Network security and intrusion detection."
+    },
+    {
+      "id": "test-08",
+      "split": "held_out",
+      "title": "Climate Resilience Assessment of Coastal Wetland Carbon Sequestration",
+      "abstract": "Quantifies tidal sediment organic carbon storage and salinity shifts across coastal mangrove ecosystems to inform long-term climate adaptation and environmental conservation.",
+      "expectedLabels": ["environmental-science"],
+      "rationale": "Climate resilience and coastal ecosystem ecology."
+    }
+  ]
+}

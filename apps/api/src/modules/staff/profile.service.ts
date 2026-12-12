@@ -3,6 +3,10 @@ import type { ProfilePhotoStorage } from "../../integrations/storage/profile-pho
 import type { PaginationMeta } from "../../types/api";
 import { AppError } from "../../utils/api-error";
 import { calculatePagination } from "../../utils/pagination";
+import {
+  NOOP_INTELLIGENCE_HOOKS,
+  type IntelligenceHooks
+} from "../intelligence/intelligence.orchestrator";
 import { toPublicProfilePreviewDto, toSelfProfileDto } from "./profile.mapper";
 import {
   normalizeResearchAreaIds,
@@ -102,8 +106,34 @@ export function createProfileService(deps: {
   repo: ProfileRepository;
   photoStorage: ProfilePhotoStorage;
   photoMaxBytes: number;
+  intelligenceHooks?: IntelligenceHooks;
 }): ProfileService {
   const { repo, photoStorage, photoMaxBytes } = deps;
+  const intelligence = deps.intelligenceHooks ?? NOOP_INTELLIGENCE_HOOKS;
+
+  async function notifyProfileContentChangedByUser(userId: string): Promise<void> {
+    if (intelligence === NOOP_INTELLIGENCE_HOOKS) return;
+    try {
+      const record = await repo.findProfileByUserId(userId);
+      if (record) {
+        await intelligence.onStaffProfileContentChanged(record.id);
+      }
+    } catch {
+      // Never block profile mutations on background intelligence scheduling
+    }
+  }
+
+  async function notifyResearchInterestsChangedByUser(userId: string): Promise<void> {
+    if (intelligence === NOOP_INTELLIGENCE_HOOKS) return;
+    try {
+      const record = await repo.findProfileByUserId(userId);
+      if (record) {
+        await intelligence.onStaffResearchInterestsChanged(record.id);
+      }
+    } catch {
+      // Never block profile mutations on background intelligence scheduling
+    }
+  }
 
   return {
     async getOwnProfile(userId: string) {
@@ -121,17 +151,30 @@ export function createProfileService(deps: {
     async updateOwnProfile(userId: string, input: UpdateSelfProfileInput) {
       const validated = parseValidatedProfileUpdate(input);
       const updated = await repo.updateProfileFields(userId, validated);
+      const touchesEmbeddingSource =
+        validated.biography !== undefined ||
+        validated.specializations !== undefined ||
+        validated.teachingInterests !== undefined;
+      if (touchesEmbeddingSource) {
+        await intelligence.onStaffProfileContentChanged(updated.id).catch(() => undefined);
+      }
       return toSelfProfileDto(updated);
     },
 
     async updateOwnSpecializations(userId: string, input: UpdateSpecializationsInput) {
       const validated = parseValidatedProfileUpdate({ specializations: input.specializations });
       const updated = await repo.updateProfileFields(userId, validated);
+      await intelligence.onStaffProfileContentChanged(updated.id).catch(() => undefined);
       return toSelfProfileDto(updated);
     },
 
     async updateOwnPreferences(userId: string, input: UpdateProfilePreferencesInput) {
       const updated = await repo.updatePreferences(userId, input);
+      if (input.isProfilePublic !== undefined) {
+        await intelligence
+          .onStaffVisibilityChanged(updated.id, updated.isProfilePublic)
+          .catch(() => undefined);
+      }
       return toSelfProfileDto(updated);
     },
 
@@ -212,7 +255,9 @@ export function createProfileService(deps: {
     },
 
     async createOwnQualification(userId: string, input: CreateQualificationInput) {
-      return repo.createQualification(userId, input);
+      const created = await repo.createQualification(userId, input);
+      await notifyProfileContentChangedByUser(userId);
+      return created;
     },
 
     async updateOwnQualification(
@@ -220,11 +265,14 @@ export function createProfileService(deps: {
       qualificationId: string,
       input: UpdateQualificationInput
     ) {
-      return repo.updateQualification(userId, qualificationId, input);
+      const updated = await repo.updateQualification(userId, qualificationId, input);
+      await notifyProfileContentChangedByUser(userId);
+      return updated;
     },
 
     async deleteOwnQualification(userId: string, qualificationId: string) {
       await repo.deleteQualification(userId, qualificationId);
+      await notifyProfileContentChangedByUser(userId);
     },
 
     async listOwnCourses(userId: string) {
@@ -232,15 +280,20 @@ export function createProfileService(deps: {
     },
 
     async createOwnCourse(userId: string, input: CreateCourseInput) {
-      return repo.createCourse(userId, input);
+      const created = await repo.createCourse(userId, input);
+      await notifyProfileContentChangedByUser(userId);
+      return created;
     },
 
     async updateOwnCourse(userId: string, courseId: string, input: UpdateCourseInput) {
-      return repo.updateCourse(userId, courseId, input);
+      const updated = await repo.updateCourse(userId, courseId, input);
+      await notifyProfileContentChangedByUser(userId);
+      return updated;
     },
 
     async deleteOwnCourse(userId: string, courseId: string) {
       await repo.deleteCourse(userId, courseId);
+      await notifyProfileContentChangedByUser(userId);
     },
 
     async listOwnExperiences(userId: string) {
@@ -248,15 +301,20 @@ export function createProfileService(deps: {
     },
 
     async createOwnExperience(userId: string, input: CreateExperienceInput) {
-      return repo.createExperience(userId, input);
+      const created = await repo.createExperience(userId, input);
+      await notifyProfileContentChangedByUser(userId);
+      return created;
     },
 
     async updateOwnExperience(userId: string, experienceId: string, input: UpdateExperienceInput) {
-      return repo.updateExperience(userId, experienceId, input);
+      const updated = await repo.updateExperience(userId, experienceId, input);
+      await notifyProfileContentChangedByUser(userId);
+      return updated;
     },
 
     async deleteOwnExperience(userId: string, experienceId: string) {
       await repo.deleteExperience(userId, experienceId);
+      await notifyProfileContentChangedByUser(userId);
     },
 
     async listOwnAchievements(userId: string) {
@@ -264,7 +322,9 @@ export function createProfileService(deps: {
     },
 
     async createOwnAchievement(userId: string, input: CreateAchievementInput) {
-      return repo.createAchievement(userId, input);
+      const created = await repo.createAchievement(userId, input);
+      await notifyProfileContentChangedByUser(userId);
+      return created;
     },
 
     async updateOwnAchievement(
@@ -272,11 +332,14 @@ export function createProfileService(deps: {
       achievementId: string,
       input: UpdateAchievementInput
     ) {
-      return repo.updateAchievement(userId, achievementId, input);
+      const updated = await repo.updateAchievement(userId, achievementId, input);
+      await notifyProfileContentChangedByUser(userId);
+      return updated;
     },
 
     async deleteOwnAchievement(userId: string, achievementId: string) {
       await repo.deleteAchievement(userId, achievementId);
+      await notifyProfileContentChangedByUser(userId);
     },
 
     async listActiveResearchAreas(query: ResearchAreasQuery) {
@@ -295,7 +358,9 @@ export function createProfileService(deps: {
 
     async updateOwnResearchInterests(userId: string, researchAreaIds: string[]) {
       const normalizedIds = normalizeResearchAreaIds(researchAreaIds);
-      return repo.replaceManualResearchInterests(userId, normalizedIds);
+      const updated = await repo.replaceManualResearchInterests(userId, normalizedIds);
+      await notifyResearchInterestsChangedByUser(userId);
+      return updated;
     }
   };
 }

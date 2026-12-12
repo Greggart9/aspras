@@ -14,6 +14,24 @@ export interface PublicQualificationSummary {
   year: number;
 }
 
+export type StaffMatchEvidenceKind =
+  | "EXACT_NAME"
+  | "SPECIALIZATION"
+  | "QUALIFICATION"
+  | "TEACHING"
+  | "PROFESSIONAL_EXPERIENCE"
+  | "DECLARED_RESEARCH_INTEREST"
+  | "VERIFIED_PUBLICATION"
+  | "CONFIRMED_RESEARCH_AREA"
+  | "ACADEMIC_PROFILE_SEMANTIC_MATCH"
+  | "RESEARCH_EXPERTISE_SEMANTIC_MATCH";
+
+export interface StaffMatchEvidenceItem {
+  kind: StaffMatchEvidenceKind;
+  label: string;
+  detail: string;
+}
+
 export interface PublicAcademicStaffCardData {
   id: string;
   displayName: string;
@@ -40,6 +58,7 @@ export interface PublicAcademicStaffCardData {
   }>;
   additionalInterestCount: number;
   verifiedPublicationCount: number;
+  matchEvidence?: StaffMatchEvidenceItem[];
 }
 
 export interface PublicDepartmentSummary {
@@ -84,6 +103,8 @@ export interface PublicPublicationCardData {
   publicationType: PublicationType;
   publicationYear: number | null;
   venue: string | null;
+  doi?: string | null;
+  publicationUrl?: string | null;
   abstractExcerpt: string | null;
   keywords: string[];
   verifiedAt: string | null;

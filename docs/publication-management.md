@@ -1,6 +1,6 @@
 # ASPRAS research publication management
 
-This document describes the Phase 09 research publication lifecycle across Express (`apps/api`), PostgreSQL/Prisma, and Next.js (`apps/web`).
+This document describes the Phase 09 research publication lifecycle across Express (`apps/api`), PostgreSQL/Prisma, and Next.js (`apps/web`). For the public verified publication directory and detail experience (`/publications` and `/publications/[id]`), see [public-research-publication-directory.md](public-research-publication-directory.md). For Phase 13 post-verification `PUBLICATION` embedding triggers and dependent staff expertise refresh, see [intelligent-research-engine.md](intelligent-research-engine.md).
 
 ---
 

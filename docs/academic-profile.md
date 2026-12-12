@@ -1,6 +1,6 @@
 # ASPRAS academic staff profile
 
-This document describes the Phase 08 self-managed academic staff profile and privacy module across Express (`apps/api`), PostgreSQL/Prisma, local media storage, and Next.js (`apps/web`).
+This document describes the Phase 08 self-managed academic staff profile and privacy module across Express (`apps/api`), PostgreSQL/Prisma, local media storage, and Next.js (`apps/web`). For Phase 13 automatic `ACADEMIC_PROFILE` / `STAFF_RESEARCH_EXPERTISE` embedding triggers and privacy-revocation invalidation wired into profile updates and visibility switches, see [intelligent-research-engine.md](intelligent-research-engine.md).
 
 ---
 

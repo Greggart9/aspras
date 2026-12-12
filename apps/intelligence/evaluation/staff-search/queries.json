@@ -1,0 +1,119 @@
+{
+  "datasetVersion": "phase15-pilot-v1",
+  "queries": [
+    {
+      "id": "q-01",
+      "category": "known_person",
+      "query": "Dr. Amina Bello",
+      "filters": {}
+    },
+    {
+      "id": "q-02",
+      "category": "known_person",
+      "query": "Chukwudi Nnamdi",
+      "filters": {}
+    },
+    {
+      "id": "q-03",
+      "category": "conventional",
+      "query": "Cybersecurity",
+      "filters": {}
+    },
+    {
+      "id": "q-04",
+      "category": "conventional",
+      "query": "Agricultural Economics",
+      "filters": {}
+    },
+    {
+      "id": "q-05",
+      "category": "semantic_paraphrase",
+      "query": "protecting hospital computer networks from ransomware and cyber intrusion",
+      "filters": {}
+    },
+    {
+      "id": "q-06",
+      "category": "semantic_paraphrase",
+      "query": "off-grid solar electricity systems and battery storage for rural villages",
+      "filters": {}
+    },
+    {
+      "id": "q-07",
+      "category": "teaching",
+      "query": "who teaches undergraduate thermodynamics and fluid mechanics",
+      "filters": {}
+    },
+    {
+      "id": "q-08",
+      "category": "teaching",
+      "query": "lecturer teaching database indexing and SQL query optimization",
+      "filters": {}
+    },
+    {
+      "id": "q-09",
+      "category": "qualification",
+      "query": "doctoral training in biostatistics and clinical survival modeling",
+      "filters": {}
+    },
+    {
+      "id": "q-10",
+      "category": "experience",
+      "query": "former hospital clinical pharmacist experienced in antibiotic stewardship",
+      "filters": {}
+    },
+    {
+      "id": "q-11",
+      "category": "research",
+      "query": "deep learning models for chest x-ray pneumonia screening and radiology",
+      "filters": {}
+    },
+    {
+      "id": "q-12",
+      "category": "interdisciplinary",
+      "query": "machine learning applied to satellite crop yield forecasting and farm economics",
+      "filters": {}
+    },
+    {
+      "id": "q-13",
+      "category": "interdisciplinary",
+      "query": "environmental legislation climate resilience and urban water governance",
+      "filters": {}
+    },
+    {
+      "id": "q-14",
+      "category": "cold_start",
+      "query": "constitutional law mediation and alternative dispute resolution lecturer",
+      "filters": {}
+    },
+    {
+      "id": "q-15",
+      "category": "cold_start",
+      "query": "structural steel bridge engineering and geotechnical foundation design",
+      "filters": {}
+    },
+    {
+      "id": "q-16",
+      "category": "no_match",
+      "query": "ancient Sumerian cuneiform epigraphy and Mesopotamian pottery",
+      "filters": {}
+    },
+    {
+      "id": "q-17",
+      "category": "no_match",
+      "query": "deep-sea hydrothermal vent marine crustacean taxonomy",
+      "filters": {}
+    },
+    {
+      "id": "q-18",
+      "category": "structured_filter",
+      "query": "statistical modeling and quantitative data analytics",
+      "filters": { "faculty": "Faculty of Sciences" }
+    },
+    {
+      "id": "q-19",
+      "category": "structured_filter",
+      "query": "network security and intrusion protection",
+      "filters": { "rank": "Senior Lecturer" }
+    }
+  ]
+}

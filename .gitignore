@@ -27,6 +27,10 @@ __pycache__/
 
 # Model & ML caches
 apps/intelligence/models/
+apps/intelligence/data/model-metadata.json
+apps/intelligence/evaluation/results/
+apps/intelligence/evaluation/classification/results/
+apps/intelligence/evaluation/keywords/results/
 .cache/
 .huggingface/
 

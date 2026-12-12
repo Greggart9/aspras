@@ -16,7 +16,32 @@ const envSchema = z.object({
   TEST_DATABASE_URL: z.string().trim().min(1).optional(),
   DB_HEALTH_TIMEOUT_MS: z.coerce.number().int().min(100).max(30000).default(3000),
   INTELLIGENCE_URL: z.string().url().default("http://127.0.0.1:8000"),
+  INTELLIGENCE_SERVICE_URL: z.string().url().optional(),
   INTELLIGENCE_TIMEOUT_MS: z.coerce.number().int().min(100).max(30000).default(3000),
+  INTELLIGENCE_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(500).max(120000).default(30000),
+  INTELLIGENCE_INTERNAL_SECRET: z.string().trim().min(1).optional(),
+  INTELLIGENCE_MODEL_ID: z
+    .string()
+    .trim()
+    .min(1)
+    .default("sentence-transformers/all-MiniLM-L6-v2"),
+  INTELLIGENCE_MODEL_REVISION: z.string().trim().min(1).optional(),
+  INTELLIGENCE_WORKER_ENABLED: booleanStringSchema.default(false),
+  INTELLIGENCE_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(4).default(1),
+  INTELLIGENCE_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
+  INTELLIGENCE_CLASSIFICATION_THRESHOLD: z.coerce.number().min(-1).max(1).default(0.35),
+  INTELLIGENCE_CLASSIFICATION_MAX_LABELS: z.coerce.number().int().min(1).max(10).default(3),
+  INTELLIGENCE_KEYWORDS_MAX: z.coerce.number().int().min(1).max(15).default(8),
+  INTELLIGENCE_KEYWORDS_MMR_LAMBDA: z.coerce.number().min(0).max(1).default(0.7),
+  INTELLIGENCE_SEARCH_TIMEOUT_MS: z.coerce.number().int().min(200).max(30000).default(5000),
+  INTELLIGENCE_SEARCH_PROFILE_THRESHOLD: z.coerce.number().min(-1).max(1).default(0.25),
+  INTELLIGENCE_SEARCH_RESEARCH_THRESHOLD: z.coerce.number().min(-1).max(1).default(0.25),
+  INTELLIGENCE_SEARCH_RRF_K: z.coerce.number().int().min(1).max(500).default(60),
+  INTELLIGENCE_SEARCH_CANDIDATE_LIMIT: z.coerce.number().int().min(10).max(200).default(60),
+  INTELLIGENCE_COLLAB_PROFILE_THRESHOLD: z.coerce.number().min(-1).max(1).default(0.25),
+  INTELLIGENCE_COLLAB_RESEARCH_THRESHOLD: z.coerce.number().min(-1).max(1).default(0.25),
+  INTELLIGENCE_COLLAB_MIN_SCORE: z.coerce.number().min(0).max(1).default(0.22),
+  INTELLIGENCE_COLLAB_CANDIDATE_LIMIT: z.coerce.number().int().min(10).max(200).default(100),
   REQUEST_BODY_LIMIT: z
     .string()
     .trim()
@@ -122,10 +147,16 @@ function parseEnv(raw: NodeJS.ProcessEnv) {
       ? `__Host-${parsed.CSRF_COOKIE_NAME}`
       : parsed.CSRF_COOKIE_NAME;
 
+  const intelligenceUrl = (parsed.INTELLIGENCE_SERVICE_URL ?? parsed.INTELLIGENCE_URL).replace(
+    /\/+$/,
+    ""
+  );
+
   return {
     ...parsed,
     APP_URL: appUrl,
-    INTELLIGENCE_URL: parsed.INTELLIGENCE_URL.replace(/\/+$/, ""),
+    INTELLIGENCE_URL: intelligenceUrl,
+    INTELLIGENCE_SERVICE_URL: intelligenceUrl,
     SESSION_COOKIE_NAME: sessionCookieName,
     CSRF_COOKIE_NAME: csrfCookieName,
     corsOrigins

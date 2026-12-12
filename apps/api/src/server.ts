@@ -1,9 +1,23 @@
 import { env } from "./config/env";
 import { app } from "./app";
-import { disconnectDatabase } from "./config/database";
+import { disconnectDatabase, prisma } from "./config/database";
+import { createIntelligenceOrchestrator } from "./modules/intelligence/intelligence.orchestrator";
+import { createIntelligenceWorkerLoop } from "./modules/intelligence/intelligence.worker";
+
+const workerLoop = env.INTELLIGENCE_WORKER_ENABLED
+  ? createIntelligenceWorkerLoop(createIntelligenceOrchestrator({ prisma }), {
+      concurrency: env.INTELLIGENCE_WORKER_CONCURRENCY
+    })
+  : null;
 
 const server = app.listen(env.PORT, env.HOST, () => {
   console.log(`ASPRAS API listening on http://${env.HOST}:${env.PORT}/api/v1/health`);
+  if (workerLoop) {
+    workerLoop.start();
+    console.log(
+      `ASPRAS Intelligence Worker active (concurrency=${env.INTELLIGENCE_WORKER_CONCURRENCY})`
+    );
+  }
 });
 
 server.on("error", (error) => {
@@ -20,6 +34,9 @@ function shutdown(signal: NodeJS.Signals) {
   console.log(`Received ${signal}, shutting down ASPRAS API...`);
   server.close(async (closeError) => {
     try {
+      if (workerLoop) {
+        await workerLoop.stop();
+      }
       await disconnectDatabase();
     } catch (disconnectError) {
       console.error("Error while disconnecting database:", disconnectError);

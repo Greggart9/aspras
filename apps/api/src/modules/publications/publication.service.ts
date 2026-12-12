@@ -2,6 +2,10 @@ import { PublicationStatus, ReviewDecision } from "@prisma/client";
 import type { PaginationMeta } from "../../types/api";
 import { AppError } from "../../utils/api-error";
 import { calculatePagination } from "../../utils/pagination";
+import {
+  NOOP_INTELLIGENCE_HOOKS,
+  type IntelligenceHooks
+} from "../intelligence/intelligence.orchestrator";
 import { checkPublicationDuplicates } from "./publication-duplicates.service";
 import {
   toAdminPublicationDetailDto,
@@ -74,9 +78,11 @@ export interface PublicationService {
 export function createPublicationService(deps: {
   repo: PublicationRepository;
   clock?: () => Date;
+  intelligenceHooks?: IntelligenceHooks;
 }): PublicationService {
   const { repo } = deps;
   const clock = deps.clock ?? (() => new Date());
+  const intelligence = deps.intelligenceHooks ?? NOOP_INTELLIGENCE_HOOKS;
 
   async function requireStaffId(userId: string): Promise<string> {
     const staffId = await repo.resolveStaffIdForUser(userId);
@@ -233,6 +239,9 @@ export function createPublicationService(deps: {
         reason: null,
         now: clock()
       });
+
+      // Record durable publication embedding work AFTER the review transaction commits
+      await intelligence.onPublicationVerified(updated.id).catch(() => undefined);
 
       const duplicates = await checkPublicationDuplicates(repo, {
         title: updated.title,

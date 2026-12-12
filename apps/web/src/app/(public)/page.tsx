@@ -4,6 +4,7 @@ import { AboutSection } from "@/features/home/components/about-section";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { HomeDynamicSections } from "@/features/home/components/home-dynamic-sections";
 import { ResearchDiscoveryCta } from "@/features/home/components/research-discovery-cta";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { fetchServerPublicHomepage } from "@/services/public.service";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ export default async function PublicHomepage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <HeroSection
         faculties={initialData?.faculties ?? []}

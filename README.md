@@ -2,7 +2,7 @@
 
 ASPRAS (**Development of an Intelligent-based University Academic Staff Profiling and Research Analytics System**) is a single-university academic platform designed around three pillars: **(1) Academic Staff Profiling** (primary foundation), **(2) Research and Research Analytics** (enriching scholarly contributions), and **(3) Intelligence** (planned natural-language staff discovery, semantic expertise search, classification, and collaborator recommendations).
 
-> **Current status — Phases 00–10 + Product Alignment Audit & Corrective Implementation (complete; live PostgreSQL & Chrome E2E verification pending local Docker/Postgres and Chrome setup).** The monorepo delivers the academic-staff-first public homepage (`/`), `/api/v1/public/home` and privacy-gated `/api/v1/public/staff/:id/photo`, reusable `AcademicStaffCard` and `PublicationCard`, cascading Faculty/Department search, comprehensive tabbed `/dashboard/profile` (specializations, qualifications, teaching interests, courses taught, career experience, achievements, office location & privacy), publication verification, staff/organization management, and authentication. [Product definition](docs/product-definition.md) · [Product alignment audit](docs/product-alignment-audit.md) · [Development progress](docs/development-progress.md) · [Public homepage](docs/public-homepage.md) · [Academic profile](docs/academic-profile.md) · [Publication management](docs/publication-management.md) · [Academic staff management](docs/academic-staff-management.md) · [Organization management](docs/organization-management.md) · [Authentication](docs/authentication.md) · [Database schema](docs/database-schema.md) · [API reference](docs/api-reference.md) · [Roadmap](docs/roadmap.md)
+> **Current status — Phase 16: Intelligent Research Collaborator Recommendations (complete; hybrid content-based collaborator recommendations on `/api/v1/staff/me/collaborators*` with exact stored `pgvector` retrieval, Jaccard overlap, verified co-authorship integrity, cold-start & private-subject fallback, `/dashboard/collaborators` + `/dashboard` 3-card preview, pilot eval Hybrid Precision@5 `0.4400` / Recall@5 `0.8500` / MRR `0.9500` / nDCG@5 `0.8458` / Cross-Faculty MRR `1.0000` vs Conventional MRR `0.2000`, 19/19 Python `pytest`, 73/73 API tests, 16/16 live PostgreSQL `test:db`, live FastAPI+MiniLM E2E Journeys A–J, 8/8 web tests, and production builds passing; interactive Chrome E2E pending).** The monorepo delivers the staff-first public portal (`/`, `/staff` with Standard & Intelligent search, `/staff/[id]` with publication-derived research areas, `/publications`, `/publications/[id]` with confirmed research areas & extracted keywords), authenticated staff/admin workspaces including `/dashboard/collaborators`, `/dashboard` collaborator preview, `/admin/settings` Research Taxonomy management, and `/admin/publications/[id]` human-in-the-loop classification review, plus the Python FastAPI + PostgreSQL `pgvector` intelligence engine. [Intelligent collaborator recommendations](docs/intelligent-collaborator-recommendations.md) · [Intelligent academic staff search](docs/intelligent-academic-staff-search.md) · [Intelligent research classification](docs/intelligent-research-classification.md) · [Intelligent research engine](docs/intelligent-research-engine.md) · [Public research publication directory](docs/public-research-publication-directory.md) · [Public academic staff directory](docs/public-academic-staff-directory.md) · [Product definition](docs/product-definition.md) · [Product alignment audit](docs/product-alignment-audit.md) · [Development progress](docs/development-progress.md) · [Public homepage](docs/public-homepage.md) · [Academic profile](docs/academic-profile.md) · [Publication management](docs/publication-management.md) · [Academic staff management](docs/academic-staff-management.md) · [Organization management](docs/organization-management.md) · [Authentication](docs/authentication.md) · [Database schema](docs/database-schema.md) · [API reference](docs/api-reference.md) · [Roadmap](docs/roadmap.md)
 
 ---
 
@@ -59,11 +59,17 @@ aspras/
 │   ├── database-schema.md
 │   ├── design-system.md
 │   ├── development-progress.md
+│   ├── intelligent-academic-staff-search.md
+│   ├── intelligent-collaborator-recommendations.md
+│   ├── intelligent-research-classification.md
+│   ├── intelligent-research-engine.md
 │   ├── organization-management.md
 │   ├── product-alignment-audit.md
 │   ├── product-definition.md
-│   ├── publication-management.md
+│   ├── public-academic-staff-directory.md
 │   ├── public-homepage.md
+│   ├── public-research-publication-directory.md
+│   ├── publication-management.md
 │   ├── roadmap.md
 │   └── routes.md
 ├── scripts/

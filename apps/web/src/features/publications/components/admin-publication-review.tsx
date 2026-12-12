@@ -35,6 +35,7 @@ import {
   type VerifyPublicationFormValues
 } from "@/features/publications/schemas";
 import { ApiError } from "@/services/api-client";
+import { IntelligentClassificationPanel } from "./intelligent-classification-panel";
 import { PublicationDetails } from "./publication-details";
 
 export interface AdminPublicationReviewProps {
@@ -187,6 +188,11 @@ export function AdminPublicationReview({ publicationId }: AdminPublicationReview
               publication={publication}
               potentialDuplicates={publication.potentialDuplicates}
               showReviewHistory
+            />
+
+            <IntelligentClassificationPanel
+              publicationId={publication.id}
+              publicationStatus={publication.status}
             />
           </div>
         )}

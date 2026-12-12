@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildCollaboratorFilterHref,
   buildPublicSearchHref,
   buildPublicStaffFilterHref,
   findActiveNavigation,
@@ -166,5 +167,53 @@ test("public homepage staff-first search and filter URL builders safely encode q
   assert.equal(
     buildPublicStaffFilterHref({ researchArea: "area-123" }),
     "/staff?researchArea=area-123"
+  );
+  assert.equal(
+    buildPublicStaffFilterHref({
+      q: "Adewale",
+      rank: "Senior Lecturer",
+      sort: "name_desc",
+      page: 2
+    }),
+    "/staff?q=Adewale&rank=Senior+Lecturer&sort=name_desc&page=2"
+  );
+  // Default sort & page=1 omitted for clean shareable URLs
+  assert.equal(
+    buildPublicStaffFilterHref({ q: "Adewale", sort: "relevance", page: 1 }),
+    "/staff?q=Adewale"
+  );
+  // Phase 15: intelligent mode preserved in URL; standard mode omitted cleanly
+  assert.equal(
+    buildPublicStaffFilterHref({
+      q: "who teaches renewable energy systems",
+      mode: "intelligent",
+      facultyId: "fac-1"
+    }),
+    "/staff?q=who+teaches+renewable+energy+systems&mode=intelligent&facultyId=fac-1"
+  );
+  assert.equal(
+    buildPublicStaffFilterHref({ q: "Adewale", mode: "standard" }),
+    "/staff?q=Adewale"
+  );
+  assert.equal(
+    buildPublicStaffFilterHref({ publicationResearchAreaId: "area-pub-1" }),
+    "/staff?publicationResearchAreaId=area-pub-1"
+  );
+  // Phase 15: staff query supports up to 300 characters
+  const longStaffQuery = "a".repeat(310);
+  const encodedLong = buildPublicStaffFilterHref({ q: longStaffQuery, mode: "intelligent" });
+  const parsedLong = new URLSearchParams(encodedLong.split("?")[1]);
+  assert.equal(parsedLong.get("q")?.length, 300);
+
+  // Phase 16: collaborator filter URL builder omits default category/page and never embeds subject ID
+  assert.equal(buildCollaboratorFilterHref({ category: "all", page: 1 }), "/dashboard/collaborators");
+  assert.equal(
+    buildCollaboratorFilterHref({
+      category: "cross_faculty",
+      facultyId: "fac-2",
+      publicationResearchAreaId: "area-9",
+      page: 2
+    }),
+    "/dashboard/collaborators?category=cross_faculty&facultyId=fac-2&publicationResearchAreaId=area-9&page=2"
   );
 });

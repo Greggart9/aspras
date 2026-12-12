@@ -1,0 +1,77 @@
+{
+  "datasetVersion": "phase16-pilot-v1",
+  "note": "Pilot evaluation subjects and recorded verified co-authorship metadata built over the 16 fictional university academic staff profiles in ../staff-search/profiles.json. Formal evaluation belongs to Phase 18.",
+  "confirmedPublicationAreasByStaff": {
+    "staff-01": ["cybersecurity-privacy"],
+    "staff-02": ["renewable-energy-systems"],
+    "staff-03": ["artificial-intelligence-ml", "public-health-epidemiology"],
+    "staff-04": [],
+    "staff-05": ["public-health-epidemiology", "data-science-statistics"],
+    "staff-06": [],
+    "staff-07": ["precision-agriculture", "artificial-intelligence-ml"],
+    "staff-08": [],
+    "staff-09": [],
+    "staff-10": ["environmental-policy-climate", "water-resources-hydrology"],
+    "staff-11": ["data-systems-databases"],
+    "staff-12": [],
+    "staff-13": ["data-science-statistics"],
+    "staff-14": ["cybersecurity-privacy"],
+    "staff-15": ["water-resources-hydrology"],
+    "staff-16": ["public-health-epidemiology"]
+  },
+  "recordedCoAuthorships": [
+    { "staffA": "staff-05", "staffB": "staff-16", "sharedVerifiedPublications": 1 }
+  ],
+  "subjects": [
+    {
+      "staffId": "staff-01",
+      "group": "published",
+      "context": "Cybersecurity and hospital network defense specialist seeking security and systems collaborators."
+    },
+    {
+      "staffId": "staff-02",
+      "group": "published",
+      "context": "Power systems and solar microgrid professor seeking energy and engineering collaborators."
+    },
+    {
+      "staffId": "staff-03",
+      "group": "interdisciplinary",
+      "context": "Medical image analysis and deep learning specialist seeking clinical, biostatistics, and ML collaborators."
+    },
+    {
+      "staffId": "staff-04",
+      "group": "cold_start_zero_pub",
+      "context": "Cold-start Mechanical Engineering thermofluids lecturer (0 verified publications) seeking energy and engineering collaborators."
+    },
+    {
+      "staffId": "staff-05",
+      "group": "interdisciplinary",
+      "context": "Biostatistician with existing co-author (staff-16) seeking statistics, public health, and clinical data collaborators."
+    },
+    {
+      "staffId": "staff-06",
+      "group": "cold_start_zero_pub",
+      "context": "Cold-start Clinical Pharmacy lecturer (0 verified publications) specializing in hospital antimicrobial stewardship seeking health sciences and epidemiological collaborators."
+    },
+    {
+      "staffId": "staff-07",
+      "group": "interdisciplinary",
+      "context": "Precision agriculture & ML crop yield specialist seeking ML, statistics, and water/climate collaborators."
+    },
+    {
+      "staffId": "staff-08",
+      "group": "cold_start_zero_pub",
+      "context": "Cold-start Constitutional Law and ADR lecturer (0 verified publications) seeking environmental law and governance collaborators."
+    },
+    {
+      "staffId": "staff-10",
+      "group": "interdisciplinary",
+      "context": "Environmental law and climate adaptation policy professor seeking hydrology, water governance, and legal collaborators."
+    },
+    {
+      "staffId": "staff-11",
+      "group": "published",
+      "context": "Database indexing and distributed data systems lecturer seeking data analytics, ML, and computing security collaborators."
+    }
+  ]
+}

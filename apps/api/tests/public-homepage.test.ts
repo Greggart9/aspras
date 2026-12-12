@@ -131,6 +131,8 @@ describe("Public Homepage Unit: Staff-first eligibility, expertise aggregation, 
       type: PublicationType.JOURNAL_ARTICLE,
       year: 2025,
       venue: "Journal of Reliable Computing",
+      doi: null,
+      url: null,
       abstract: "A ".repeat(200),
       keywords: ["k1", "k2", "k3", "k4", "k5"],
       verifiedAt: new Date("2025-10-01T10:00:00.000Z"),
@@ -334,6 +336,8 @@ describe("Public Homepage HTTP Integration: Staff-first API, privacy boundaries 
                 type: PublicationType.JOURNAL_ARTICLE,
                 year: 2025,
                 venue: "Journal of Computing",
+                doi: null,
+                url: null,
                 abstract: "Detailed verified abstract for public discovery.",
                 keywords: ["computing"],
                 verifiedAt: new Date("2025-11-01T00:00:00.000Z"),
@@ -404,6 +408,50 @@ describe("Public Homepage HTTP Integration: Staff-first API, privacy boundaries 
         if (staffId === publicStaffId && isPublicStaffVisible) {
           return publicPhotoKey;
         }
+        return null;
+      },
+
+      async searchPublicStaffDirectory() {
+        return { items: [], total: 0, totalPublicStaff: 0 };
+      },
+
+      async getPublicStaffFilterOptions() {
+        return {
+          countScope: "overall_public_directory",
+          faculties: [],
+          ranks: [],
+          specializations: [],
+          researchAreas: []
+        };
+      },
+
+      async findPublicStaffProfileById() {
+        return null;
+      },
+
+      async listPublicStaffPublications() {
+        return null;
+      },
+
+      async searchPublicPublicationsDirectory() {
+        return { items: [], total: 0, totalVerifiedPublications: 0, activeAuthor: null };
+      },
+
+      async getPublicPublicationFilterOptions() {
+        return {
+          countScope: "overall_verified_publications",
+          types: [],
+          years: [],
+          faculties: [],
+          researchAreas: []
+        };
+      },
+
+      async findPublicPublicationById() {
+        return null;
+      },
+
+      async findRelatedPublicPublications() {
         return null;
       }
     };

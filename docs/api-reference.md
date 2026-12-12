@@ -2,7 +2,7 @@
 
 This document describes the Express REST API conventions, shared error and pagination contracts, operational infrastructure and authentication endpoints, and integration boundaries.
 
-> **Scope notice:** Infrastructure endpoints (`/api/v1/health`, `/api/v1/ready`), Phase 05 authentication endpoints (`/api/v1/auth/*`), Phase 06 organizational management endpoints (`/api/v1/faculties*`, `/api/v1/departments*`), Phase 07 administrator academic staff management endpoints (`/api/v1/staff*`), Phase 08 & Product Alignment comprehensive self-managed academic staff profile endpoints (`/api/v1/staff/me*`, `/api/v1/staff/me/specializations`, `/api/v1/staff/me/qualifications*`, `/api/v1/staff/me/courses*`, `/api/v1/staff/me/experience*`, `/api/v1/staff/me/achievements*`, `/api/v1/staff/me/research-interests`, `/api/v1/research/areas`), Phase 09 research publication management & review endpoints (`/api/v1/publications/me*`, `/api/v1/publications/authors/options`, `/api/v1/publications/admin*`), and Phase 10 staff-first public homepage discovery endpoints (`/api/v1/public/home`, `/api/v1/public/staff/:id/photo`) are operational. Public directories (Phases 11–12) and intelligence/analytics endpoints remain planned for Phases 11–17.
+> **Scope notice:** Infrastructure endpoints (`/api/v1/health`, `/api/v1/ready`), Phase 05 authentication endpoints (`/api/v1/auth/*`), Phase 06 organizational management endpoints (`/api/v1/faculties*`, `/api/v1/departments*`), Phase 07 administrator academic staff management endpoints (`/api/v1/staff*`), Phase 08 & Product Alignment comprehensive self-managed academic staff profile endpoints (`/api/v1/staff/me*`, `/api/v1/research/areas`), Phase 09 research publication management & review endpoints (`/api/v1/publications/me*`, `/api/v1/publications/authors/options`, `/api/v1/publications/admin*`), Phase 10 staff-first public homepage endpoint (`/api/v1/public/home`), Phase 11 & Phase 15 public academic staff directory, profile, and hybrid intelligent search endpoints (`/api/v1/public/staff*` with `mode=standard|intelligent`), Phase 12 public research publication directory & detail endpoints (`/api/v1/public/publications*`), Phase 13 internal FastAPI embedding/similarity endpoints, Phase 14 intelligent research classification & taxonomy endpoints (`/api/v1/admin/research-areas*`, `/api/v1/admin/publications/:id/intelligence*`, `/api/v1/publications/me/:id/intelligence`, plus internal FastAPI `/internal/v1/classification` and `/internal/v1/keywords/extract`), and Phase 16 personalized collaborator recommendation endpoints (`/api/v1/staff/me/collaborators`, `/api/v1/staff/me/collaborators/filters`) are operational. Individual and institutional analytics endpoints remain planned for Phase 17.
 
 ---
 
@@ -294,7 +294,8 @@ Public endpoints do **not** require authentication and return the exact same pri
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/v1/public/home` | Public institutional statistics, active research areas (≤8), featured public researchers (≤6), recent verified publications (≤6), and active faculties (≤6) (`Cache-Control: no-store`) |
+| `GET` | `/api/v1/public/home` | Public institutional statistics, active research areas (≤8), featured public academic staff (≤6), recent verified publications (≤6), and active faculties (≤6) (`Cache-Control: no-store`) |
+| `GET` | `/api/v1/public/staff` | Public academic staff directory supporting `mode=standard\|intelligent` (`q` up to 300 chars), structured filters (`facultyId`, `departmentId`, `rank`, `specialization`, `researchArea`, `publicationResearchAreaId`), Weighted RRF hybrid ranking + exact-name priority, evidence-grounded `matchEvidence`, graceful fallback metadata (`search`), targeted intelligent-search rate limiting, and `Cache-Control: no-store` |
 | `GET` | `/api/v1/public/staff/:id/photo` | Stream publicly eligible staff photograph (`image/webp`, `Cache-Control: no-cache, max-age=0`); returns `404 PHOTO_NOT_FOUND` for private, inactive, invited, or missing staff |
 
 ---
@@ -332,11 +333,11 @@ Validated at startup by [apps/api/src/config/env.ts](../apps/api/src/config/env.
 | --- | --- | --- |
 | `/api/v1/auth` | Phase 05 | **Implemented** |
 | `/api/v1/faculties`, `/api/v1/departments` | Phase 06 | **Implemented** |
-| `/api/v1/public` | Phases 10, 11, 12 | **Phase 10 homepage & public photo implemented** (Phases 11–12 full directories pending) |
-| `/api/v1/staff` | Phases 07, 08, 11 | **Phase 07 admin management & Phase 08 self-profile (`/me*`) implemented** (Phase 11 public directory pending) |
-| `/api/v1/publications` | Phases 09, 12 | **Phase 09 staff management & admin review implemented** (Phase 12 public directory pending) |
-| `/api/v1/research` | Phases 08, 13, 14 | **Phase 08 taxonomy listing (`/areas`) implemented** (Phases 13–14 intelligence pending) |
-| `/api/v1/search` | Phase 15 | Not implemented |
-| `/api/v1/collaborators` | Phase 16 | Not implemented |
+| `/api/v1/public` | Phases 10, 11, 12, 15 | **Implemented** (homepage, conventional & intelligent staff directory/profiles, publication directory/details) |
+| `/api/v1/staff` | Phases 07, 08 | **Implemented** (admin management & self-profile `/me*`) |
+| `/api/v1/publications` | Phases 09, 14 | **Implemented** (staff management, admin review & confirmed intelligence readback) |
+| `/api/v1/research` | Phases 08, 13, 14 | **Implemented** (taxonomy listing `/areas` & admin `/admin/research-areas*`) |
+| `/api/v1/public/staff?mode=intelligent` | Phase 15 | **Implemented** (hybrid semantic + conventional staff search with fallback) |
+| `/api/v1/staff/me/collaborators*` | Phase 16 | **Implemented** (`STAFF`-only hybrid collaborator recommendations & filters, `Cache-Control: private, no-store`) |
 | `/api/v1/analytics` | Phase 17 | Not implemented |
 | `/api/v1/settings` | Phases 05, 08 | Not implemented |

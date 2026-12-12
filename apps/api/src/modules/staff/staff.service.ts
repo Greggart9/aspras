@@ -3,6 +3,10 @@ import { env } from "../../config/env";
 import type { PaginationMeta } from "../../types/api";
 import { AppError } from "../../utils/api-error";
 import { calculatePagination } from "../../utils/pagination";
+import {
+  NOOP_INTELLIGENCE_HOOKS,
+  type IntelligenceHooks
+} from "../intelligence/intelligence.orchestrator";
 import type { InvitationService } from "../auth/invitation.service";
 import { INVITATION_RESEND_COOLDOWN_MS } from "./staff.constants";
 import type { CreateStaffInput, StaffListQuery, UpdateStaffInput } from "./staff.schema";
@@ -34,9 +38,11 @@ export function createStaffService(deps: {
   invitationService: InvitationService;
   clock?: () => Date;
   resendCooldownMs?: number;
+  intelligenceHooks?: IntelligenceHooks;
 }): StaffService {
   const clock = deps.clock ?? (() => new Date());
   const resendCooldownMs = deps.resendCooldownMs ?? INVITATION_RESEND_COOLDOWN_MS;
+  const intelligence = deps.intelligenceHooks ?? NOOP_INTELLIGENCE_HOOKS;
 
   async function dispatchInvitation(userId: string, attemptedAt: Date): Promise<StaffInvitationOutcome> {
     try {
@@ -159,11 +165,15 @@ export function createStaffService(deps: {
     },
 
     async deactivate(id) {
-      return deps.repo.deactivateStaff(id, clock());
+      const result = await deps.repo.deactivateStaff(id, clock());
+      await intelligence.onStaffDeactivated(id).catch(() => undefined);
+      return result;
     },
 
     async reactivate(id) {
-      return deps.repo.reactivateStaff(id, clock());
+      const result = await deps.repo.reactivateStaff(id, clock());
+      await intelligence.onStaffReactivated(id).catch(() => undefined);
+      return result;
     }
   };
 }

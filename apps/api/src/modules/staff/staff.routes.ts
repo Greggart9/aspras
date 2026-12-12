@@ -2,6 +2,11 @@ import { Router, type RequestHandler } from "express";
 import { Role } from "@prisma/client";
 import { authorize } from "../../middleware/authorize";
 import { validateRequest } from "../../middleware/validate";
+import {
+  createCollaboratorRouter,
+  type CollaboratorRateLimitOptions
+} from "../collaborators/collaborators.routes";
+import type { CollaboratorService } from "../collaborators/collaborators.service";
 import { createSelfProfileRouter } from "./profile.routes";
 import type { ProfileService } from "./profile.service";
 import { createStaffController } from "./staff.controller";
@@ -16,6 +21,8 @@ import type { StaffService } from "./staff.service";
 export function createStaffRouter(deps: {
   service: StaffService;
   profileService: ProfileService;
+  collaboratorService?: CollaboratorService;
+  collaboratorRateLimitOptions?: CollaboratorRateLimitOptions;
   photoMaxBytes: number;
   authenticate: RequestHandler;
 }) {
@@ -25,7 +32,16 @@ export function createStaffRouter(deps: {
 
   router.use(deps.authenticate);
 
-  // Static self-service profile routes (/staff/me*) registered BEFORE admin-only /:id routes
+  // Static self-service collaborator & profile routes (/staff/me*) registered BEFORE admin-only /:id routes
+  if (deps.collaboratorService) {
+    router.use(
+      "/me/collaborators",
+      createCollaboratorRouter({
+        service: deps.collaboratorService,
+        rateLimitOptions: deps.collaboratorRateLimitOptions
+      })
+    );
+  }
   router.use(
     "/me",
     createSelfProfileRouter({

@@ -41,6 +41,54 @@ enum ClassificationSource {
 enum EmbeddingSourceType {
   PUBLICATION
   STAFF
+  ACADEMIC_PROFILE
+  STAFF_RESEARCH_EXPERTISE
+  RESEARCH_AREA
+  PUBLICATION_CLASSIFICATION
+}
+
+enum EmbeddingStatus {
+  PENDING
+  PROCESSING
+  READY
+  STALE
+  FAILED
+  INELIGIBLE
+}
+
+enum IntelligenceSourceEntityType {
+  ACADEMIC_STAFF
+  PUBLICATION
+  RESEARCH_AREA
+}
+
+enum IntelligenceJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum ClassificationRunStatus {
+  PENDING
+  PROCESSING
+  AWAITING_REVIEW
+  CONFIRMED
+  NO_MATCH
+  FAILED
+  STALE
+}
+
+enum SuggestionReviewDecision {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum KeywordSource {
+  MODEL_GENERATED
+  MANUALLY_ADDED
 }
 
 enum ReviewDecision {
@@ -85,8 +133,12 @@ model User {
   lastInvitedAt            DateTime?                @map("last_invited_at")
   lastInvitationAcceptedAt DateTime?                @map("last_invitation_accepted_at")
   staff                    AcademicStaff?
-  reviews                  PublicationReview[]
-  sessions                 Session[]
+  reviews                         PublicationReview[]
+  classificationRunsReviewed      PublicationClassificationRun[]
+  classificationSuggestionsRev    PublicationClassificationSuggestion[]
+  keywordSuggestionsReviewed      PublicationKeywordSuggestion[]
+  confirmedPublicationAreas       PublicationResearchArea[]
+  sessions                        Session[]
   accountTokens            AccountToken[]
   createdAt                DateTime                 @default(now()) @map("created_at")
   updatedAt                DateTime                 @updatedAt @map("updated_at")
@@ -190,7 +242,7 @@ model AcademicStaff {
   authorships          PublicationAuthor[]
   interests            StaffResearchInterest[]
   submissions          Publication[]
-  embedding            ResearchEmbedding?
+  embeddings           ResearchEmbedding[]
   createdAt            DateTime                @default(now()) @map("created_at")
   updatedAt            DateTime                @updatedAt @map("updated_at")
 
@@ -286,7 +338,9 @@ model Publication {
   authors            PublicationAuthor[]
   researchAreas      PublicationResearchArea[]
   reviews            PublicationReview[]
-  embedding          ResearchEmbedding?
+  embeddings         ResearchEmbedding[]
+  classificationRuns PublicationClassificationRun[]
+  keywordSuggestions PublicationKeywordSuggestion[]
   createdAt          DateTime                  @default(now()) @map("created_at")
   updatedAt          DateTime                  @updatedAt @map("updated_at")
 
@@ -319,36 +373,144 @@ model PublicationAuthor {
 }
 
 model ResearchArea {
-  id           String                    @id @default(uuid())
-  name         String                    @unique
-  slug         String                    @unique
-  description  String?
-  isActive     Boolean                   @default(true) @map("is_active")
-  publications PublicationResearchArea[]
-  staff        StaffResearchInterest[]
-  createdAt    DateTime                  @default(now()) @map("created_at")
-  updatedAt    DateTime                  @updatedAt @map("updated_at")
+  id                        String                                @id @default(uuid())
+  name                      String                                @unique
+  slug                      String                                @unique
+  description               String?
+  aliases                   String[]                              @default([])
+  isActive                  Boolean                               @default(true) @map("is_active")
+  publications              PublicationResearchArea[]
+  staff                     StaffResearchInterest[]
+  embeddings                ResearchAreaEmbedding[]
+  classificationSuggestions PublicationClassificationSuggestion[]
+  createdAt                 DateTime                              @default(now()) @map("created_at")
+  updatedAt                 DateTime                              @updatedAt @map("updated_at")
 
   @@index([isActive])
   @@map("research_areas")
 }
 
+model ResearchAreaEmbedding {
+  id                    String                       @id @default(uuid())
+  areaId                String                       @map("area_id")
+  area                  ResearchArea                 @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  model                 String
+  modelRevision         String                       @default("unresolved") @map("model_revision")
+  preprocessingVersion  String                       @default("v1") @map("preprocessing_version")
+  representationVersion String                       @default("v1") @map("representation_version")
+  dimensions            Int                          @default(384)
+  normalized            Boolean                      @default(true)
+  status                EmbeddingStatus              @default(PENDING)
+  contentHash           String?                      @map("content_hash")
+  vector                Unsupported("vector(384)")?
+  generatedAt           DateTime?                    @map("generated_at")
+  createdAt             DateTime                     @default(now()) @map("created_at")
+  updatedAt             DateTime                     @updatedAt @map("updated_at")
+
+  @@unique([areaId, model, modelRevision, representationVersion], map: "research_area_embeddings_area_model_unique_idx")
+  @@index([areaId])
+  @@index([status, model, modelRevision], map: "research_area_embeddings_status_model_idx")
+  @@map("research_area_embeddings")
+}
+
 model PublicationResearchArea {
-  publicationId   String               @map("publication_id")
-  publication     Publication          @relation(fields: [publicationId], references: [id], onDelete: Cascade)
-  areaId          String               @map("area_id")
-  area            ResearchArea         @relation(fields: [areaId], references: [id], onDelete: Restrict)
-  source          ClassificationSource @default(MANUAL)
-  isConfirmed     Boolean              @default(true) @map("is_confirmed")
-  similarityScore Float?               @map("similarity_score")
-  primary         Boolean              @default(false)
-  createdAt       DateTime             @default(now()) @map("created_at")
-  updatedAt       DateTime             @updatedAt @map("updated_at")
+  publicationId       String                        @map("publication_id")
+  publication         Publication                   @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  areaId              String                        @map("area_id")
+  area                ResearchArea                  @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  source              ClassificationSource          @default(MANUAL)
+  isConfirmed         Boolean                       @default(true) @map("is_confirmed")
+  similarityScore     Float?                        @map("similarity_score")
+  primary             Boolean                       @default(false)
+  classificationRunId String?                       @map("classification_run_id")
+  classificationRun   PublicationClassificationRun? @relation(fields: [classificationRunId], references: [id], onDelete: SetNull, map: "pub_research_areas_cls_run_id_fkey")
+  confirmedById       String?                       @map("confirmed_by_id")
+  confirmedBy         User?                         @relation(fields: [confirmedById], references: [id], onDelete: SetNull, map: "pub_research_areas_confirmed_by_id_fkey")
+  confirmedAt         DateTime?                     @map("confirmed_at")
+  createdAt           DateTime                      @default(now()) @map("created_at")
+  updatedAt           DateTime                      @updatedAt @map("updated_at")
 
   @@id([publicationId, areaId])
   @@index([areaId])
   @@index([publicationId, isConfirmed])
   @@map("publication_research_areas")
+}
+
+model PublicationClassificationRun {
+  id                  String                                @id @default(uuid())
+  publicationId       String                                @map("publication_id")
+  publication         Publication                           @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  sourceContentHash   String                                @map("source_content_hash")
+  model               String
+  modelRevision       String                                @map("model_revision")
+  taxonomyVersion     String                                @map("taxonomy_version")
+  methodologyVersion  String                                @default("embedding-cosine-multilabel-v1") @map("methodology_version")
+  similarityThreshold Float                                 @map("similarity_threshold")
+  maxSuggestedLabels  Int                                   @map("max_suggested_labels")
+  keywordConfig       Json?                                 @map("keyword_config")
+  status              ClassificationRunStatus               @default(PENDING)
+  reviewRevision      Int                                   @default(0) @map("review_revision")
+  reviewedAt          DateTime?                             @map("reviewed_at")
+  reviewedById        String?                               @map("reviewed_by_id")
+  reviewedBy          User?                                 @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewNote          String?                               @map("review_note")
+  errorCode           String?                               @map("error_code")
+  generatedAt         DateTime?                             @map("generated_at")
+  suggestions         PublicationClassificationSuggestion[]
+  keywordSuggestions  PublicationKeywordSuggestion[]
+  confirmedAreas      PublicationResearchArea[]
+  createdAt           DateTime                              @default(now()) @map("created_at")
+  updatedAt           DateTime                              @updatedAt @map("updated_at")
+
+  @@index([publicationId, createdAt], map: "pub_cls_runs_pub_created_idx")
+  @@index([publicationId, status], map: "pub_cls_runs_pub_status_idx")
+  @@index([taxonomyVersion], map: "pub_cls_runs_taxonomy_version_idx")
+  @@map("publication_classification_runs")
+}
+
+model PublicationClassificationSuggestion {
+  id              String                       @id @default(uuid())
+  runId           String                       @map("run_id")
+  run             PublicationClassificationRun @relation(fields: [runId], references: [id], onDelete: Cascade, map: "pub_cls_sugg_run_id_fkey")
+  areaId          String                       @map("area_id")
+  area            ResearchArea                 @relation(fields: [areaId], references: [id], onDelete: Restrict, map: "pub_cls_sugg_area_id_fkey")
+  similarityScore Float                        @map("similarity_score")
+  rank            Int
+  decision        SuggestionReviewDecision     @default(PENDING)
+  reviewedById    String?                      @map("reviewed_by_id")
+  reviewedBy      User?                        @relation(fields: [reviewedById], references: [id], onDelete: SetNull, map: "pub_cls_sugg_reviewed_by_id_fkey")
+  reviewedAt      DateTime?                    @map("reviewed_at")
+  createdAt       DateTime                     @default(now()) @map("created_at")
+  updatedAt       DateTime                     @updatedAt @map("updated_at")
+
+  @@unique([runId, areaId], map: "pub_cls_sugg_run_area_unique_idx")
+  @@index([runId, rank], map: "pub_cls_sugg_run_rank_idx")
+  @@index([areaId], map: "pub_cls_sugg_area_id_idx")
+  @@map("publication_classification_suggestions")
+}
+
+model PublicationKeywordSuggestion {
+  id               String                       @id @default(uuid())
+  runId            String                       @map("run_id")
+  run              PublicationClassificationRun @relation(fields: [runId], references: [id], onDelete: Cascade, map: "pub_kw_sugg_run_id_fkey")
+  publicationId    String                       @map("publication_id")
+  publication      Publication                  @relation(fields: [publicationId], references: [id], onDelete: Cascade, map: "pub_kw_sugg_publication_id_fkey")
+  phrase           String
+  normalizedPhrase String                       @map("normalized_phrase")
+  relevanceScore   Float                        @map("relevance_score")
+  rank             Int
+  source           KeywordSource                @default(MODEL_GENERATED)
+  decision         SuggestionReviewDecision     @default(PENDING)
+  reviewedById     String?                      @map("reviewed_by_id")
+  reviewedBy       User?                        @relation(fields: [reviewedById], references: [id], onDelete: SetNull, map: "pub_kw_sugg_reviewed_by_id_fkey")
+  reviewedAt       DateTime?                    @map("reviewed_at")
+  createdAt        DateTime                     @default(now()) @map("created_at")
+  updatedAt        DateTime                     @updatedAt @map("updated_at")
+
+  @@unique([runId, normalizedPhrase], map: "pub_kw_sugg_run_phrase_unique_idx")
+  @@index([publicationId, decision], map: "pub_kw_sugg_pub_decision_idx")
+  @@index([runId, rank], map: "pub_kw_sugg_run_rank_idx")
+  @@map("publication_keyword_suggestions")
 }
 
 model StaffResearchInterest {
@@ -368,23 +530,61 @@ model StaffResearchInterest {
 }
 
 model ResearchEmbedding {
-  id            String                       @id @default(uuid())
-  sourceType    EmbeddingSourceType          @map("source_type")
-  publicationId String?                      @unique @map("publication_id")
-  publication   Publication?                 @relation(fields: [publicationId], references: [id], onDelete: Cascade)
-  staffId       String?                      @unique @map("staff_id")
-  staff         AcademicStaff?               @relation(fields: [staffId], references: [id], onDelete: Cascade)
-  model         String
-  modelVersion  String                       @default("provisional") @map("model_version")
-  dimensions    Int                          @default(384)
-  contentHash   String?                      @map("content_hash")
-  // Provisional 384-dim pgvector column; final model, dimensions, and index are deferred to Phase 13.
-  vector        Unsupported("vector(384)")?
-  createdAt     DateTime                     @default(now()) @map("created_at")
-  updatedAt     DateTime                     @updatedAt @map("updated_at")
+  id                    String                       @id @default(uuid())
+  sourceType            EmbeddingSourceType          @map("source_type")
+  publicationId         String?                      @map("publication_id")
+  publication           Publication?                 @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  staffId               String?                      @map("staff_id")
+  staff                 AcademicStaff?               @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  model                 String
+  modelVersion          String                       @default("v1") @map("model_version")
+  modelRevision         String                       @default("unresolved") @map("model_revision")
+  preprocessingVersion  String                       @default("v1") @map("preprocessing_version")
+  representationVersion String                       @default("v1") @map("representation_version")
+  dimensions            Int                          @default(384)
+  normalized            Boolean                      @default(true)
+  status                EmbeddingStatus              @default(PENDING)
+  contentHash           String?                      @map("content_hash")
+  sourceGeneration      Int                          @default(1) @map("source_generation")
+  chunkCount            Int                          @default(1) @map("chunk_count")
+  evidenceMetadata      Json?                        @map("evidence_metadata")
+  vector                Unsupported("vector(384)")?
+  generatedAt           DateTime?                    @map("generated_at")
+  createdAt             DateTime                     @default(now()) @map("created_at")
+  updatedAt             DateTime                     @updatedAt @map("updated_at")
 
-  @@index([sourceType])
+  @@index([sourceType, status])
+  @@index([publicationId])
+  @@index([staffId])
+  @@index([model, modelRevision, representationVersion], map: "research_embeddings_model_rev_ver_idx")
   @@map("research_embeddings")
+}
+
+model IntelligenceJob {
+  id                    String                       @id @default(uuid())
+  sourceEntityType      IntelligenceSourceEntityType @map("source_entity_type")
+  sourceId              String                       @map("source_id")
+  representationType    EmbeddingSourceType          @map("representation_type")
+  requestedContentHash  String?                      @map("requested_content_hash")
+  requestedGeneration   Int                          @default(1) @map("requested_generation")
+  forceReprocess        Boolean                      @default(false) @map("force_reprocess")
+  model                 String
+  modelRevision         String?                      @map("model_revision")
+  representationVersion String                       @default("v1") @map("representation_version")
+  status                IntelligenceJobStatus        @default(PENDING)
+  attemptCount          Int                          @default(0) @map("attempt_count")
+  maxAttempts           Int                          @default(3) @map("max_attempts")
+  nextRetryAt           DateTime?                    @map("next_retry_at")
+  leaseExpiresAt        DateTime?                    @map("lease_expires_at")
+  workerId              String?                      @map("worker_id")
+  errorCode             String?                      @map("error_code")
+  createdAt             DateTime                     @default(now()) @map("created_at")
+  updatedAt             DateTime                     @updatedAt @map("updated_at")
+
+  @@index([status, nextRetryAt])
+  @@index([status, leaseExpiresAt])
+  @@index([sourceEntityType, sourceId, representationType], map: "intelligence_jobs_source_lookup_idx")
+  @@map("intelligence_jobs")
 }
 
 model PublicationReview {

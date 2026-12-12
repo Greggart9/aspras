@@ -1,0 +1,31 @@
+{
+  "datasetVersion": "pilot-keywords-v1",
+  "dataSource": "fictional-academic-pilot",
+  "note": "Small fictional pilot dataset comparing TF-IDF vs embedding relevance vs embedding+MMR keyword extraction. Exact phrase matching underestimates semantically valid paraphrases.",
+  "examples": [
+    {
+      "id": "kw-01",
+      "title": "Static Vulnerability Detection in Mobile Banking Applications",
+      "abstract": "This study investigates automated static analysis and cryptographic transport controls for protecting sensitive customer transactions in Android mobile banking applications against credential theft and reverse engineering.",
+      "referenceKeywords": ["mobile banking", "static analysis", "credential theft", "cryptographic transport controls", "vulnerability detection"]
+    },
+    {
+      "id": "kw-02",
+      "title": "Solar Photovoltaic Microgrid Dispatch with Lithium-Ion Storage",
+      "abstract": "Formulates an optimal inverter scheduling strategy for rural solar photovoltaic microgrids integrated with lithium-ion battery energy storage to stabilize voltage across electrical distribution feeders.",
+      "referenceKeywords": ["solar photovoltaic microgrids", "battery energy storage", "inverter scheduling", "distribution feeders", "lithium-ion"]
+    },
+    {
+      "id": "kw-03",
+      "title": "Community Immunization Coverage and Primary Healthcare Access in Rural Districts",
+      "abstract": "Assesses maternal vaccination uptake, infectious disease surveillance reporting, and clinic staffing policies across rural primary healthcare centers to guide equitable public health interventions.",
+      "referenceKeywords": ["immunization coverage", "primary healthcare", "disease surveillance", "maternal vaccination", "public health"]
+    },
+    {
+      "id": "kw-04",
+      "title": "Watershed Stormwater Runoff Modeling and River Water Quality Monitoring",
+      "abstract": "Combines hydrological catchment modeling with seasonal dissolved oxygen and nitrate sampling to mitigate urban stormwater runoff pollution and protect freshwater wetland ecosystems.",
+      "referenceKeywords": ["stormwater runoff", "water quality", "hydrological catchment modeling", "wetland ecosystems", "dissolved oxygen"]
+    }
+  ]
+}

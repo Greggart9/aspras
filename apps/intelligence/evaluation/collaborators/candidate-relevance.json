@@ -1,0 +1,61 @@
+{
+  "datasetVersion": "phase16-pilot-v1",
+  "scale": {
+    "3": "Strong, specific supporting evidence of shared or closely related academic/research expertise",
+    "2": "Meaningful related academic or interdisciplinary expertise",
+    "1": "Limited tangential academic overlap",
+    "0": "No meaningful academic or research relationship"
+  },
+  "judgments": {
+    "staff-01": {
+      "staff-14": { "grade": 3, "rationale": "Shared Cybersecurity declared interest, confirmed Cybersecurity area, and network/IoT security expertise." },
+      "staff-11": { "grade": 2, "rationale": "Computing systems colleague specializing in distributed data management and enterprise systems security context." }
+    },
+    "staff-02": {
+      "staff-04": { "grade": 3, "rationale": "Cross-department engineering colleague in applied thermodynamics and industrial energy efficiency (cold-start candidate)." },
+      "staff-09": { "grade": 2, "rationale": "Cross-department civil infrastructure engineering colleague relevant to rural electrification infrastructure (cold-start candidate)." }
+    },
+    "staff-03": {
+      "staff-05": { "grade": 3, "rationale": "Cross-faculty clinical biostatistics and epidemiological modeling collaborator for diagnostic AI evaluation." },
+      "staff-07": { "grade": 2, "rationale": "Cross-faculty applied machine learning researcher using visual/satellite recognition and ML ensembles." },
+      "staff-16": { "grade": 2, "rationale": "Cross-faculty public health researcher supporting clinical diagnostic deployment." },
+      "staff-13": { "grade": 1, "rationale": "Statistical modeling background supporting quantitative model calibration." }
+    },
+    "staff-04": {
+      "staff-02": { "grade": 3, "rationale": "Cross-department Faculty of Engineering energy systems professor (renewable microgrids & power engineering)." },
+      "staff-09": { "grade": 2, "rationale": "Cross-department Faculty of Engineering colleague in civil/structural engineering." },
+      "staff-15": { "grade": 2, "rationale": "Cross-faculty fluid/hydrology overlap (surface water hydrology and hydraulic systems)." }
+    },
+    "staff-05": {
+      "staff-16": { "grade": 3, "rationale": "Cross-faculty Public Health Epidemiology researcher (shared declared interest, confirmed area, and 1 shared verified publication)." },
+      "staff-13": { "grade": 3, "rationale": "Cross-department Faculty of Sciences colleague in Statistical Modeling and Applied Data Analytics (new collaborator)." },
+      "staff-03": { "grade": 2, "rationale": "Cross-faculty clinical medical imaging AI collaborator (new collaborator)." },
+      "staff-06": { "grade": 2, "rationale": "Cross-faculty Clinical Pharmacy lecturer studying hospital clinical outcomes (cold-start candidate)." }
+    },
+    "staff-06": {
+      "staff-16": { "grade": 3, "rationale": "Cross-department Faculty of Health Sciences Public Health colleague studying primary healthcare delivery." },
+      "staff-05": { "grade": 2, "rationale": "Cross-faculty Biostatistics & clinical trials modeling specialist." },
+      "staff-03": { "grade": 2, "rationale": "Cross-faculty clinical diagnostics and hospital decision-support researcher." }
+    },
+    "staff-07": {
+      "staff-03": { "grade": 3, "rationale": "Cross-faculty Deep Learning and Computer Vision researcher (shared confirmed AI/ML area)." },
+      "staff-13": { "grade": 2, "rationale": "Cross-department Faculty of Sciences Applied Data Analytics and forecasting mathematician." },
+      "staff-15": { "grade": 2, "rationale": "Cross-department Hydrology and Water Resources professor relevant to agricultural water/climate risk." },
+      "staff-05": { "grade": 1, "rationale": "Cross-department Statistics colleague for regression modeling." }
+    },
+    "staff-08": {
+      "staff-10": { "grade": 3, "rationale": "Cross-department Faculty of Law & Social Sciences Professor of Environmental Law and Climate Governance." }
+    },
+    "staff-10": {
+      "staff-15": { "grade": 3, "rationale": "Cross-faculty Hydrology and Water Resource Management professor (shared confirmed Water Resources area and climate adaptation focus)." },
+      "staff-08": { "grade": 3, "rationale": "Cross-department Public Law & Constitutional Governance colleague (cold-start candidate)." },
+      "staff-07": { "grade": 1, "rationale": "Cross-faculty food security policy overlap." }
+    },
+    "staff-11": {
+      "staff-13": { "grade": 2, "rationale": "Cross-faculty Applied Data Analytics and quantitative modeling researcher." },
+      "staff-01": { "grade": 2, "rationale": "Cross-department Computing colleague in cloud/enterprise security." },
+      "staff-03": { "grade": 2, "rationale": "Cross-department Computing colleague in machine learning and vector representations." },
+      "staff-05": { "grade": 1, "rationale": "Cross-faculty clinical data analytics colleague." }
+    }
+  }
+}

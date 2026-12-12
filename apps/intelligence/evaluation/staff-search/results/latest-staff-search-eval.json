@@ -1,0 +1,1395 @@
+{
+  "generatedAt": "2026-12-12T20:54:32.219662+00:00",
+  "datasetVersion": "phase15-pilot-v1",
+  "scopeNote": "Pilot evaluation on 16 fictional academic staff profiles (5 cold-start) and 19 queries. Formal evaluation belongs to Phase 18.",
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.9.6"
+  },
+  "model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "dimension": 384,
+    "device": "cpu"
+  },
+  "configuration": {
+    "profileThreshold": 0.25,
+    "researchThreshold": 0.25,
+    "rrfK": 60,
+    "weights": {
+      "profile": 0.5,
+      "research": 0.25,
+      "conventional": 0.25
+    }
+  },
+  "timings": {
+    "modelLoadMs": 3928.38,
+    "profileBatchEmbedMs": 190.95,
+    "researchBatchEmbedMs": 204.05,
+    "queryEmbedMeanMs": 7.27,
+    "queryEmbedMedianMs": 7.11,
+    "queryEmbedMaxMs": 8.61
+  },
+  "overallMetrics": {
+    "conventional": {
+      "precisionAt5": 0.1059,
+      "precisionAt10": 0.0529,
+      "recallAt5": 0.4412,
+      "recallAt10": 0.4412,
+      "mrr": 0.4706,
+      "ndcgAt5": 0.4581,
+      "ndcgAt10": 0.4581,
+      "hitRateAt5": 0.4706,
+      "noMatchAccuracy": 1.0
+    },
+    "profileSemantic": {
+      "precisionAt5": 0.2235,
+      "precisionAt10": 0.1118,
+      "recallAt5": 0.8824,
+      "recallAt10": 0.8824,
+      "mrr": 0.8824,
+      "ndcgAt5": 0.8756,
+      "ndcgAt10": 0.8756,
+      "hitRateAt5": 0.8824,
+      "noMatchAccuracy": 1.0
+    },
+    "researchSemantic": {
+      "precisionAt5": 0.1765,
+      "precisionAt10": 0.0882,
+      "recallAt5": 0.6471,
+      "recallAt10": 0.6471,
+      "mrr": 0.6471,
+      "ndcgAt5": 0.6373,
+      "ndcgAt10": 0.6373,
+      "hitRateAt5": 0.6471,
+      "noMatchAccuracy": 1.0
+    },
+    "hybrid": {
+      "precisionAt5": 0.2471,
+      "precisionAt10": 0.1235,
+      "recallAt5": 1.0,
+      "recallAt10": 1.0,
+      "mrr": 1.0,
+      "ndcgAt5": 0.9933,
+      "ndcgAt10": 0.9933,
+      "hitRateAt5": 1.0,
+      "noMatchAccuracy": 1.0
+    }
+  },
+  "categoryBreakdownsMrr": {
+    "knownPerson": {
+      "conventional": 1.0,
+      "profileSemantic": 0.0,
+      "researchSemantic": 0.0,
+      "hybrid": 1.0
+    },
+    "conventional": {
+      "conventional": 1.0,
+      "profileSemantic": 1.0,
+      "researchSemantic": 1.0,
+      "hybrid": 1.0
+    },
+    "semanticAndInterdisciplinary": {
+      "conventional": 0.0,
+      "profileSemantic": 1.0,
+      "researchSemantic": 1.0,
+      "hybrid": 1.0
+    },
+    "coldStartZeroPub": {
+      "conventional": 0.4,
+      "profileSemantic": 1.0,
+      "researchSemantic": 0.2,
+      "hybrid": 1.0
+    },
+    "structuredFilter": {
+      "conventional": 0.5,
+      "profileSemantic": 1.0,
+      "researchSemantic": 1.0,
+      "hybrid": 1.0
+    }
+  },
+  "queries": [
+    {
+      "id": "q-01",
+      "category": "known_person",
+      "query": "Dr. Amina Bello",
+      "filters": {},
+      "expected": {
+        "staff-01": 3
+      },
+      "queryEmbedMs": 7.42,
+      "topProfileSimilarity": null,
+      "rankings": {
+        "conventional": [
+          "staff-01"
+        ],
+        "profileSemantic": [],
+        "researchSemantic": [],
+        "hybrid": [
+          "staff-01"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-02",
+      "category": "known_person",
+      "query": "Chukwudi Nnamdi",
+      "filters": {},
+      "expected": {
+        "staff-02": 3
+      },
+      "queryEmbedMs": 6.96,
+      "topProfileSimilarity": null,
+      "rankings": {
+        "conventional": [
+          "staff-02"
+        ],
+        "profileSemantic": [],
+        "researchSemantic": [],
+        "hybrid": [
+          "staff-02"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-03",
+      "category": "conventional",
+      "query": "Cybersecurity",
+      "filters": {},
+      "expected": {
+        "staff-01": 3,
+        "staff-14": 2
+      },
+      "queryEmbedMs": 6.82,
+      "topProfileSimilarity": 0.6142,
+      "rankings": {
+        "conventional": [
+          "staff-01",
+          "staff-14"
+        ],
+        "profileSemantic": [
+          "staff-01",
+          "staff-14"
+        ],
+        "researchSemantic": [
+          "staff-01",
+          "staff-14"
+        ],
+        "hybrid": [
+          "staff-01",
+          "staff-14"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-04",
+      "category": "conventional",
+      "query": "Agricultural Economics",
+      "filters": {},
+      "expected": {
+        "staff-07": 3
+      },
+      "queryEmbedMs": 6.79,
+      "topProfileSimilarity": 0.6132,
+      "rankings": {
+        "conventional": [
+          "staff-07"
+        ],
+        "profileSemantic": [
+          "staff-07"
+        ],
+        "researchSemantic": [
+          "staff-07",
+          "staff-13"
+        ],
+        "hybrid": [
+          "staff-07",
+          "staff-13"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-05",
+      "category": "semantic_paraphrase",
+      "query": "protecting hospital computer networks from ransomware and cyber intrusion",
+      "filters": {},
+      "expected": {
+        "staff-01": 3,
+        "staff-14": 2
+      },
+      "queryEmbedMs": 7.25,
+      "topProfileSimilarity": 0.4325,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-01",
+          "staff-14"
+        ],
+        "researchSemantic": [
+          "staff-01",
+          "staff-14"
+        ],
+        "hybrid": [
+          "staff-01",
+          "staff-14"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-06",
+      "category": "semantic_paraphrase",
+      "query": "off-grid solar electricity systems and battery storage for rural villages",
+      "filters": {},
+      "expected": {
+        "staff-02": 3
+      },
+      "queryEmbedMs": 7.07,
+      "topProfileSimilarity": 0.4967,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-02"
+        ],
+        "researchSemantic": [
+          "staff-02"
+        ],
+        "hybrid": [
+          "staff-02"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-07",
+      "category": "teaching",
+      "query": "who teaches undergraduate thermodynamics and fluid mechanics",
+      "filters": {},
+      "expected": {
+        "staff-04": 3
+      },
+      "queryEmbedMs": 7.11,
+      "topProfileSimilarity": 0.7223,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-04",
+          "staff-13",
+          "staff-02",
+          "staff-15",
+          "staff-09"
+        ],
+        "researchSemantic": [],
+        "hybrid": [
+          "staff-04",
+          "staff-13",
+          "staff-02",
+          "staff-15",
+          "staff-09"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-08",
+      "category": "teaching",
+      "query": "lecturer teaching database indexing and SQL query optimization",
+      "filters": {},
+      "expected": {
+        "staff-11": 3
+      },
+      "queryEmbedMs": 7.02,
+      "topProfileSimilarity": 0.6194,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-11",
+          "staff-12",
+          "staff-13",
+          "staff-08"
+        ],
+        "researchSemantic": [
+          "staff-11"
+        ],
+        "hybrid": [
+          "staff-11",
+          "staff-12",
+          "staff-13",
+          "staff-08"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-09",
+      "category": "qualification",
+      "query": "doctoral training in biostatistics and clinical survival modeling",
+      "filters": {},
+      "expected": {
+        "staff-05": 3,
+        "staff-16": 1
+      },
+      "queryEmbedMs": 7.43,
+      "topProfileSimilarity": 0.6056,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-05",
+          "staff-03",
+          "staff-13",
+          "staff-06",
+          "staff-16"
+        ],
+        "researchSemantic": [
+          "staff-05",
+          "staff-03"
+        ],
+        "hybrid": [
+          "staff-05",
+          "staff-03",
+          "staff-13",
+          "staff-06",
+          "staff-16"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.968,
+          "ndcg10": 0.968,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.9173,
+          "ndcg10": 0.9173,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.968,
+          "ndcg10": 0.968,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-10",
+      "category": "experience",
+      "query": "former hospital clinical pharmacist experienced in antibiotic stewardship",
+      "filters": {},
+      "expected": {
+        "staff-06": 3
+      },
+      "queryEmbedMs": 7.06,
+      "topProfileSimilarity": 0.7266,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-06",
+          "staff-05",
+          "staff-16",
+          "staff-03"
+        ],
+        "researchSemantic": [],
+        "hybrid": [
+          "staff-06",
+          "staff-05",
+          "staff-16",
+          "staff-03"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-11",
+      "category": "research",
+      "query": "deep learning models for chest x-ray pneumonia screening and radiology",
+      "filters": {},
+      "expected": {
+        "staff-03": 3
+      },
+      "queryEmbedMs": 7.05,
+      "topProfileSimilarity": 0.5496,
+      "rankings": {
+        "conventional": [
+          "staff-03"
+        ],
+        "profileSemantic": [
+          "staff-03"
+        ],
+        "researchSemantic": [
+          "staff-03"
+        ],
+        "hybrid": [
+          "staff-03"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-12",
+      "category": "interdisciplinary",
+      "query": "machine learning applied to satellite crop yield forecasting and farm economics",
+      "filters": {},
+      "expected": {
+        "staff-07": 3,
+        "staff-03": 1
+      },
+      "queryEmbedMs": 7.08,
+      "topProfileSimilarity": 0.616,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-07"
+        ],
+        "researchSemantic": [
+          "staff-07",
+          "staff-13"
+        ],
+        "hybrid": [
+          "staff-07",
+          "staff-13"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.9173,
+          "ndcg10": 0.9173,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.9173,
+          "ndcg10": 0.9173,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.9173,
+          "ndcg10": 0.9173,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-13",
+      "category": "interdisciplinary",
+      "query": "environmental legislation climate resilience and urban water governance",
+      "filters": {},
+      "expected": {
+        "staff-10": 3,
+        "staff-15": 2
+      },
+      "queryEmbedMs": 7.24,
+      "topProfileSimilarity": 0.6743,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-10",
+          "staff-15"
+        ],
+        "researchSemantic": [
+          "staff-10",
+          "staff-15"
+        ],
+        "hybrid": [
+          "staff-10",
+          "staff-15"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-14",
+      "category": "cold_start",
+      "query": "constitutional law mediation and alternative dispute resolution lecturer",
+      "filters": {},
+      "expected": {
+        "staff-08": 3
+      },
+      "queryEmbedMs": 7.12,
+      "topProfileSimilarity": 0.6849,
+      "rankings": {
+        "conventional": [
+          "staff-08"
+        ],
+        "profileSemantic": [
+          "staff-08",
+          "staff-10"
+        ],
+        "researchSemantic": [
+          "staff-10"
+        ],
+        "hybrid": [
+          "staff-08",
+          "staff-10"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-15",
+      "category": "cold_start",
+      "query": "structural steel bridge engineering and geotechnical foundation design",
+      "filters": {},
+      "expected": {
+        "staff-09": 3
+      },
+      "queryEmbedMs": 7.17,
+      "topProfileSimilarity": 0.6612,
+      "rankings": {
+        "conventional": [
+          "staff-09"
+        ],
+        "profileSemantic": [
+          "staff-09"
+        ],
+        "researchSemantic": [],
+        "hybrid": [
+          "staff-09"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-16",
+      "category": "no_match",
+      "query": "ancient Sumerian cuneiform epigraphy and Mesopotamian pottery",
+      "filters": {},
+      "expected": {},
+      "queryEmbedMs": 8.61,
+      "topProfileSimilarity": null,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [],
+        "researchSemantic": [],
+        "hybrid": []
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 0.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 0.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 0.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 0.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 0.0
+        },
+        "hybrid": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 0.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 0.0
+        }
+      }
+    },
+    {
+      "id": "q-17",
+      "category": "no_match",
+      "query": "deep-sea hydrothermal vent marine crustacean taxonomy",
+      "filters": {},
+      "expected": {},
+      "queryEmbedMs": 8.21,
+      "topProfileSimilarity": null,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [],
+        "researchSemantic": [],
+        "hybrid": []
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 0.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 0.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 0.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 0.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 0.0
+        },
+        "hybrid": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 0.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 0.0
+        }
+      }
+    },
+    {
+      "id": "q-18",
+      "category": "structured_filter",
+      "query": "statistical modeling and quantitative data analytics",
+      "filters": {
+        "faculty": "Faculty of Sciences"
+      },
+      "expected": {
+        "staff-13": 3,
+        "staff-05": 2
+      },
+      "queryEmbedMs": 7.78,
+      "topProfileSimilarity": 0.3961,
+      "rankings": {
+        "conventional": [
+          "staff-13"
+        ],
+        "profileSemantic": [
+          "staff-13",
+          "staff-05",
+          "staff-07"
+        ],
+        "researchSemantic": [
+          "staff-13",
+          "staff-05"
+        ],
+        "hybrid": [
+          "staff-13",
+          "staff-05",
+          "staff-07"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.5,
+          "r10": 0.5,
+          "mrr": 1.0,
+          "ndcg5": 0.7872,
+          "ndcg10": 0.7872,
+          "hit5": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    },
+    {
+      "id": "q-19",
+      "category": "structured_filter",
+      "query": "network security and intrusion protection",
+      "filters": {
+        "rank": "Senior Lecturer"
+      },
+      "expected": {
+        "staff-01": 3
+      },
+      "queryEmbedMs": 6.95,
+      "topProfileSimilarity": 0.4033,
+      "rankings": {
+        "conventional": [],
+        "profileSemantic": [
+          "staff-01"
+        ],
+        "researchSemantic": [
+          "staff-01"
+        ],
+        "hybrid": [
+          "staff-01"
+        ]
+      },
+      "metrics": {
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0
+        }
+      }
+    }
+  ]
+}

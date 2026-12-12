@@ -44,7 +44,7 @@ Centralized in [apps/web/src/config/public-navigation.ts](../apps/web/src/config
 
 ## 5. Hero search behavior
 
-[AcademicStaffSearch](../apps/web/src/features/home/components/academic-staff-search.tsx) provides a keyboard-accessible staff-first discovery bar with text search (`Search by name, department, or expertise...`), live cascading **Faculty** and **Department** selectors sourced from active PostgreSQL records, quick declared specialization chips, and a subtle link to `/publications`. Actual directory result execution belongs to Phase 11 (`/staff`), Phase 12 (`/publications`), and Phase 15 (semantic search).
+[AcademicStaffSearch](../apps/web/src/features/home/components/academic-staff-search.tsx) provides a keyboard-accessible staff-first discovery bar with a **Standard search / Intelligent search** mode toggle, text search (`q` up to `300` characters), live cascading **Faculty** and **Department** selectors sourced from active PostgreSQL records, quick declared specialization chips, and a subtle link to `/publications`. Submitting the search bar navigates directly into `/staff` (passing `mode=intelligent` when selected, omitting `mode` when `standard`), while publication links navigate to `/publications` and `/publications/[id]`. See [intelligent-academic-staff-search.md](intelligent-academic-staff-search.md).
 
 ---
 
@@ -57,7 +57,7 @@ Shared via `buildPublicSearchHref()` and `buildPublicStaffFilterHref()` in [apps
 - `departmentId` — `Department.id` filter (`/staff?facultyId=...&departmentId=...`)
 - `specialization` — Declared specialization filter (`/staff?specialization=...`)
 - `researchArea` — `ResearchArea.id` filter (`/staff?researchArea=...`)
-- `type` / `year` — Publication filters (reserved for Phase 12)
+- `type` / `year` / `fromYear` / `toYear` / `authorId` — Publication filters implemented in Phase 12 (`/publications`)
 
 ---
 
@@ -226,21 +226,20 @@ pnpm typecheck && pnpm lint && pnpm build
 
 ## 26. Known limitations
 
-- Destination routes `/staff`, `/staff/[id]`, `/publications`, and `/publications/[id]` remain placeholders until Phases 11 and 12.
-- Search currently forwards query parameters to directory routes; conventional search results and semantic search arrive in Phases 11, 12, and 15.
+- Public homepage search currently uses conventional text/filter retrieval via `/staff` (Phase 11) and `/publications` (Phase 12); semantic expertise search arrives in Phase 15.
 - Public homepage aggregates execute in parallel without a single serializable snapshot (eventual read consistency across concurrent admin updates).
 
 ---
 
 ## 27. Phase 11 directory integration
 
-Phase 11 (`/staff`, `/staff/[id]`) will reuse `PUBLIC_RESEARCHER_WHERE`, `ResearcherCard`, `formatPublicStaffPhotoUrl`, `GET /api/v1/public/staff/:id/photo`, and consume `?q=`, `?researchArea=`, `?facultyId=`, and `?departmentId=` query parameters while independently re-validating eligibility on `/staff/[id]`.
+Implemented in Phase 11 ([public-academic-staff-directory.md](public-academic-staff-directory.md)): `/staff` and `/staff/[id]` reuse `PUBLIC_ACADEMIC_STAFF_WHERE`, `AcademicStaffCard`, `formatPublicStaffPhotoUrl`, `GET /api/v1/public/staff/:id/photo`, and consume `?q=`, `?researchArea=`, `?specialization=`, `?facultyId=`, and `?departmentId=` query parameters while independently re-validating eligibility on `/staff/[id]`.
 
 ---
 
 ## 28. Phase 12 publication directory integration
 
-Phase 12 (`/publications`, `/publications/[id]`) will reuse `VERIFIED_PUBLICATION_WHERE`, `PublicationCard`, public authorship privacy projection (`publicProfileId` gated by `isStaffPubliclyDiscoverable`), and consume `?q=`, `?type=`, and `?year=`.
+Implemented in Phase 12 ([public-research-publication-directory.md](public-research-publication-directory.md)): `/publications` and `/publications/[id]` reuse `VERIFIED_PUBLICATION_WHERE`, `PublicationCard`, public authorship privacy projection (`publicProfileId` gated by `isStaffPubliclyDiscoverable`), and consume `?q=`, `?type=`, `?year=`, `?fromYear=`, `?toYear=`, `?facultyId=`, `?departmentId=`, `?authorId=`, and `?researchArea=`.
 
 ---
 

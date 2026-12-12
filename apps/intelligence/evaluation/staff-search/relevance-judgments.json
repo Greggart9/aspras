@@ -1,0 +1,70 @@
+{
+  "datasetVersion": "phase15-pilot-v1",
+  "scale": {
+    "3": "Highly relevant — primary target academic staff member for the query",
+    "2": "Relevant — strong domain or supporting expertise match",
+    "1": "Marginally relevant — tangential overlap",
+    "0": "Not relevant"
+  },
+  "judgments": {
+    "q-01": {
+      "staff-01": { "grade": 3, "rationale": "Exact academic staff member Dr. Amina Bello." }
+    },
+    "q-02": {
+      "staff-02": { "grade": 3, "rationale": "Exact academic staff member Prof. Chukwudi Nnamdi." }
+    },
+    "q-03": {
+      "staff-01": { "grade": 3, "rationale": "Direct specialization, courses, and research in Cybersecurity and Digital Forensics." },
+      "staff-14": { "grade": 2, "rationale": "Network Security and IoT Security specialist with Cybersecurity declared interest." }
+    },
+    "q-04": {
+      "staff-07": { "grade": 3, "rationale": "Department of Agricultural Economics and PhD in Agricultural Economics." }
+    },
+    "q-05": {
+      "staff-01": { "grade": 3, "rationale": "Specializes in hospital network security, ransomware detection, and cyber intrusion response." },
+      "staff-14": { "grade": 2, "rationale": "Network security and intrusion resilience specialist." }
+    },
+    "q-06": {
+      "staff-02": { "grade": 3, "rationale": "Specializes in solar photovoltaic microgrids, battery storage, and rural electrification." }
+    },
+    "q-07": {
+      "staff-04": { "grade": 3, "rationale": "Cold-start Mechanical Engineering lecturer teaching Engineering Thermodynamics I and Fluid Mechanics." }
+    },
+    "q-08": {
+      "staff-11": { "grade": 3, "rationale": "Teaches INS 304 Database Indexing and SQL Query Optimization and researches relational/vector indexing." }
+    },
+    "q-09": {
+      "staff-05": { "grade": 3, "rationale": "Holds PhD in Biostatistics specializing in survival analysis and epidemiological modeling." },
+      "staff-16": { "grade": 1, "rationale": "Epidemiology researcher without specific biostatistics doctoral specialization." }
+    },
+    "q-10": {
+      "staff-06": { "grade": 3, "rationale": "Cold-start Clinical Pharmacy lecturer with Senior Clinical Pharmacist experience in antimicrobial stewardship." }
+    },
+    "q-11": {
+      "staff-03": { "grade": 3, "rationale": "Specializes in medical image analysis and published on deep learning pneumonia detection in chest radiographs." }
+    },
+    "q-12": {
+      "staff-07": { "grade": 3, "rationale": "Combines machine learning, satellite remote sensing, crop yield forecasting, and agricultural economics." },
+      "staff-03": { "grade": 1, "rationale": "Machine learning researcher without agriculture domain focus." }
+    },
+    "q-13": {
+      "staff-10": { "grade": 3, "rationale": "Environmental law, climate adaptation policy, and water governance professor." },
+      "staff-15": { "grade": 2, "rationale": "Hydrology and integrated water resource management under climate variability." }
+    },
+    "q-14": {
+      "staff-08": { "grade": 3, "rationale": "Cold-start Public Law lecturer teaching Constitutional Law and Alternative Dispute Resolution." }
+    },
+    "q-15": {
+      "staff-09": { "grade": 3, "rationale": "Cold-start Civil Engineering lecturer specializing in structural steel bridges and geotechnical foundations." }
+    },
+    "q-16": {},
+    "q-17": {},
+    "q-18": {
+      "staff-13": { "grade": 3, "rationale": "Faculty of Sciences Associate Professor in Statistical Modeling and Applied Data Analytics." },
+      "staff-05": { "grade": 2, "rationale": "Faculty of Sciences Statistics lecturer teaching Statistical Modeling and Data Analytics." }
+    },
+    "q-19": {
+      "staff-01": { "grade": 3, "rationale": "Senior Lecturer specializing in Network Defense and Cybersecurity; staff-14 is excluded by Senior Lecturer rank filter." }
+    }
+  }
+}

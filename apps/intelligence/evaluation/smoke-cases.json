@@ -1,0 +1,50 @@
+[
+  {
+    "id": "software-engineering-mobile-security",
+    "domain": "Software Engineering",
+    "anchor": "Secure mobile banking application development and static vulnerability analysis.",
+    "related": "Protecting financial transactions and sensitive customer information in mobile software systems.",
+    "unrelated": "Cultivation techniques for improving drought-resistant agricultural crop yield.",
+    "expectedRelationship": "related > unrelated"
+  },
+  {
+    "id": "education-curriculum-pedagogy",
+    "domain": "Education",
+    "anchor": "Higher education curriculum design, formative assessment, and blended classroom pedagogy.",
+    "related": "Instructional strategies for university teaching effectiveness and student learning outcomes.",
+    "unrelated": "High-voltage power grid transformer diagnostics and substation protection relays.",
+    "expectedRelationship": "related > unrelated"
+  },
+  {
+    "id": "renewable-energy-microgrids",
+    "domain": "Renewable Energy",
+    "anchor": "Solar photovoltaic microgrid optimization and battery energy storage integration.",
+    "related": "Distributed clean electricity generation with lithium-ion grid storage scheduling.",
+    "unrelated": "Medieval constitutional law and parliamentary archival manuscripts.",
+    "expectedRelationship": "related > unrelated"
+  },
+  {
+    "id": "public-health-epidemiology",
+    "domain": "Public Health",
+    "anchor": "Community immunization coverage, infectious disease surveillance, and maternal health interventions.",
+    "related": "Preventive epidemiology and primary healthcare delivery programs for rural populations.",
+    "unrelated": "Finite element stress modeling of aerospace titanium turbine blades.",
+    "expectedRelationship": "related > unrelated"
+  },
+  {
+    "id": "environmental-science-watershed",
+    "domain": "Environmental Science",
+    "anchor": "Freshwater watershed hydrology, urban stormwater runoff, and river water quality monitoring.",
+    "related": "Hydrological modeling of catchment pollution and wetland ecosystem conservation.",
+    "unrelated": "Compiler register allocation algorithms for embedded RISC microprocessors.",
+    "expectedRelationship": "related > unrelated"
+  },
+  {
+    "id": "academic-profile-no-publications",
+    "domain": "Academic Staff Profiling (Cold-Start)",
+    "anchor": "Academic specialization: Distributed Systems, Cloud Infrastructure. Qualifications: PhD in Computer Engineering. Courses taught: Operating Systems, Distributed Computing.",
+    "related": "Fault-tolerant cloud architecture, container orchestration, and scalable server systems.",
+    "unrelated": "Clinical veterinary parasitology and livestock vaccination schedules.",
+    "expectedRelationship": "related > unrelated"
+  }
+]

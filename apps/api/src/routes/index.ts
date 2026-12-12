@@ -2,7 +2,11 @@ import { Router, type RequestHandler } from "express";
 import path from "node:path";
 import { env } from "../config/env";
 import { checkDatabaseConnection, prisma } from "../config/database";
-import { intelligenceHealth } from "../integrations/intelligence.client";
+import {
+  createIntelligenceClient,
+  intelligenceHealth,
+  type IntelligenceClient
+} from "../integrations/intelligence.client";
 import { emailService, type EmailService } from "../integrations/email/email.client";
 import {
   createLocalProfilePhotoStorage,
@@ -27,10 +31,33 @@ import { createPrismaPublicationRepository } from "../modules/publications/publi
 import { createPublicationRouter } from "../modules/publications/publication.routes";
 import { createPublicationService } from "../modules/publications/publication.service";
 import type { PublicationRepository } from "../modules/publications/publication.types";
+import { createPrismaCollaboratorRepository } from "../modules/collaborators/collaborators.repository";
+import type { CollaboratorRateLimitOptions } from "../modules/collaborators/collaborators.routes";
+import { createCollaboratorService } from "../modules/collaborators/collaborators.service";
+import type { CollaboratorRepository } from "../modules/collaborators/collaborators.types";
+import type { CollaboratorRecommendationConfig } from "../modules/collaborators/recommendation-configuration";
 import { createPrismaPublicRepository } from "../modules/public/public.repository";
-import { createPublicRouter } from "../modules/public/public.routes";
+import {
+  createPublicRouter,
+  type PublicSearchRateLimitOptions
+} from "../modules/public/public.routes";
 import { createPublicService } from "../modules/public/public.service";
 import type { PublicRepository } from "../modules/public/public.types";
+import {
+  createVectorRepository,
+  type VectorRepository
+} from "../modules/intelligence/vector.repository";
+import type { IntelligentSearchRuntimeConfig } from "../modules/search/search-configuration";
+import {
+  createAdminResearchIntelligenceRouter,
+  createStaffPublicationIntelligenceRouter
+} from "../modules/intelligence/classification.routes";
+import type { ClassificationService } from "../modules/intelligence/classification.service";
+import {
+  createIntelligenceOrchestrator,
+  NOOP_INTELLIGENCE_HOOKS,
+  type IntelligenceHooks
+} from "../modules/intelligence/intelligence.orchestrator";
 import { createResearchRouter } from "../modules/research/research.routes";
 import { createPrismaProfileRepository } from "../modules/staff/profile.repository";
 import { createProfileService } from "../modules/staff/profile.service";
@@ -57,6 +84,15 @@ export interface ApiRouterDependencies {
   authClock?: () => Date;
   authRateLimitOptions?: AuthRateLimitOptions;
   invitationResendCooldownMs?: number;
+  intelligenceHooks?: IntelligenceHooks;
+  classificationService?: ClassificationService;
+  intelligenceClient?: IntelligenceClient;
+  vectorRepository?: VectorRepository;
+  intelligentSearchConfig?: Partial<IntelligentSearchRuntimeConfig>;
+  publicSearchRateLimitOptions?: PublicSearchRateLimitOptions;
+  collaboratorRepository?: CollaboratorRepository;
+  collaboratorConfig?: Partial<CollaboratorRecommendationConfig>;
+  collaboratorRateLimitOptions?: CollaboratorRateLimitOptions;
 }
 
 export interface ApiRouterBundle {
@@ -163,17 +199,48 @@ export function createApiRouterBundle(deps: ApiRouterDependencies = {}): ApiRout
         ? env.PROFILE_IMAGE_STORAGE_PATH
         : path.resolve(process.cwd(), env.PROFILE_IMAGE_STORAGE_PATH)
     );
+  const hasRealRepositories =
+    !deps.profileRepository && !deps.staffRepository && !deps.publicationRepository;
+  const intelligenceOrchestrator = hasRealRepositories
+    ? createIntelligenceOrchestrator({ prisma })
+    : null;
+  const intelligenceHooks =
+    deps.intelligenceHooks ?? intelligenceOrchestrator?.hooks ?? NOOP_INTELLIGENCE_HOOKS;
+  const classificationService =
+    deps.classificationService ??
+    intelligenceOrchestrator?.classificationService ??
+    createIntelligenceOrchestrator({ prisma }).classificationService;
+
   const profileService = createProfileService({
     repo: profileRepo,
     photoStorage,
-    photoMaxBytes
+    photoMaxBytes,
+    intelligenceHooks
   });
   const invitationService = createInvitationService(authRepo, tokenService, mail);
   const staffService = createStaffService({
     repo: staffRepo,
     invitationService,
     clock,
-    resendCooldownMs: deps.invitationResendCooldownMs
+    resendCooldownMs: deps.invitationResendCooldownMs,
+    intelligenceHooks
+  });
+
+  const publicRepo = deps.publicRepository ?? createPrismaPublicRepository(prisma);
+  const publicVectorRepo =
+    deps.vectorRepository ?? (deps.publicRepository ? undefined : createVectorRepository(prisma));
+  const publicIntelligenceClient =
+    deps.intelligenceClient ?? (deps.publicRepository ? undefined : createIntelligenceClient());
+
+  const collaboratorRepo =
+    deps.collaboratorRepository ?? createPrismaCollaboratorRepository(prisma, publicRepo);
+  const collaboratorVectorRepo =
+    deps.vectorRepository ??
+    (deps.collaboratorRepository ? undefined : createVectorRepository(prisma));
+  const collaboratorService = createCollaboratorService({
+    repo: collaboratorRepo,
+    vectorRepo: collaboratorVectorRepo,
+    config: deps.collaboratorConfig
   });
 
   apiRouter.use(
@@ -181,6 +248,8 @@ export function createApiRouterBundle(deps: ApiRouterDependencies = {}): ApiRout
     createStaffRouter({
       service: staffService,
       profileService,
+      collaboratorService,
+      collaboratorRateLimitOptions: deps.collaboratorRateLimitOptions,
       photoMaxBytes,
       authenticate: authenticateMiddleware
     })
@@ -198,8 +267,17 @@ export function createApiRouterBundle(deps: ApiRouterDependencies = {}): ApiRout
     deps.publicationRepository ?? createPrismaPublicationRepository(prisma);
   const publicationService = createPublicationService({
     repo: publicationRepo,
-    clock
+    clock,
+    intelligenceHooks
   });
+
+  apiRouter.use(
+    "/publications",
+    createStaffPublicationIntelligenceRouter({
+      service: classificationService,
+      authenticate: authenticateMiddleware
+    })
+  );
 
   apiRouter.use(
     "/publications",
@@ -209,13 +287,29 @@ export function createApiRouterBundle(deps: ApiRouterDependencies = {}): ApiRout
     })
   );
 
-  const publicRepo = deps.publicRepository ?? createPrismaPublicRepository(prisma);
+  apiRouter.use(
+    "/admin",
+    createAdminResearchIntelligenceRouter({
+      service: classificationService,
+      authenticate: authenticateMiddleware
+    })
+  );
+
   const publicService = createPublicService({
     repo: publicRepo,
-    photoStorage
+    photoStorage,
+    intelligenceClient: publicIntelligenceClient,
+    vectorRepo: publicVectorRepo,
+    searchConfig: deps.intelligentSearchConfig
   });
 
-  apiRouter.use("/public", createPublicRouter({ service: publicService }));
+  apiRouter.use(
+    "/public",
+    createPublicRouter({
+      service: publicService,
+      searchRateLimitOptions: deps.publicSearchRateLimitOptions
+    })
+  );
 
   return {
     router: apiRouter,

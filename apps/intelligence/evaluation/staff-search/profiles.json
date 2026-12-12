@@ -1,0 +1,535 @@
+{
+  "datasetVersion": "phase15-pilot-v1",
+  "note": "Fictional university academic staff profiles for reproducible Phase 15 pilot retrieval evaluation. Includes 5 cold-start staff with zero publications.",
+  "profiles": [
+    {
+      "id": "staff-01",
+      "academicTitle": "Dr.",
+      "firstName": "Amina",
+      "middleName": null,
+      "lastName": "Bello",
+      "academicRank": "Senior Lecturer",
+      "department": "Computer Science",
+      "faculty": "Faculty of Computing",
+      "specializations": ["Cybersecurity", "Network Defense", "Digital Forensics"],
+      "biography": "Academic specialist focusing on enterprise network security, incident response, malware analysis, and safeguarding critical institutional and hospital IT infrastructure against cyberattacks.",
+      "teachingInterests": ["Network Security", "Ethical Hacking", "Incident Response"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Information Security", "institution": "Example Institute of Technology", "year": 2019 },
+        { "degree": "MSc", "fieldOfStudy": "Computer Science", "institution": "Example State University", "year": 2014 }
+      ],
+      "coursesTaught": [
+        { "code": "CSC 412", "title": "Network Security and Cryptography" },
+        { "code": "CSC 508", "title": "Digital Forensics and Incident Investigation" }
+      ],
+      "experiences": [
+        { "role": "Security Operations Lead", "institution": "National Health Informatics Center" }
+      ],
+      "achievements": [
+        { "title": "Best Cybersecurity Curriculum Design Award", "issuer": "University Senate" }
+      ],
+      "declaredResearchInterests": [
+        { "name": "Cybersecurity and Privacy", "description": "Network intrusion detection, ransomware mitigation, and digital forensics." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-01",
+          "title": "Anomaly-Based Intrusion Detection for Healthcare Network Traffic",
+          "abstract": "Evaluates lightweight packet-flow classifiers for identifying ransomware lateral movement and unauthorized access inside clinical hospital networks.",
+          "keywords": ["intrusion detection", "ransomware", "healthcare security"]
+        },
+        {
+          "id": "pub-02",
+          "title": "Forensic Artifact Preservation in Cloud-Hosted Academic Systems",
+          "abstract": "Presents reproducible acquisition procedures for preserving volatile telemetry and audit logs during security incidents.",
+          "keywords": ["digital forensics", "cloud security", "incident response"]
+        }
+      ]
+    },
+    {
+      "id": "staff-02",
+      "academicTitle": "Prof.",
+      "firstName": "Chukwudi",
+      "middleName": null,
+      "lastName": "Nnamdi",
+      "academicRank": "Professor",
+      "department": "Electrical and Electronic Engineering",
+      "faculty": "Faculty of Engineering",
+      "specializations": ["Power Systems Engineering", "Renewable Microgrids", "Smart Grid Protection"],
+      "biography": "Professor of electrical power systems specializing in decentralized solar photovoltaic microgrids, rural electrification architectures, and grid stability control.",
+      "teachingInterests": ["Power Systems Analysis", "Renewable Energy Integration", "High Voltage Engineering"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Electrical Power Engineering", "institution": "Example Technical University", "year": 2011 }
+      ],
+      "coursesTaught": [
+        { "code": "EEE 401", "title": "Power Systems Analysis and Protection" },
+        { "code": "EEE 515", "title": "Renewable Energy Microgrids" }
+      ],
+      "experiences": [
+        { "role": "Principal Grid Consultant", "institution": "Regional Rural Electrification Agency" }
+      ],
+      "achievements": [
+        { "title": "Fellow of the Society of Power Engineers", "issuer": "National Engineering Council" }
+      ],
+      "declaredResearchInterests": [
+        { "name": "Renewable Energy Systems", "description": "Solar microgrids, battery storage dispatch, and off-grid electrical distribution." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-03",
+          "title": "Optimal Sizing of Solar-Battery Microgrids for Off-Grid Communities",
+          "abstract": "Models hybrid solar photovoltaic and lithium storage microgrids to deliver reliable electricity to underserved rural settlements.",
+          "keywords": ["solar microgrid", "rural electrification", "energy storage"]
+        }
+      ]
+    },
+    {
+      "id": "staff-03",
+      "academicTitle": "Dr.",
+      "firstName": "Folake",
+      "middleName": null,
+      "lastName": "Ogunleye",
+      "academicRank": "Associate Professor",
+      "department": "Computer Science",
+      "faculty": "Faculty of Computing",
+      "specializations": ["Medical Image Analysis", "Deep Learning", "Computer Vision"],
+      "biography": "Develops interpretable neural architectures for radiological screening, chest X-ray triage, and automated clinical pathology diagnostics.",
+      "teachingInterests": ["Machine Learning", "Computer Vision", "Biomedical AI"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Machine Learning", "institution": "Example University of Science", "year": 2017 }
+      ],
+      "coursesTaught": [
+        { "code": "CSC 420", "title": "Applied Machine Learning" },
+        { "code": "CSC 530", "title": "Deep Learning for Visual Recognition" }
+      ],
+      "experiences": [
+        { "role": "Visiting Computational Imaging Scientist", "institution": "University Teaching Hospital Radiology Unit" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [
+        { "name": "Artificial Intelligence and Machine Learning", "description": "Deep neural networks, visual recognition, and clinical decision support." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-04",
+          "title": "Transfer Learning for Automated Pneumonia Detection in Chest Radiographs",
+          "abstract": "Benchmarks convolutional and vision transformer architectures on multi-center chest X-ray datasets for low-resource diagnostic screening.",
+          "keywords": ["chest radiograph", "pneumonia", "deep learning", "medical imaging"]
+        },
+        {
+          "id": "pub-05",
+          "title": "Calibrated Uncertainty Estimation in Diabetic Retinopathy Screening Models",
+          "abstract": "Investigates temperature scaling and ensemble calibration to flag uncertain retinal scan predictions for specialist review.",
+          "keywords": ["medical diagnostics", "uncertainty", "retinal imaging"]
+        }
+      ]
+    },
+    {
+      "id": "staff-04",
+      "academicTitle": "Dr.",
+      "firstName": "Ibrahim",
+      "middleName": null,
+      "lastName": "Musa",
+      "academicRank": "Senior Lecturer",
+      "department": "Mechanical Engineering",
+      "faculty": "Faculty of Engineering",
+      "specializations": ["Applied Thermodynamics", "Fluid Mechanics", "Heat Transfer"],
+      "biography": "Mechanical engineering educator focused on undergraduate thermal sciences, computational fluid dynamics, and energy efficiency in industrial cooling systems.",
+      "teachingInterests": ["Engineering Thermodynamics", "Fluid Mechanics", "Heat Exchanger Design"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Thermofluids Engineering", "institution": "Example Polytechnic University", "year": 2018 }
+      ],
+      "coursesTaught": [
+        { "code": "MEE 204", "title": "Engineering Thermodynamics I" },
+        { "code": "MEE 306", "title": "Fluid Mechanics and Hydraulic Machines" }
+      ],
+      "experiences": [
+        { "role": "Thermal Systems Engineer", "institution": "Industrial Cooling Associates" }
+      ],
+      "achievements": [
+        { "title": "Excellence in Undergraduate Engineering Teaching", "issuer": "Faculty of Engineering" }
+      ],
+      "declaredResearchInterests": [],
+      "verifiedPublications": []
+    },
+    {
+      "id": "staff-05",
+      "academicTitle": "Dr.",
+      "firstName": "Ngozi",
+      "middleName": null,
+      "lastName": "Eze",
+      "academicRank": "Lecturer I",
+      "department": "Statistics",
+      "faculty": "Faculty of Sciences",
+      "specializations": ["Biostatistics", "Epidemiological Modeling", "Survival Analysis"],
+      "biography": "Statistician specializing in longitudinal clinical trials, infectious disease transmission modeling, and spatial public health surveillance.",
+      "teachingInterests": ["Statistical Inference", "Biostatistics", "Applied Regression Modeling"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Biostatistics", "institution": "Example School of Public Health", "year": 2021 },
+        { "degree": "MSc", "fieldOfStudy": "Statistics", "institution": "Example Federal University", "year": 2016 }
+      ],
+      "coursesTaught": [
+        { "code": "STA 310", "title": "Biostatistics and Clinical Data Analysis" },
+        { "code": "STA 402", "title": "Statistical Modeling and Data Analytics" }
+      ],
+      "experiences": [
+        { "role": "Biostatistician", "institution": "Regional Epidemiology Surveillance Program" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [
+        { "name": "Public Health and Epidemiology", "description": "Disease surveillance, survival modeling, and biostatistical inference." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-06",
+          "title": "Bayesian Spatio-Temporal Modeling of Seasonal Malaria Incidence",
+          "abstract": "Applies hierarchical Bayesian regression to district-level clinical surveillance records to forecast seasonal outbreaks.",
+          "keywords": ["epidemiology", "biostatistics", "malaria", "bayesian modeling"]
+        }
+      ]
+    },
+    {
+      "id": "staff-06",
+      "academicTitle": "Dr.",
+      "firstName": "Tunde",
+      "middleName": null,
+      "lastName": "Adeyemi",
+      "academicRank": "Lecturer I",
+      "department": "Clinical Pharmacy",
+      "faculty": "Faculty of Health Sciences",
+      "specializations": ["Clinical Pharmacy", "Antimicrobial Stewardship", "Pharmacotherapy"],
+      "biography": "Clinical pharmacy practitioner and lecturer advancing rational antibiotic prescribing, hospital medication safety, and ward-based pharmacotherapy training.",
+      "teachingInterests": ["Clinical Pharmacotherapy", "Hospital Pharmacy Practice", "Antimicrobial Stewardship"],
+      "qualifications": [
+        { "degree": "PharmD", "fieldOfStudy": "Clinical Pharmacy", "institution": "Example Medical University", "year": 2017 },
+        { "degree": "MSc", "fieldOfStudy": "Pharmacology", "institution": "Example University", "year": 2020 }
+      ],
+      "coursesTaught": [
+        { "code": "PHA 414", "title": "Hospital Pharmacy and Antimicrobial Stewardship" }
+      ],
+      "experiences": [
+        { "role": "Senior Clinical Pharmacist", "institution": "Metropolitan Teaching Hospital" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [],
+      "verifiedPublications": []
+    },
+    {
+      "id": "staff-07",
+      "academicTitle": "Dr.",
+      "firstName": "Kofi",
+      "middleName": null,
+      "lastName": "Mensah",
+      "academicRank": "Senior Lecturer",
+      "department": "Agricultural Economics",
+      "faculty": "Faculty of Sciences",
+      "specializations": ["Precision Agriculture", "Agricultural Economics", "Crop Yield Forecasting"],
+      "biography": "Combines satellite remote sensing, machine learning regression, and smallholder farm surveys to predict maize and cassava yields and assess food security risk.",
+      "teachingInterests": ["Agricultural Econometrics", "Agribusiness Data Analytics", "Food Security Policy"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Agricultural Economics", "institution": "Example Agricultural University", "year": 2016 }
+      ],
+      "coursesTaught": [
+        { "code": "AGE 308", "title": "Quantitative Methods in Agricultural Economics" },
+        { "code": "AGE 412", "title": "Precision Agriculture and Remote Sensing" }
+      ],
+      "experiences": [
+        { "role": "Agricultural Data Fellow", "institution": "West African Food Systems Institute" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [
+        { "name": "Precision Agriculture and Food Systems", "description": "Remote sensing, machine learning crop forecasting, and rural farm economics." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-07",
+          "title": "Random Forest and Satellite Vegetation Indices for Maize Yield Prediction",
+          "abstract": "Integrates multispectral satellite imagery with machine learning ensembles to forecast regional smallholder crop yields before harvest.",
+          "keywords": ["precision agriculture", "crop yield forecasting", "machine learning", "remote sensing"]
+        }
+      ]
+    },
+    {
+      "id": "staff-08",
+      "academicTitle": "Dr.",
+      "firstName": "Zainab",
+      "middleName": null,
+      "lastName": "Suleiman",
+      "academicRank": "Senior Lecturer",
+      "department": "Public Law",
+      "faculty": "Faculty of Law and Social Sciences",
+      "specializations": ["Constitutional Law", "Alternative Dispute Resolution", "Administrative Law"],
+      "biography": "Legal scholar and accredited mediator teaching constitutional jurisprudence, arbitration, and institutional conflict resolution.",
+      "teachingInterests": ["Constitutional Law", "Mediation and Arbitration", "Legal Writing"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Constitutional Law", "institution": "Example Faculty of Law", "year": 2019 },
+        { "degree": "LLM", "fieldOfStudy": "Public International Law", "institution": "Example University", "year": 2014 }
+      ],
+      "coursesTaught": [
+        { "code": "LAW 202", "title": "Constitutional Law and Governance" },
+        { "code": "LAW 418", "title": "Alternative Dispute Resolution and Mediation" }
+      ],
+      "experiences": [
+        { "role": "Accredited Court Mediator", "institution": "State Multi-Door Courthouse" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [],
+      "verifiedPublications": []
+    },
+    {
+      "id": "staff-09",
+      "academicTitle": "Engr.",
+      "firstName": "Samuel",
+      "middleName": null,
+      "lastName": "Okafor",
+      "academicRank": "Lecturer I",
+      "department": "Civil Engineering",
+      "faculty": "Faculty of Engineering",
+      "specializations": ["Structural Steel Design", "Bridge Engineering", "Geotechnical Foundations"],
+      "biography": "Chartered structural and geotechnical engineer specializing in steel bridge superstructures, deep pile foundations, and seismic retrofitting.",
+      "teachingInterests": ["Structural Analysis", "Steel and Concrete Design", "Geotechnical Engineering"],
+      "qualifications": [
+        { "degree": "MEng", "fieldOfStudy": "Structural Engineering", "institution": "Example University of Engineering", "year": 2018 },
+        { "degree": "BEng", "fieldOfStudy": "Civil Engineering", "institution": "Example University of Engineering", "year": 2014 }
+      ],
+      "coursesTaught": [
+        { "code": "CVE 405", "title": "Design of Steel Structures and Bridges" },
+        { "code": "CVE 312", "title": "Soil Mechanics and Foundation Engineering" }
+      ],
+      "experiences": [
+        { "role": "Bridge Design Engineer", "institution": "Infrastructure Design Partners" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [],
+      "verifiedPublications": []
+    },
+    {
+      "id": "staff-10",
+      "academicTitle": "Prof.",
+      "firstName": "Grace",
+      "middleName": null,
+      "lastName": "Adebayo",
+      "academicRank": "Professor",
+      "department": "Environmental Studies",
+      "faculty": "Faculty of Law and Social Sciences",
+      "specializations": ["Environmental Law", "Climate Adaptation Policy", "Water Governance"],
+      "biography": "Interdisciplinary environmental policy and legal scholar working on climate resilience frameworks, transboundary river basin governance, and urban flood policy.",
+      "teachingInterests": ["Environmental Policy and Law", "Climate Change Governance", "Sustainable Development"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Environmental Policy and Law", "institution": "Example School of Policy", "year": 2012 }
+      ],
+      "coursesTaught": [
+        { "code": "ENV 410", "title": "Environmental Regulation and Climate Adaptation Policy" }
+      ],
+      "experiences": [
+        { "role": "Policy Advisor", "institution": "National Climate Adaptation Commission" }
+      ],
+      "achievements": [
+        { "title": "Distinguished Environmental Policy Fellowship", "issuer": "African Sustainability Network" }
+      ],
+      "declaredResearchInterests": [
+        { "name": "Environmental Policy and Climate Governance", "description": "Climate adaptation legislation, water resource governance, and urban resilience." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-08",
+          "title": "Legal Instruments for Municipal Climate Adaptation and Flood Governance",
+          "abstract": "Analyzes statutory zoning and watershed governance mechanisms enabling coastal cities to adapt to extreme rainfall.",
+          "keywords": ["environmental law", "climate adaptation", "policy", "water governance"]
+        }
+      ]
+    },
+    {
+      "id": "staff-11",
+      "academicTitle": "Dr.",
+      "firstName": "Daniel",
+      "middleName": null,
+      "lastName": "Ekwueme",
+      "academicRank": "Senior Lecturer",
+      "department": "Information Systems",
+      "faculty": "Faculty of Computing",
+      "specializations": ["Database Systems", "Query Optimization", "Distributed Data Management"],
+      "biography": "Focuses on relational database internals, B-tree and vector indexing strategies, SQL query planners, and transaction concurrency.",
+      "teachingInterests": ["Database Management Systems", "Advanced SQL Optimization", "Data Engineering"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Database Systems", "institution": "Example Institute of Computing", "year": 2018 }
+      ],
+      "coursesTaught": [
+        { "code": "INS 304", "title": "Database Indexing and SQL Query Optimization" },
+        { "code": "INS 410", "title": "Distributed Database Architecture" }
+      ],
+      "experiences": [
+        { "role": "Database Architect", "institution": "Enterprise Core Banking Systems" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [
+        { "name": "Data Systems and Databases", "description": "Relational storage engines, query optimization, and indexing." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-09",
+          "title": "Adaptive Cost Models for Hybrid Relational and Vector Index Scans",
+          "abstract": "Evaluates planner selectivity estimation when combining structured relational predicates with nearest-neighbor vector filters.",
+          "keywords": ["database indexing", "query optimization", "SQL", "vector search"]
+        }
+      ]
+    },
+    {
+      "id": "staff-12",
+      "academicTitle": "Dr.",
+      "firstName": "Halima",
+      "middleName": null,
+      "lastName": "Yusuf",
+      "academicRank": "Lecturer II",
+      "department": "Software Engineering",
+      "faculty": "Faculty of Computing",
+      "specializations": ["Human-Computer Interaction", "Web Accessibility", "Usability Engineering"],
+      "biography": "Educator dedicated to accessible user interface design, screen-reader usability testing, and inclusive educational software.",
+      "teachingInterests": ["Human-Computer Interaction", "Accessible Web Design", "User Research Methods"],
+      "qualifications": [
+        { "degree": "MSc", "fieldOfStudy": "Human-Computer Interaction", "institution": "Example University", "year": 2020 }
+      ],
+      "coursesTaught": [
+        { "code": "SEN 305", "title": "Human-Computer Interaction and Accessibility" }
+      ],
+      "experiences": [
+        { "role": "Accessibility UX Researcher", "institution": "Civic Digital Services" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [],
+      "verifiedPublications": []
+    },
+    {
+      "id": "staff-13",
+      "academicTitle": "Dr.",
+      "firstName": "Emeka",
+      "middleName": null,
+      "lastName": "Uche",
+      "academicRank": "Associate Professor",
+      "department": "Mathematics",
+      "faculty": "Faculty of Sciences",
+      "specializations": ["Statistical Modeling", "Applied Data Analytics", "Stochastic Processes"],
+      "biography": "Applied mathematician researching high-dimensional statistical inference, time-series forecasting, and quantitative risk modeling.",
+      "teachingInterests": ["Probability Theory", "Applied Data Analytics", "Stochastic Modeling"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Applied Mathematics", "institution": "Example University of Sciences", "year": 2015 }
+      ],
+      "coursesTaught": [
+        { "code": "MTH 415", "title": "Stochastic Processes and Quantitative Analytics" }
+      ],
+      "experiences": [],
+      "achievements": [],
+      "declaredResearchInterests": [
+        { "name": "Data Science and Applied Statistics", "description": "High-dimensional statistical modeling and time-series forecasting." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-10",
+          "title": "Regularized Time-Series Regression for Institutional Resource Forecasting",
+          "abstract": "Develops penalized multivariate statistical models for multi-year academic workload and laboratory demand forecasting.",
+          "keywords": ["statistical modeling", "data analytics", "time series"]
+        }
+      ]
+    },
+    {
+      "id": "staff-14",
+      "academicTitle": "Dr.",
+      "firstName": "Fatima",
+      "middleName": null,
+      "lastName": "Abdullahi",
+      "academicRank": "Lecturer I",
+      "department": "Computer Science",
+      "faculty": "Faculty of Computing",
+      "specializations": ["Network Security", "Wireless Sensor Networks", "IoT Security"],
+      "biography": "Focuses on lightweight authentication protocols and intrusion resilience for Internet of Things devices and low-power wireless networks.",
+      "teachingInterests": ["Computer Networks", "IoT Security"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Computer Networks", "institution": "Example University", "year": 2022 }
+      ],
+      "coursesTaught": [
+        { "code": "CSC 315", "title": "Computer Networks and Protocol Security" }
+      ],
+      "experiences": [],
+      "achievements": [],
+      "declaredResearchInterests": [
+        { "name": "Cybersecurity and Privacy", "description": "IoT authentication and wireless network protection." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-11",
+          "title": "Lightweight Mutual Authentication for Industrial IoT Sensor Nodes",
+          "abstract": "Proposes a low-energy cryptographic handshake resisting replay and spoofing attacks in constrained sensor deployments.",
+          "keywords": ["IoT security", "network security", "authentication"]
+        }
+      ]
+    },
+    {
+      "id": "staff-15",
+      "academicTitle": "Prof.",
+      "firstName": "Olumide",
+      "middleName": null,
+      "lastName": "Balogun",
+      "academicRank": "Professor",
+      "department": "Hydrology and Water Resources",
+      "faculty": "Faculty of Sciences",
+      "specializations": ["Hydrology", "Watershed Management", "Groundwater Quality"],
+      "biography": "Hydrologist studying urban stormwater drainage, sustainable groundwater extraction, and integrated water resource management under climate variability.",
+      "teachingInterests": ["Surface Water Hydrology", "Water Resource Management", "Hydrogeology"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Hydrology", "institution": "Example Earth Sciences University", "year": 2010 }
+      ],
+      "coursesTaught": [
+        { "code": "HYD 402", "title": "Integrated Water Resource Management" }
+      ],
+      "experiences": [
+        { "role": "Chief Hydrologist", "institution": "River Basin Development Authority" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [
+        { "name": "Water Resources and Hydrology", "description": "Watershed modeling, groundwater conservation, and flood mitigation." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-12",
+          "title": "Aquifer Recharge Assessment under Semi-Arid Urban Expansion",
+          "abstract": "Quantifies groundwater depletion rates and rainwater harvesting potential across rapidly urbanizing river basins.",
+          "keywords": ["water resources", "groundwater", "hydrology", "watershed management"]
+        }
+      ]
+    },
+    {
+      "id": "staff-16",
+      "academicTitle": "Dr.",
+      "firstName": "Chiamaka",
+      "middleName": null,
+      "lastName": "Nwosu",
+      "academicRank": "Associate Professor",
+      "department": "Public Health",
+      "faculty": "Faculty of Health Sciences",
+      "specializations": ["Maternal Health Epidemiology", "Health Systems Strengthening", "Community Medicine"],
+      "biography": "Public health researcher evaluating primary healthcare delivery, maternal immunization coverage, and community health worker interventions.",
+      "teachingInterests": ["Epidemiology", "Global Health Systems", "Health Program Evaluation"],
+      "qualifications": [
+        { "degree": "PhD", "fieldOfStudy": "Public Health", "institution": "Example School of Medicine", "year": 2016 }
+      ],
+      "coursesTaught": [
+        { "code": "PBH 404", "title": "Epidemiology and Health Systems Evaluation" }
+      ],
+      "experiences": [
+        { "role": "Primary Care Evaluation Lead", "institution": "State Ministry of Health" }
+      ],
+      "achievements": [],
+      "declaredResearchInterests": [
+        { "name": "Public Health and Epidemiology", "description": "Maternal health, immunization systems, and community health policy." }
+      ],
+      "verifiedPublications": [
+        {
+          "id": "pub-13",
+          "title": "Community Health Worker Outreach and Maternal Care Utilization",
+          "abstract": "Assesses antenatal clinic attendance improvements following mobile-assisted community health worker home visits.",
+          "keywords": ["public health", "maternal health", "epidemiology"]
+        }
+      ]
+    }
+  ]
+}
