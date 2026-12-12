@@ -2,7 +2,7 @@
 
 ASPRAS is a university research platform designed to centralize academic staff profiles, manage research publications, classify research interests, discover academic expertise, recommend potential research collaborators, and provide institutional research analytics.
 
-> **Current status (Phase 00 — Foundation):** This repository contains the initialized and verified monorepo foundation: 26 navigable placeholder routes, centralized Tailwind CSS v4 design tokens and foundational shadcn/ui components, an Express v5 REST API foundation (`/api/v1/health`, `/api/v1/ready`), a 12-entity Prisma schema with PostgreSQL + pgvector baseline migration, and a FastAPI intelligence service scaffold. MVP business features and authentication are intentionally deferred to subsequent phases. Do not expose this scaffold publicly or store real staff data yet.
+> **Current status — Phase 10, Public Homepage (implemented; live PostgreSQL & browser E2E verification pending local Docker/Postgres and Chrome setup).** The monorepo includes the server-rendered public homepage (`/`), `/api/v1/public/home` and visibility-enforced `/api/v1/public/staff/:id/photo`, reusable `ResearcherCard` and `PublicationCard`, search navigation contract (`/staff?q=`, `/publications?q=`), auth-aware public navigation, and SEO/robots indexing boundaries. [Public homepage](docs/public-homepage.md) · [Publication management](docs/publication-management.md) · [Academic profile](docs/academic-profile.md) · [Academic staff management](docs/academic-staff-management.md) · [Organization management](docs/organization-management.md) · [Authentication](docs/authentication.md) · [Database schema](docs/database-schema.md) · [API reference](docs/api-reference.md) · [Roadmap](docs/roadmap.md)
 
 ---
 
@@ -49,8 +49,18 @@ aspras/
 ├── database/
 │   └── init.sql          # Enables pgvector extension on fresh container init
 ├── docs/
+│   ├── academic-profile.md
+│   ├── academic-staff-management.md
+│   ├── api-reference.md
+│   ├── application-layouts.md
 │   ├── architecture.md
+│   ├── authentication.md
+│   ├── component-library.md
+│   ├── database-schema.md
 │   ├── design-system.md
+│   ├── organization-management.md
+│   ├── publication-management.md
+│   ├── public-homepage.md
 │   ├── roadmap.md
 │   └── routes.md
 ├── scripts/
@@ -134,9 +144,17 @@ pnpm db:migrate
 Additional database commands:
 
 ```bash
+pnpm db:validate   # Validate Prisma schema
 pnpm db:generate   # Regenerate Prisma client
-pnpm db:studio     # Open Prisma Studio
-pnpm db:down       # Stop containers (preserves the postgres_data Docker volume)
+pnpm db:migrate    # Apply migrations in development
+pnpm db:deploy     # Apply committed migrations without creating new ones
+pnpm db:status     # Inspect migration status
+pnpm db:seed         # Seed fictional development data (idempotent)
+pnpm db:studio       # Open Prisma Studio (local dev only)
+pnpm db:down         # Stop containers (preserves the postgres_data Docker volume)
+pnpm admin:create    # Interactively create an initial active ADMIN account
+pnpm dev:invite-staff # Generate a dev activation email for a fictional invited staff account
+pnpm auth:cleanup    # Purge expired/revoked sessions and expired/consumed tokens
 ```
 
 ---
@@ -166,8 +184,10 @@ pnpm dev:all
 pnpm typecheck     # TypeScript strict checks across web and api
 pnpm lint          # ESLint across web and api
 pnpm build         # Production builds for web and api
-pnpm test          # Express API tests + Python FastAPI pytest suite
+pnpm test          # Web navigation, Express API, and FastAPI tests
 ```
+
+For PostgreSQL integration tests, apply the migrations to a dedicated `*_test` database and set `TEST_DATABASE_URL` when running `pnpm test`. The API's `test:db` command runs the database suite by itself and requires that URL.
 
 Verify live endpoints:
 

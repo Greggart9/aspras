@@ -1,44 +1,40 @@
 import type { Response } from "express";
+import type {
+  ApiErrorResponse,
+  ApiPaginatedResponse,
+  ApiSuccessResponse,
+  PaginationMeta
+} from "../types/api";
+export { AppError } from "./api-error";
+export type { ApiErrorResponse, ApiPaginatedResponse, ApiSuccessResponse, PaginationMeta };
 
-export interface ApiSuccessResponse<T> {
-  success: true;
-  data: T;
-  meta?: Record<string, unknown>;
-}
-
-export interface ApiErrorResponse {
-  success: false;
-  error: {
-    code: string;
-    message: string;
-    details?: unknown;
-  };
-}
-
-export class AppError extends Error {
-  public readonly statusCode: number;
-  public readonly code: string;
-  public readonly details?: unknown;
-
-  constructor(statusCode: number, code: string, message: string, details?: unknown) {
-    super(message);
-    this.name = "AppError";
-    this.statusCode = statusCode;
-    this.code = code;
-    this.details = details;
-  }
-}
-
-export function sendSuccess<T>(
+export function sendSuccess<T, M = Record<string, unknown>>(
   res: Response,
   data: T,
   statusCode = 200,
-  meta?: Record<string, unknown>
+  meta?: M
 ) {
-  const payload: ApiSuccessResponse<T> = meta
-    ? { success: true, data, meta }
-    : { success: true, data };
+  const payload: ApiSuccessResponse<T, M> =
+    meta !== undefined ? { success: true, data, meta } : { success: true, data };
   return res.status(statusCode).json(payload);
+}
+
+export function sendPaginated<T>(
+  res: Response,
+  data: T[],
+  meta: PaginationMeta,
+  statusCode = 200
+) {
+  const payload: ApiPaginatedResponse<T> = {
+    success: true,
+    data,
+    meta
+  };
+  return res.status(statusCode).json(payload);
+}
+
+export function sendNoContent(res: Response) {
+  return res.status(204).send();
 }
 
 export function sendError(

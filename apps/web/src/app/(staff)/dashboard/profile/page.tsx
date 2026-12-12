@@ -1,2 +1,10 @@
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
-export default function Page() { return <PagePlaceholder title="My profile" description="Planned MVP feature." />; }
+import type { Metadata } from "next";
+import { AcademicProfile } from "@/features/profile/components/academic-profile";
+
+export const metadata: Metadata = {
+  title: "My profile | ASPRAS"
+};
+
+export default function StaffProfilePage() {
+  return <AcademicProfile />;
+}

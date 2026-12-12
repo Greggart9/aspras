@@ -39,6 +39,12 @@ coverage/
 npm-debug.log*
 pnpm-debug.log*
 
+# Local development email capture and uploaded media (never commit)
+.local-mail/
+apps/api/.local-mail/
+.local-uploads/
+apps/api/.local-uploads/
+
 # OS & editor files
 .DS_Store
 Thumbs.db

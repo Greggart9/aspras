@@ -1,1 +1,10 @@
-export default function Loading() { return <p role="status" className="p-6 text-muted-foreground">Loading…</p>; }
+import { PageContainer } from "@/components/layout/page-container";
+import { RouteLoading } from "@/components/layout/route-loading";
+
+export default function Loading() {
+  return (
+    <PageContainer as="main" className="py-section-spacing">
+      <RouteLoading />
+    </PageContainer>
+  );
+}

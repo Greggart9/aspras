@@ -2,16 +2,23 @@
 
 import type { ComponentProps } from "react";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+
+const avatarVariants = cva("relative flex shrink-0 overflow-hidden rounded-full border border-border bg-muted", {
+  variants: { size: { sm: "size-8", default: "size-10", lg: "size-14" } },
+  defaultVariants: { size: "default" }
+});
 
 export function Avatar({
   className,
+  size,
   ...props
-}: ComponentProps<typeof AvatarPrimitive.Root>) {
+}: ComponentProps<typeof AvatarPrimitive.Root> & VariantProps<typeof avatarVariants>) {
   return (
     <AvatarPrimitive.Root
       className={cn(
-        "relative flex size-10 shrink-0 overflow-hidden rounded-full border border-border bg-muted",
+        avatarVariants({ size }),
         className
       )}
       {...props}
@@ -38,7 +45,7 @@ export function AvatarFallback({
   return (
     <AvatarPrimitive.Fallback
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-secondary text-sm font-medium text-secondary-foreground",
+        "flex size-full items-center justify-center rounded-full bg-secondary text-body-md font-medium text-secondary-foreground",
         className
       )}
       {...props}

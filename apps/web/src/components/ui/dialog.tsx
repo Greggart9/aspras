@@ -10,6 +10,12 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogPortal = DialogPrimitive.Portal;
 export const DialogClose = DialogPrimitive.Close;
 
+export const dialogOverlayClassName =
+  "fixed inset-0 z-50 bg-foreground/40 duration-fast data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:ease-enter data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:ease-exit";
+
+export const dialogContentClassName =
+  "fixed inset-0 z-50 m-auto grid h-fit max-h-[calc(100dvh_-_2*var(--page-padding))] w-[calc(100%_-_2*var(--page-padding))] max-w-lg gap-4 overflow-y-auto rounded-lg border border-border bg-card p-card-padding text-card-foreground shadow-lg";
+
 export function DialogOverlay({
   className,
   ...props
@@ -17,7 +23,7 @@ export function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        "fixed inset-0 z-50 bg-foreground/40 backdrop-blur-[1px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        dialogOverlayClassName,
         className
       )}
       {...props}
@@ -35,17 +41,17 @@ export function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-lg",
+          dialogContentClassName,
           className
         )}
         {...props}
       >
         {children}
         <DialogPrimitive.Close
-          className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="absolute top-3 right-3 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-surface duration-fast hover:bg-hover-background hover:text-foreground"
           aria-label="Close"
         >
-          <X className="size-4" />
+          <X aria-hidden="true" className="size-4" />
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPortal>
@@ -53,7 +59,7 @@ export function DialogContent({
 }
 
 export function DialogHeader({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex flex-col space-y-1.5 text-left", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-1 pr-8 text-left", className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
@@ -71,7 +77,7 @@ export function DialogTitle({
 }: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+      className={cn("text-heading-5", className)}
       {...props}
     />
   );
@@ -83,7 +89,7 @@ export function DialogDescription({
 }: ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-body-md text-muted-foreground", className)}
       {...props}
     />
   );

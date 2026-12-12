@@ -1,5 +1,26 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { DashboardLayout } from "@/components/layout/dashboard-layout";
-import { staffNavigation } from "@/config/navigation";
-// TODO: enforce server-side authentication and role checks before real data is exposed.
-export default function Layout({ children }: { children: ReactNode }) { return <DashboardLayout navigation={staffNavigation} role="Staff">{children}</DashboardLayout>; }
+import { AuthenticatedDashboardShell } from "@/components/layout/authenticated-dashboard-shell";
+import { portals } from "@/config/roles";
+import { staffNavigation } from "@/config/staff-navigation";
+import { requireServerRole } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false }
+};
+
+export default async function StaffDashboardLayout({ children }: { children: ReactNode }) {
+  const user = await requireServerRole("STAFF");
+
+  return (
+    <AuthenticatedDashboardShell
+      navigation={staffNavigation}
+      portal={portals.staff}
+      initialUser={user}
+    >
+      {children}
+    </AuthenticatedDashboardShell>
+  );
+}

@@ -2,8 +2,13 @@ packages:
   - "apps/web"
   - "apps/api"
 
+overrides:
+  "@hookform/resolvers>effect": "^3.22.6"
+  "next>postcss": "8.5.34"
+
 allowBuilds:
   "@prisma/client": true
   "@prisma/engines": true
+  argon2: true
   esbuild: true
   prisma: true

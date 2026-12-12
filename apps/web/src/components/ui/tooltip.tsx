@@ -10,7 +10,7 @@ export const TooltipTrigger = TooltipPrimitive.Trigger;
 
 export function TooltipContent({
   className,
-  sideOffset = 6,
+  sideOffset = 8,
   ...props
 }: ComponentProps<typeof TooltipPrimitive.Content>) {
   return (
@@ -18,7 +18,7 @@ export function TooltipContent({
       <TooltipPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          "z-50 overflow-hidden rounded-md border border-border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md",
+        "z-50 overflow-hidden rounded-md border border-border bg-popover px-3 py-1 text-caption text-popover-foreground shadow-md",
           className
         )}
         {...props}

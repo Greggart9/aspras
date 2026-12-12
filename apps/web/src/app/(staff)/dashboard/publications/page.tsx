@@ -1,2 +1,10 @@
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
-export default function Page() { return <PagePlaceholder title="My publications" description="Planned MVP feature." />; }
+import type { Metadata } from "next";
+import { StaffPublicationManagement } from "@/features/publications/components/staff-publication-management";
+
+export const metadata: Metadata = {
+  title: "My publications | ASPRAS"
+};
+
+export default function StaffPublicationsPage() {
+  return <StaffPublicationManagement />;
+}

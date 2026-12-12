@@ -1,71 +1,44 @@
-"use client";
-
-import { useState, type ReactNode } from "react";
-import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { Navigation } from "./navigation";
-import type { NavItem } from "@/config/navigation";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
+import { DashboardHeader } from "@/components/layout/dashboard-header";
+import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
+import type { DashboardUser } from "@/components/layout/dashboard-user-menu";
+import { PageContainer, type PageContainerProps } from "@/components/layout/page-container";
+import { mainContentId, SkipNavigation } from "@/components/layout/skip-navigation";
+import type { DashboardNavItem } from "@/config/navigation.types";
+import type { PortalContext } from "@/config/roles";
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  navigation: NavItem[];
-  role: string;
+  navigation: readonly DashboardNavItem[];
+  portal: PortalContext;
+  user?: DashboardUser;
+  onSignOut?: () => void;
+  currentBreadcrumb?: string;
+  contentWidth?: PageContainerProps["width"];
+  defaultCollapsed?: boolean;
+  pathnameOverride?: string;
 }
 
-export function DashboardLayout({ children, navigation, role }: DashboardLayoutProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
+export function DashboardLayout({
+  children, navigation, portal, user, onSignOut, currentBreadcrumb,
+  contentWidth = "default", defaultCollapsed, pathnameOverride
+}: DashboardLayoutProps) {
   return (
-    <div className="min-h-screen bg-background md:grid md:grid-cols-[var(--sidebar-width)_1fr]">
-      <aside className="hidden border-r border-sidebar-border bg-sidebar p-4 text-sidebar-foreground md:flex md:flex-col">
-        <div className="mb-6 flex items-center justify-between gap-2">
-          <Link href="/" className="font-semibold text-primary">
-            ASPRAS
-          </Link>
-          <Badge variant="secondary">{role}</Badge>
-        </div>
-        <Navigation items={navigation} orientation="vertical" />
-      </aside>
-
-      <div className="flex min-w-0 flex-col">
-        <header className="flex h-(--header-height) items-center justify-between border-b border-border bg-background px-4 md:px-8">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="icon"
-              className="md:hidden"
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-            >
-              {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-            </Button>
-            <Link href="/" className="font-semibold text-primary md:hidden">
-              ASPRAS
-            </Link>
-            <span className="text-sm text-muted-foreground">{role} portal · scaffold</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/">Public site</Link>
-            </Button>
-          </div>
-        </header>
-
-        {mobileMenuOpen && (
-          <div className="border-b border-sidebar-border bg-sidebar p-4 md:hidden">
-            <Navigation
-              items={navigation}
-              orientation="vertical"
-              onNavigate={() => setMobileMenuOpen(false)}
-            />
-          </div>
-        )}
-
-        <main className="mx-auto w-full max-w-(--content-width) flex-1 p-6 md:p-8">
-          {children}
+    <div className="min-h-dvh bg-surface lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
+      <SkipNavigation />
+      <DashboardSidebar
+        navigation={navigation} portal={portal}
+        defaultCollapsed={defaultCollapsed} pathnameOverride={pathnameOverride}
+      />
+      <div className="min-w-0">
+        <DashboardHeader
+          navigation={navigation} portal={portal} user={user} onSignOut={onSignOut}
+          currentBreadcrumb={currentBreadcrumb} pathnameOverride={pathnameOverride}
+        />
+        <main id={mainContentId} tabIndex={-1} className="min-w-0 -outline-offset-2">
+          <PageContainer width={contentWidth} padding="dashboard" spacing="dashboard" className="py-dashboard-padding">
+            {children}
+          </PageContainer>
         </main>
       </div>
     </div>

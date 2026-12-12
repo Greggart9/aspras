@@ -17,13 +17,13 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        "field-control flex min-h-minimum-control-height items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground",
         className
       )}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon asChild>
+      <SelectPrimitive.Icon asChild aria-hidden="true">
         <ChevronDown className="size-4 text-muted-foreground" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
@@ -59,7 +59,7 @@ export function SelectLabel({
 }: ComponentProps<typeof SelectPrimitive.Label>) {
   return (
     <SelectPrimitive.Label
-      className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground", className)}
+      className={cn("px-2 py-1 text-caption font-medium text-muted-foreground", className)}
       {...props}
     />
   );
@@ -73,12 +73,12 @@ export function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex min-h-minimum-control-height w-full cursor-default select-none items-center rounded-md py-1 pr-2 pl-8 text-body-md outline-offset-[-2px] data-[highlighted]:bg-hover-background data-[state=checked]:bg-selected-background data-[state=checked]:text-accent-foreground data-[disabled]:bg-disabled data-[disabled]:text-disabled-foreground",
         className
       )}
       {...props}
     >
-      <span className="absolute left-2 flex size-3.5 items-center justify-center">
+      <span aria-hidden="true" className="absolute left-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
           <Check className="size-4" />
         </SelectPrimitive.ItemIndicator>

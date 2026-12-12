@@ -1,3 +1,20 @@
 "use client";
+
+import Link from "next/link";
+import { PageContainer } from "@/components/layout/page-container";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) { return <main className="p-6 space-y-4"><h1>Something went wrong.</h1><Button onClick={reset}>Try again</Button></main>; }
+import { routes } from "@/config/routes";
+
+export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+  return (
+    <PageContainer as="main" width="reading" className="grid min-h-dvh place-content-center py-section-spacing">
+      <ErrorState
+        headingAs="h1" title="Something went wrong"
+        description="We couldn’t display this page. Try again or return to the homepage."
+        onRetry={reset}
+        alternativeAction={<Button asChild variant="outline"><Link href={routes.home}>Return home</Link></Button>}
+      />
+    </PageContainer>
+  );
+}

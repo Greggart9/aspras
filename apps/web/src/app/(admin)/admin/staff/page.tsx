@@ -1,2 +1,10 @@
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
-export default function Page() { return <PagePlaceholder title="Staff management" description="Planned MVP feature." />; }
+import type { Metadata } from "next";
+import { AdminStaffManagement } from "@/features/staff/components/admin-staff-management";
+
+export const metadata: Metadata = {
+  title: "Academic staff | ASPRAS"
+};
+
+export default function AdminStaffPage() {
+  return <AdminStaffManagement />;
+}

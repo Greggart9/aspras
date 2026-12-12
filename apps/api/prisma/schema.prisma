@@ -1,147 +1,336 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "postgresql"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
+
 enum Role {
   STAFF
   ADMIN
 }
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  INACTIVE
+}
+
+enum PublicationType {
+  JOURNAL_ARTICLE
+  CONFERENCE_PAPER
+  BOOK
+  BOOK_CHAPTER
+  OTHER
+}
+
 enum PublicationStatus {
+  DRAFT
   PENDING
   VERIFIED
   REJECTED
 }
+
+enum ClassificationSource {
+  MANUAL
+  MODEL
+}
+
+enum EmbeddingSourceType {
+  PUBLICATION
+  STAFF
+}
+
+enum ReviewDecision {
+  VERIFIED
+  REJECTED
+}
+
+enum AccountTokenPurpose {
+  ACCOUNT_ACTIVATION
+  PASSWORD_RESET
+}
+
+enum InvitationDeliveryStatus {
+  NOT_SENT
+  ACCEPTED
+  FAILED
+}
+
 model User {
-  id String @id @default(uuid())
-  email String @unique
-  passwordHash String? @map("password_hash")
-  role Role
-  active Boolean @default(false)
-  staff AcademicStaff?
-  reviews PublicationReview[]
-  createdAt DateTime @default(now()) @map("created_at")
+  id                       String                   @id @default(uuid())
+  email                    String                   @unique
+  passwordHash             String?                  @map("password_hash")
+  role                     Role
+  status                   UserStatus               @default(INVITED)
+  emailVerifiedAt          DateTime?                @map("email_verified_at")
+  lastLoginAt              DateTime?                @map("last_login_at")
+  invitationStatus         InvitationDeliveryStatus @default(NOT_SENT) @map("invitation_status")
+  lastInvitedAt            DateTime?                @map("last_invited_at")
+  lastInvitationAcceptedAt DateTime?                @map("last_invitation_accepted_at")
+  staff                    AcademicStaff?
+  reviews                  PublicationReview[]
+  sessions                 Session[]
+  accountTokens            AccountToken[]
+  createdAt                DateTime                 @default(now()) @map("created_at")
+  updatedAt                DateTime                 @updatedAt @map("updated_at")
+
+  @@index([role, status])
   @@map("users")
 }
+
+model Session {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash      String    @unique @map("token_hash")
+  userAgent      String?   @map("user_agent")
+  expiresAt      DateTime  @map("expires_at")
+  lastActivityAt DateTime  @default(now()) @map("last_activity_at")
+  revokedAt      DateTime? @map("revoked_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
+  @@map("sessions")
+}
+
+model AccountToken {
+  id         String              @id @default(uuid())
+  userId     String              @map("user_id")
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose    AccountTokenPurpose
+  tokenHash  String              @unique @map("token_hash")
+  expiresAt  DateTime            @map("expires_at")
+  consumedAt DateTime?           @map("consumed_at")
+  createdAt  DateTime            @default(now()) @map("created_at")
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("account_tokens")
+}
+
 model Faculty {
-  id String @id @default(uuid())
-  name String @unique
+  id          String       @id @default(uuid())
+  name        String       @unique
+  code        String       @unique
+  description String?
+  isActive    Boolean      @default(true) @map("is_active")
   departments Department[]
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@index([isActive])
   @@map("faculties")
 }
+
 model Department {
-  id String @id @default(uuid())
-  name String
-  facultyId String @map("faculty_id")
-  faculty Faculty @relation(fields: [facultyId], references: [id])
-  staff AcademicStaff[]
+  id          String          @id @default(uuid())
+  name        String
+  code        String          @unique
+  description String?
+  isActive    Boolean         @default(true) @map("is_active")
+  facultyId   String          @map("faculty_id")
+  faculty     Faculty         @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  staff       AcademicStaff[]
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
   @@unique([facultyId, name])
+  @@index([facultyId])
+  @@index([isActive])
+  @@index([facultyId, isActive])
   @@map("departments")
 }
+
 model AcademicStaff {
-  id String @id @default(uuid())
-  userId String @unique @map("user_id")
-  user User @relation(fields: [userId], references: [id])
-  staffCode String @unique @map("staff_code")
-  fullName String @map("full_name")
-  departmentId String @map("department_id")
-  department Department @relation(fields: [departmentId], references: [id])
-  academicRank String @map("academic_rank")
-  biography String?
-  photoUrl String? @map("photo_url")
-  orcid String?
-  scholarUrl String? @map("scholar_url")
-  publicEmail Boolean @default(false) @map("public_email")
-  qualifications Qualification[]
-  authorships PublicationAuthor[]
-  interests StaffResearchInterest[]
-  submissions Publication[]
+  id              String                  @id @default(uuid())
+  userId          String                  @unique @map("user_id")
+  user            User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  staffCode       String                  @unique @map("staff_code")
+  firstName       String                  @map("first_name")
+  lastName        String                  @map("last_name")
+  middleName      String?                 @map("middle_name")
+  academicTitle   String?                 @map("academic_title")
+  departmentId    String                  @map("department_id")
+  department      Department              @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  academicRank    String                  @map("academic_rank")
+  biography       String?
+  photoUrl        String?                 @map("photo_url")
+  orcid           String?
+  scholarUrl      String?                 @map("scholar_url")
+  publicEmail     Boolean                 @default(false) @map("public_email")
+  isProfilePublic Boolean                 @default(false) @map("is_profile_public")
+  qualifications  Qualification[]
+  authorships     PublicationAuthor[]
+  interests       StaffResearchInterest[]
+  submissions     Publication[]
+  embedding       ResearchEmbedding?
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+
+  @@index([departmentId])
+  @@index([isProfilePublic])
+  @@index([academicRank])
+  @@index([lastName, firstName])
   @@map("academic_staff")
 }
+
 model Qualification {
-  id String @id @default(uuid())
-  staffId String @map("staff_id")
-  staff AcademicStaff @relation(fields: [staffId], references: [id])
-  degree String
-  institution String
-  year Int
+  id           String        @id @default(uuid())
+  staffId      String        @map("staff_id")
+  staff        AcademicStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  degree       String
+  fieldOfStudy String        @map("field_of_study")
+  institution  String
+  year         Int
+  description  String?
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@index([staffId])
+  @@index([staffId, year])
   @@map("qualifications")
 }
+
 model Publication {
-  id String @id @default(uuid())
-  title String
-  abstract String
-  type String
-  year Int
-  venue String
-  doi String? @unique
-  url String?
-  keywords String[] @default([])
-  status PublicationStatus @default(PENDING)
-  submittedById String @map("submitted_by_id")
-  submittedBy AcademicStaff @relation(fields: [submittedById], references: [id])
-  authors PublicationAuthor[]
-  researchAreas PublicationResearchArea[]
-  reviews PublicationReview[]
-  embedding ResearchEmbedding?
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id                 String                    @id @default(uuid())
+  title              String
+  abstract           String?
+  type               PublicationType
+  year               Int?
+  venue              String?
+  doi                String?                   @unique
+  url                String?
+  keywords           String[]                  @default([])
+  status             PublicationStatus         @default(DRAFT)
+  submissionRevision Int                       @default(0) @map("submission_revision")
+  submittedAt        DateTime?                 @map("submitted_at")
+  verifiedAt         DateTime?                 @map("verified_at")
+  submittedById      String                    @map("submitted_by_id")
+  submittedBy        AcademicStaff             @relation(fields: [submittedById], references: [id], onDelete: Restrict)
+  authors            PublicationAuthor[]
+  researchAreas      PublicationResearchArea[]
+  reviews            PublicationReview[]
+  embedding          ResearchEmbedding?
+  createdAt          DateTime                  @default(now()) @map("created_at")
+  updatedAt          DateTime                  @updatedAt @map("updated_at")
+
   @@index([status, year])
+  @@index([status, submittedAt])
+  @@index([type])
+  @@index([year])
+  @@index([year, id])
+  @@index([submittedById])
   @@map("publications")
 }
+
 model PublicationAuthor {
-  id String @id @default(uuid())
-  publicationId String @map("publication_id")
-  publication Publication @relation(fields: [publicationId], references: [id])
-  staffId String? @map("staff_id")
-  staff AcademicStaff? @relation(fields: [staffId], references: [id])
-  name String
-  position Int
+  id              String         @id @default(uuid())
+  publicationId   String         @map("publication_id")
+  publication     Publication    @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  staffId         String?        @map("staff_id")
+  staff           AcademicStaff? @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  name            String
+  affiliation     String?
+  position        Int
+  isCorresponding Boolean        @default(false) @map("is_corresponding")
+  createdAt       DateTime       @default(now()) @map("created_at")
+
   @@unique([publicationId, position])
   @@unique([publicationId, staffId])
+  @@index([publicationId])
+  @@index([staffId])
   @@map("publication_authors")
 }
+
 model ResearchArea {
-  id String @id @default(uuid())
-  name String @unique
+  id           String                    @id @default(uuid())
+  name         String                    @unique
+  slug         String                    @unique
+  description  String?
+  isActive     Boolean                   @default(true) @map("is_active")
   publications PublicationResearchArea[]
-  staff StaffResearchInterest[]
+  staff        StaffResearchInterest[]
+  createdAt    DateTime                  @default(now()) @map("created_at")
+  updatedAt    DateTime                  @updatedAt @map("updated_at")
+
+  @@index([isActive])
   @@map("research_areas")
 }
+
 model PublicationResearchArea {
-  publicationId String @map("publication_id")
-  publication Publication @relation(fields: [publicationId], references: [id])
-  areaId String @map("area_id")
-  area ResearchArea @relation(fields: [areaId], references: [id])
-  primary Boolean @default(false)
+  publicationId   String               @map("publication_id")
+  publication     Publication          @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  areaId          String               @map("area_id")
+  area            ResearchArea         @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  source          ClassificationSource @default(MANUAL)
+  isConfirmed     Boolean              @default(true) @map("is_confirmed")
+  similarityScore Float?               @map("similarity_score")
+  primary         Boolean              @default(false)
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
   @@id([publicationId, areaId])
+  @@index([areaId])
+  @@index([publicationId, isConfirmed])
   @@map("publication_research_areas")
 }
+
 model StaffResearchInterest {
-  staffId String @map("staff_id")
-  staff AcademicStaff @relation(fields: [staffId], references: [id])
-  areaId String @map("area_id")
-  area ResearchArea @relation(fields: [areaId], references: [id])
+  staffId     String               @map("staff_id")
+  staff       AcademicStaff        @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  areaId      String               @map("area_id")
+  area        ResearchArea         @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  source      ClassificationSource @default(MANUAL)
+  isConfirmed Boolean              @default(true) @map("is_confirmed")
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+
   @@id([staffId, areaId])
+  @@index([areaId])
+  @@index([staffId, source])
   @@map("staff_research_interests")
 }
+
 model ResearchEmbedding {
-  publicationId String @id @map("publication_id")
-  publication Publication @relation(fields: [publicationId], references: [id])
-  model String
-  vector Unsupported("vector(384)")?
+  id            String                       @id @default(uuid())
+  sourceType    EmbeddingSourceType          @map("source_type")
+  publicationId String?                      @unique @map("publication_id")
+  publication   Publication?                 @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  staffId       String?                      @unique @map("staff_id")
+  staff         AcademicStaff?               @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  model         String
+  modelVersion  String                       @default("provisional") @map("model_version")
+  dimensions    Int                          @default(384)
+  contentHash   String?                      @map("content_hash")
+  // Provisional 384-dim pgvector column; final model, dimensions, and index are deferred to Phase 13.
+  vector        Unsupported("vector(384)")?
+  createdAt     DateTime                     @default(now()) @map("created_at")
+  updatedAt     DateTime                     @updatedAt @map("updated_at")
+
+  @@index([sourceType])
   @@map("research_embeddings")
 }
+
 model PublicationReview {
-  id String @id @default(uuid())
-  publicationId String @map("publication_id")
-  publication Publication @relation(fields: [publicationId], references: [id])
-  reviewerId String @map("reviewer_id")
-  reviewer User @relation(fields: [reviewerId], references: [id])
-  decision PublicationStatus
-  reason String?
-  createdAt DateTime @default(now()) @map("created_at")
+  id                 String         @id @default(uuid())
+  publicationId      String         @map("publication_id")
+  publication        Publication    @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  reviewerId         String         @map("reviewer_id")
+  reviewer           User           @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+  submissionRevision Int            @default(1) @map("submission_revision")
+  decision           ReviewDecision
+  notes              String?
+  reason             String?
+  reviewedAt         DateTime       @default(now()) @map("reviewed_at")
+  createdAt          DateTime       @default(now()) @map("created_at")
+
+  @@unique([publicationId, submissionRevision])
+  @@index([publicationId, reviewedAt])
+  @@index([reviewerId])
   @@map("publication_reviews")
 }

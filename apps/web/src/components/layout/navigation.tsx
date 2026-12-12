@@ -2,47 +2,103 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { NavItem } from "@/config/navigation";
+import { BookOpen, Building2, ChartNoAxesCombined, LayoutDashboard, Settings, UserRound, UsersRound } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { findActiveNavigation } from "@/config/navigation";
+import type { DashboardNavItem, NavIcon, NavItem } from "@/config/navigation.types";
 import { cn } from "@/lib/utils";
 
+const icons = {
+  overview: LayoutDashboard,
+  profile: UserRound,
+  publications: BookOpen,
+  people: UsersRound,
+  analytics: ChartNoAxesCombined,
+  settings: Settings,
+  departments: Building2
+} satisfies Record<NavIcon, typeof LayoutDashboard>;
+
+type Item = NavItem | DashboardNavItem;
+
 interface NavigationProps {
-  items: NavItem[];
+  items: readonly Item[];
+  label: string;
+  id?: string;
+  variant?: "public" | "sidebar";
   orientation?: "horizontal" | "vertical";
+  collapsed?: boolean;
+  pathnameOverride?: string;
   onNavigate?: () => void;
+  className?: string;
 }
 
 export function Navigation({
-  items,
-  orientation = "horizontal",
-  onNavigate
+  items, label, id, variant = "public", orientation = "horizontal", collapsed = false,
+  pathnameOverride, onNavigate, className
 }: NavigationProps) {
   const pathname = usePathname();
+  const active = findActiveNavigation(items, pathnameOverride ?? pathname);
+  const isSidebar = variant === "sidebar";
+  const isVertical = orientation === "vertical";
+  const primary = items.filter((item) => !("section" in item) || item.section !== "footer");
+  const footer = items.filter((item) => "section" in item && item.section === "footer");
+
+  function renderItem(item: Item) {
+    const isActive = item.id === active?.item.id;
+    const Icon = "icon" in item ? icons[item.icon] : undefined;
+    const link = (
+      <Link
+        href={item.href}
+        onClick={(event) => {
+          if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+            onNavigate?.();
+          }
+        }}
+        aria-current={isActive ? active.current : undefined}
+        className={cn(
+          "inline-flex min-h-comfortable-control-height min-w-0 items-center gap-3 rounded-md px-3 py-2 text-body-md no-underline transition-surface duration-fast",
+          isVertical && "w-full",
+          collapsed && "w-comfortable-control-height justify-center px-0",
+          isActive
+            ? isSidebar ? "bg-sidebar-active font-semibold text-sidebar-active-foreground underline" : "bg-selected-background font-semibold text-link underline"
+            : isSidebar ? "text-sidebar-foreground hover:bg-sidebar-hover active:bg-sidebar-accent active:text-sidebar-accent-foreground"
+              : "text-foreground hover:bg-hover-background active:bg-active-background",
+          isActive && collapsed && "ring-1 ring-inset ring-sidebar-active-foreground/70"
+        )}
+      >
+        {Icon && <Icon aria-hidden="true" className="size-5 shrink-0" />}
+        <span className={collapsed ? "sr-only" : "min-w-0 wrap-anywhere"}>{item.label}</span>
+      </Link>
+    );
+
+    return (
+      <li key={item.id} className={cn("min-w-0", collapsed && "flex justify-center")}>
+        {collapsed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>{link}</TooltipTrigger>
+            <TooltipContent side="right">{item.label}</TooltipContent>
+          </Tooltip>
+        ) : link}
+      </li>
+    );
+  }
 
   return (
     <nav
-      aria-label="Main navigation"
+      id={id}
+      aria-label={label}
       className={cn(
-        "flex gap-1",
-        orientation === "vertical" ? "flex-col" : "flex-wrap items-center"
+        "flex min-w-0 flex-col gap-3",
+        isSidebar && "[--focus-ring-color:var(--sidebar-ring)]",
+        className
       )}
     >
-      {items.map((item) => {
-        const isActive = pathname === item.href;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "rounded-lg px-3 py-2 text-sm text-foreground transition-colors duration-(--transition-fast) hover:bg-accent hover:text-accent-foreground",
-              isActive && "bg-secondary font-medium text-secondary-foreground"
-            )}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
+      <ul className={cn("flex gap-1", isVertical ? "flex-col" : "flex-wrap items-center")}>
+        {primary.map(renderItem)}
+      </ul>
+      {footer.length > 0 && (
+        <ul className="mt-auto space-y-1 border-t border-sidebar-border pt-3">{footer.map(renderItem)}</ul>
+      )}
     </nav>
   );
 }

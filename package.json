@@ -13,11 +13,18 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @aspras/api test && (cd apps/intelligence && .venv/bin/python -m pytest)",
+    "test": "pnpm -r test && (cd apps/intelligence && .venv/bin/python -m pytest)",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
+    "db:validate": "pnpm --filter @aspras/api db:validate",
     "db:generate": "pnpm --filter @aspras/api db:generate",
     "db:migrate": "pnpm --filter @aspras/api db:migrate",
-    "db:studio": "pnpm --filter @aspras/api db:studio"
+    "db:deploy": "pnpm --filter @aspras/api db:deploy",
+    "db:status": "pnpm --filter @aspras/api db:status",
+    "db:seed": "pnpm --filter @aspras/api db:seed",
+    "db:studio": "pnpm --filter @aspras/api db:studio",
+    "admin:create": "pnpm --filter @aspras/api admin:create",
+    "dev:invite-staff": "pnpm --filter @aspras/api dev:invite-staff",
+    "auth:cleanup": "pnpm --filter @aspras/api auth:cleanup"
   }
 }
