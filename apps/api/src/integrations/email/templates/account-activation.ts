@@ -28,7 +28,7 @@ export function renderAccountActivationEmail(params: AccountActivationTemplatePa
   const text = [
     greeting,
     "",
-    "You have been invited to join your university's academic research platform (ASPRAS).",
+    "You have been invited to join your university's academic staff profiling and research analytics platform (ASPRAS).",
     "Activate your account to create your password and access your academic staff workspace:",
     "",
     params.activationUrl,
@@ -44,7 +44,7 @@ export function renderAccountActivationEmail(params: AccountActivationTemplatePa
   <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; line-height: 1.5; max-width: 560px; margin: 0 auto; padding: 24px;">
     <h1 style="font-size: 20px; margin: 0 0 16px;">Activate your ASPRAS account</h1>
     <p>${safeGreeting}</p>
-    <p>You have been invited to join your university's academic research platform.</p>
+    <p>You have been invited to join your university's academic staff profiling and research analytics platform.</p>
     <p>Activate your account to create your password and access your academic staff workspace.</p>
     <p style="margin: 24px 0;">
       <a href="${safeUrl}" style="display: inline-block; background-color: #1e40af; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 8px; font-weight: 600;">Activate account</a>

@@ -1,21 +1,20 @@
 import type { PublicationType } from "@/features/publications/constants";
 
 export interface PublicStatistics {
-  discoverableResearchers: number;
-  verifiedPublications: number;
+  publicAcademicStaff: number;
   activeFaculties: number;
   activeDepartments: number;
+  verifiedPublications: number;
 }
 
-export interface PublicResearchArea {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  discoverableResearcherCount: number;
+export interface PublicQualificationSummary {
+  degree: string;
+  fieldOfStudy: string;
+  institution: string;
+  year: number;
 }
 
-export interface PublicResearcherCardData {
+export interface PublicAcademicStaffCardData {
   id: string;
   displayName: string;
   academicTitle: string | null;
@@ -31,6 +30,9 @@ export interface PublicResearcherCardData {
     code: string;
   };
   photoUrl: string | null;
+  qualifications: PublicQualificationSummary[];
+  specializations: string[];
+  additionalSpecializationCount: number;
   researchInterests: Array<{
     id: string;
     name: string;
@@ -38,6 +40,35 @@ export interface PublicResearcherCardData {
   }>;
   additionalInterestCount: number;
   verifiedPublicationCount: number;
+}
+
+export interface PublicDepartmentSummary {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface PublicFacultyCardData {
+  id: string;
+  name: string;
+  code: string;
+  description: string | null;
+  activeDepartmentCount: number;
+  discoverableStaffCount: number;
+  departments: PublicDepartmentSummary[];
+}
+
+export interface PublicExpertiseArea {
+  name: string;
+  discoverableStaffCount: number;
+}
+
+export interface PublicResearchArea {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  discoverableStaffCount: number;
 }
 
 export interface PublicPublicationAuthor {
@@ -59,19 +90,11 @@ export interface PublicPublicationCardData {
   authors: PublicPublicationAuthor[];
 }
 
-export interface PublicFacultyCardData {
-  id: string;
-  name: string;
-  code: string;
-  description: string | null;
-  activeDepartmentCount: number;
-  discoverableResearcherCount: number;
-}
-
 export interface PublicHomepageData {
   statistics: PublicStatistics;
-  researchAreas: PublicResearchArea[];
-  featuredResearchers: PublicResearcherCardData[];
-  recentPublications: PublicPublicationCardData[];
+  academicStaff: PublicAcademicStaffCardData[];
   faculties: PublicFacultyCardData[];
+  expertiseAreas: PublicExpertiseArea[];
+  researchAreas: PublicResearchArea[];
+  recentPublications: PublicPublicationCardData[];
 }

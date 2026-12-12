@@ -3,12 +3,19 @@ import { getValidated } from "../../middleware/validate";
 import { AppError } from "../../utils/api-error";
 import { sendNoContent, sendPaginated, sendSuccess } from "../../utils/api-response";
 import type {
+  CreateAchievementInput,
+  CreateCourseInput,
+  CreateExperienceInput,
   CreateQualificationInput,
   ResearchAreasQuery,
+  UpdateAchievementInput,
+  UpdateCourseInput,
+  UpdateExperienceInput,
   UpdateProfilePreferencesInput,
   UpdateQualificationInput,
   UpdateResearchInterestsInput,
-  UpdateSelfProfileInput
+  UpdateSelfProfileInput,
+  UpdateSpecializationsInput
 } from "./profile.schema";
 import type { ProfileService } from "./profile.service";
 
@@ -32,6 +39,13 @@ export function createProfileController(service: ProfileService) {
       const userId = requireAuthenticatedUserId(req);
       const { body } = getValidated<UpdateSelfProfileInput>(res);
       const profile = await service.updateOwnProfile(userId, body!);
+      sendSuccess(res, profile, 200);
+    },
+
+    async updateSpecializations(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { body } = getValidated<UpdateSpecializationsInput>(res);
+      const profile = await service.updateOwnSpecializations(userId, body!);
       sendSuccess(res, profile, 200);
     },
 
@@ -105,6 +119,87 @@ export function createProfileController(service: ProfileService) {
       const userId = requireAuthenticatedUserId(req);
       const { params } = getValidated<unknown, unknown, { id: string }>(res);
       await service.deleteOwnQualification(userId, params!.id);
+      sendNoContent(res);
+    },
+
+    async listCourses(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const courses = await service.listOwnCourses(userId);
+      sendSuccess(res, courses, 200);
+    },
+
+    async createCourse(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { body } = getValidated<CreateCourseInput>(res);
+      const created = await service.createOwnCourse(userId, body!);
+      sendSuccess(res, created, 201);
+    },
+
+    async updateCourse(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { params, body } = getValidated<UpdateCourseInput, unknown, { id: string }>(res);
+      const updated = await service.updateOwnCourse(userId, params!.id, body!);
+      sendSuccess(res, updated, 200);
+    },
+
+    async deleteCourse(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { params } = getValidated<unknown, unknown, { id: string }>(res);
+      await service.deleteOwnCourse(userId, params!.id);
+      sendNoContent(res);
+    },
+
+    async listExperiences(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const experiences = await service.listOwnExperiences(userId);
+      sendSuccess(res, experiences, 200);
+    },
+
+    async createExperience(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { body } = getValidated<CreateExperienceInput>(res);
+      const created = await service.createOwnExperience(userId, body!);
+      sendSuccess(res, created, 201);
+    },
+
+    async updateExperience(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { params, body } = getValidated<UpdateExperienceInput, unknown, { id: string }>(res);
+      const updated = await service.updateOwnExperience(userId, params!.id, body!);
+      sendSuccess(res, updated, 200);
+    },
+
+    async deleteExperience(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { params } = getValidated<unknown, unknown, { id: string }>(res);
+      await service.deleteOwnExperience(userId, params!.id);
+      sendNoContent(res);
+    },
+
+    async listAchievements(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const achievements = await service.listOwnAchievements(userId);
+      sendSuccess(res, achievements, 200);
+    },
+
+    async createAchievement(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { body } = getValidated<CreateAchievementInput>(res);
+      const created = await service.createOwnAchievement(userId, body!);
+      sendSuccess(res, created, 201);
+    },
+
+    async updateAchievement(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { params, body } = getValidated<UpdateAchievementInput, unknown, { id: string }>(res);
+      const updated = await service.updateOwnAchievement(userId, params!.id, body!);
+      sendSuccess(res, updated, 200);
+    },
+
+    async deleteAchievement(req: Request, res: Response) {
+      const userId = requireAuthenticatedUserId(req);
+      const { params } = getValidated<unknown, unknown, { id: string }>(res);
+      await service.deleteOwnAchievement(userId, params!.id);
       sendNoContent(res);
     },
 

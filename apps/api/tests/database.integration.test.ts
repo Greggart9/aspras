@@ -746,8 +746,8 @@ describe("Database integration: pgvector, constraints, relationships, and idempo
       const after = await publicRepo.getHomepageData();
       // Only staffPublic counts (+1); staffPrivate and staffInactive are excluded
       assert.equal(
-        after.statistics.discoverableResearchers,
-        before.statistics.discoverableResearchers + 1
+        after.statistics.publicAcademicStaff,
+        before.statistics.publicAcademicStaff + 1
       );
       // Only verifiedPub counts (+1, not +2 for two authors); draftPub is excluded
       assert.equal(

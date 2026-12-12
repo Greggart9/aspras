@@ -1,61 +1,69 @@
-import { BookOpen, Building2, Layers, UsersRound } from "lucide-react";
-import { StatCard } from "@/components/charts/stat-card";
+import { BookOpen, Building2, Layers, Users } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
+import { Card, CardContent } from "@/components/ui/card";
 import type { PublicStatistics } from "@/features/home/types";
+
+export interface InstitutionalStatisticsProps {
+  statistics: PublicStatistics;
+}
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 
-export interface InstitutionalStatisticsProps {
-  statistics: PublicStatistics | null;
-  loading?: boolean;
-}
+export function InstitutionalStatistics({ statistics }: InstitutionalStatisticsProps) {
+  const items = [
+    {
+      label: "Public academic staff profiles",
+      value: statistics.publicAcademicStaff,
+      description: "Active staff discoverable in the directory",
+      icon: Users
+    },
+    {
+      label: "Active faculties",
+      value: statistics.activeFaculties,
+      description: "Academic faculties across the university",
+      icon: Building2
+    },
+    {
+      label: "Academic departments",
+      value: statistics.activeDepartments,
+      description: "Active departments within university faculties",
+      icon: Layers
+    },
+    {
+      label: "Verified research publications",
+      value: statistics.verifiedPublications,
+      description: "Administratively verified scholarly contributions",
+      icon: BookOpen
+    }
+  ] as const;
 
-export function InstitutionalStatistics({
-  statistics,
-  loading = false
-}: InstitutionalStatisticsProps) {
   return (
-    <section aria-labelledby="institutional-statistics-heading" className="border-t border-border bg-background py-section-spacing">
-      <PageContainer className="space-y-6">
-        <div className="space-y-1">
-          <h2 id="institutional-statistics-heading" className="text-heading-2 text-foreground">
-            University research overview
-          </h2>
-          <p className="text-body-md text-muted-foreground">
-            Live figures derived from publicly discoverable researcher profiles, verified publications, and active academic units.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard
-            label="Discoverable researchers"
-            value={statistics ? numberFormatter.format(statistics.discoverableResearchers) : undefined}
-            description="Active staff with public profiles"
-            loading={loading}
-            icon={<UsersRound className="size-5" />}
-          />
-          <StatCard
-            label="Verified publications"
-            value={statistics ? numberFormatter.format(statistics.verifiedPublications) : undefined}
-            description="Unique verified scholarly records"
-            loading={loading}
-            icon={<BookOpen className="size-5" />}
-          />
-          <StatCard
-            label="Active faculties"
-            value={statistics ? numberFormatter.format(statistics.activeFaculties) : undefined}
-            description="Current academic faculties"
-            loading={loading}
-            icon={<Building2 className="size-5" />}
-          />
-          <StatCard
-            label="Active departments"
-            value={statistics ? numberFormatter.format(statistics.activeDepartments) : undefined}
-            description="Departments under active faculties"
-            loading={loading}
-            icon={<Layers className="size-5" />}
-          />
-        </div>
+    <section
+      aria-label="Institutional academic overview"
+      className="border-t border-border bg-surface py-10"
+    >
+      <PageContainer>
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map(({ label, value, description, icon: Icon }) => (
+            <Card key={label} className="bg-surface-raised">
+              <CardContent className="flex items-start justify-between gap-3 p-5">
+                <div className="min-w-0 space-y-1">
+                  <dt className="text-body-sm font-medium text-muted-foreground">{label}</dt>
+                  <dd className="text-heading-2 font-semibold tabular-nums text-foreground">
+                    {numberFormatter.format(value)}
+                  </dd>
+                  <p className="text-caption text-muted-foreground">{description}</p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"
+                >
+                  <Icon className="size-5" />
+                </span>
+              </CardContent>
+            </Card>
+          ))}
+        </dl>
       </PageContainer>
     </section>
   );

@@ -213,8 +213,8 @@ export function AdminPublicationManagement() {
   return (
     <section className="space-y-dashboard-gap">
       <PageHeader
-        title="Research publications"
-        description="Review and manage submitted research publications across the university."
+        title="Research Publications"
+        description="Review and verify scholarly contributions submitted by university academic staff."
       />
 
       {summaryQuery.isError && !summaryQuery.data ? (

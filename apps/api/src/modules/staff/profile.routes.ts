@@ -7,12 +7,20 @@ import { AppError } from "../../utils/api-error";
 import { createProfileController } from "./profile.controller";
 import {
   assertNoRestrictedProfileFields,
+  createAchievementSchema,
+  createCourseSchema,
+  createExperienceSchema,
   createQualificationSchema,
+  profileRecordIdParamSchema,
   qualificationIdParamSchema,
+  updateAchievementSchema,
+  updateCourseSchema,
+  updateExperienceSchema,
   updateProfilePreferencesSchema,
   updateQualificationSchema,
   updateResearchInterestsSchema,
-  updateSelfProfileSchema
+  updateSelfProfileSchema,
+  updateSpecializationsSchema
 } from "./profile.schema";
 import type { ProfileService } from "./profile.service";
 
@@ -93,6 +101,11 @@ export function createSelfProfileRouter(deps: {
     validateRequest({ body: updateSelfProfileSchema }),
     controller.updateMe
   );
+  router.put(
+    "/specializations",
+    validateRequest({ body: updateSpecializationsSchema }),
+    controller.updateSpecializations
+  );
   router.patch(
     "/preferences",
     rejectRestrictedOfficialFields,
@@ -120,6 +133,57 @@ export function createSelfProfileRouter(deps: {
     "/qualifications/:id",
     validateRequest({ params: qualificationIdParamSchema }),
     controller.deleteQualification
+  );
+
+  router.get("/courses", controller.listCourses);
+  router.post(
+    "/courses",
+    validateRequest({ body: createCourseSchema }),
+    controller.createCourse
+  );
+  router.patch(
+    "/courses/:id",
+    validateRequest({ params: profileRecordIdParamSchema, body: updateCourseSchema }),
+    controller.updateCourse
+  );
+  router.delete(
+    "/courses/:id",
+    validateRequest({ params: profileRecordIdParamSchema }),
+    controller.deleteCourse
+  );
+
+  router.get("/experience", controller.listExperiences);
+  router.post(
+    "/experience",
+    validateRequest({ body: createExperienceSchema }),
+    controller.createExperience
+  );
+  router.patch(
+    "/experience/:id",
+    validateRequest({ params: profileRecordIdParamSchema, body: updateExperienceSchema }),
+    controller.updateExperience
+  );
+  router.delete(
+    "/experience/:id",
+    validateRequest({ params: profileRecordIdParamSchema }),
+    controller.deleteExperience
+  );
+
+  router.get("/achievements", controller.listAchievements);
+  router.post(
+    "/achievements",
+    validateRequest({ body: createAchievementSchema }),
+    controller.createAchievement
+  );
+  router.patch(
+    "/achievements/:id",
+    validateRequest({ params: profileRecordIdParamSchema, body: updateAchievementSchema }),
+    controller.updateAchievement
+  );
+  router.delete(
+    "/achievements/:id",
+    validateRequest({ params: profileRecordIdParamSchema }),
+    controller.deleteAchievement
   );
 
   router.get("/research-interests", controller.listResearchInterests);

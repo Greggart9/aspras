@@ -6,11 +6,11 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Card, CardContent } from "@/components/ui/card";
 import type { PublicHomepageData } from "@/features/home/types";
 import { fetchPublicHomepage } from "@/services/public.service";
+import { ExploreAcademicStaffSection } from "./explore-academic-staff-section";
+import { ExploreExpertiseSection } from "./explore-expertise-section";
 import { FacultiesSection } from "./faculties-section";
-import { FeaturedResearchersSection } from "./featured-researchers-section";
 import { InstitutionalStatistics } from "./institutional-statistics";
-import { RecentPublicationsSection } from "./recent-publications-section";
-import { ResearchAreasSection } from "./research-areas-section";
+import { ResearchContributionsSection } from "./research-contributions-section";
 
 export interface HomeDynamicSectionsProps {
   initialData: PublicHomepageData | null;
@@ -41,18 +41,18 @@ export function HomeDynamicSections({ initialData }: HomeDynamicSectionsProps) {
   if (!data) {
     return (
       <section
-        aria-label="Live research data unavailable"
+        aria-label="Live academic directory data unavailable"
         className="border-t border-border bg-background py-section-spacing"
       >
         <PageContainer>
           <Card>
             <CardContent className="p-0">
               <ErrorState
-                title="Live research data is temporarily unavailable"
+                title="Live academic directory data is temporarily unavailable"
                 description={
                   retryFailed
-                    ? "We could not connect to the university research directory service. Navigation and search shortcuts remain available."
-                    : "Loading live university research records..."
+                    ? "We could not connect to the university academic staff directory service. Navigation and search shortcuts remain available."
+                    : "Loading live university academic staff records..."
                 }
                 onRetry={() => void handleRetry()}
                 isRetrying={isRetrying}
@@ -67,10 +67,16 @@ export function HomeDynamicSections({ initialData }: HomeDynamicSectionsProps) {
   return (
     <>
       <InstitutionalStatistics statistics={data.statistics} />
-      <ResearchAreasSection researchAreas={data.researchAreas} />
-      <FeaturedResearchersSection researchers={data.featuredResearchers} />
-      <RecentPublicationsSection publications={data.recentPublications} />
+      <ExploreAcademicStaffSection academicStaff={data.academicStaff} />
       <FacultiesSection faculties={data.faculties} />
+      <ExploreExpertiseSection
+        expertiseAreas={data.expertiseAreas}
+        researchAreas={data.researchAreas}
+      />
+      <ResearchContributionsSection
+        publications={data.recentPublications}
+        totalVerifiedPublications={data.statistics.verifiedPublications}
+      />
     </>
   );
 }

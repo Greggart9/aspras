@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Eye, Globe, Lock, Mail } from "lucide-react";
+import { ExternalLink, Eye, Globe, Lock, Mail, MapPin } from "lucide-react";
 import { ErrorState } from "@/components/shared/error-state";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -30,14 +30,15 @@ export function PublicProfilePreviewSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-xl">
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Eye aria-hidden="true" className="size-4" />
-            Public profile preview
+            Public academic profile preview
           </SheetTitle>
           <SheetDescription>
-            Private preview of what the future public academic directory would display. Opening this preview does not publish your profile.
+            Private preview of what the public academic staff directory displays when your profile
+            is public. Opening this preview does not change your visibility setting.
           </SheetDescription>
         </SheetHeader>
 
@@ -54,7 +55,7 @@ export function PublicProfilePreviewSheet({
             onRetry={() => void previewQuery.refetch()}
           />
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-5 pb-6">
             <Alert>
               {preview.isPubliclyEligible ? (
                 <Globe aria-hidden="true" className="size-4" />
@@ -63,12 +64,12 @@ export function PublicProfilePreviewSheet({
               )}
               <AlertTitle>
                 {preview.isPubliclyEligible
-                  ? "Eligible for future public directory"
-                  : "Currently private (not publicly eligible)"}
+                  ? "Eligible for public academic staff discovery"
+                  : "Currently private (not publicly discoverable)"}
               </AlertTitle>
               <AlertDescription>
                 {preview.isPubliclyEligible
-                  ? "Your visibility setting is enabled. The public academic directory itself will be introduced in a later phase."
+                  ? "Your visibility setting is enabled and your academic profile can appear in public university discovery."
                   : preview.publicEligibilityReason ??
                     "Your profile is currently hidden from public directory discovery."}
               </AlertDescription>
@@ -87,11 +88,21 @@ export function PublicProfilePreviewSheet({
               </div>
             </div>
 
-            {preview.institutionalEmail && (
-              <p className="flex items-center gap-2 text-body-sm text-foreground">
-                <Mail aria-hidden="true" className="size-4 text-muted-foreground" />
-                <span>{preview.institutionalEmail}</span>
-              </p>
+            {(preview.institutionalEmail || preview.officeLocation) && (
+              <div className="space-y-1.5 text-body-sm text-foreground">
+                {preview.institutionalEmail && (
+                  <p className="flex items-center gap-2">
+                    <Mail aria-hidden="true" className="size-4 text-muted-foreground" />
+                    <span>{preview.institutionalEmail}</span>
+                  </p>
+                )}
+                {preview.officeLocation && (
+                  <p className="flex items-center gap-2">
+                    <MapPin aria-hidden="true" className="size-4 text-muted-foreground" />
+                    <span>{preview.officeLocation}</span>
+                  </p>
+                )}
+              </div>
             )}
 
             <Separator />
@@ -107,23 +118,25 @@ export function PublicProfilePreviewSheet({
               )}
             </div>
 
-            <div className="space-y-2">
-              <h4 className="text-body-sm font-semibold text-foreground">Research interests</h4>
-              {preview.researchInterests.length > 0 ? (
+            {preview.specializations.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-body-sm font-semibold text-foreground">
+                  Areas of specialization
+                </h4>
                 <div className="flex flex-wrap gap-1.5">
-                  {preview.researchInterests.map((interest) => (
-                    <Badge key={interest.areaId} variant="secondary" className="font-normal">
-                      {interest.name}
+                  {preview.specializations.map((item) => (
+                    <Badge key={item} variant="secondary" className="font-normal">
+                      {item}
                     </Badge>
                   ))}
                 </div>
-              ) : (
-                <p className="text-body-sm text-muted-foreground">No research interests declared.</p>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="space-y-2">
-              <h4 className="text-body-sm font-semibold text-foreground">Academic qualifications</h4>
+              <h4 className="text-body-sm font-semibold text-foreground">
+                Academic qualifications
+              </h4>
               {preview.qualifications.length > 0 ? (
                 <ul className="space-y-2 text-body-sm">
                   {preview.qualifications.map((item) => (
@@ -140,7 +153,104 @@ export function PublicProfilePreviewSheet({
               )}
             </div>
 
-            {(preview.orcidUrl || preview.googleScholarUrl) && (
+            {(preview.teachingInterests.length > 0 || preview.coursesTaught.length > 0) && (
+              <div className="space-y-2">
+                <h4 className="text-body-sm font-semibold text-foreground">
+                  Teaching &amp; courses taught
+                </h4>
+                {preview.teachingInterests.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {preview.teachingInterests.map((item) => (
+                      <Badge key={item} variant="outline" className="font-normal">
+                        {item}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                {preview.coursesTaught.length > 0 && (
+                  <ul className="space-y-1 text-body-sm text-muted-foreground">
+                    {preview.coursesTaught.map((course) => (
+                      <li key={course.id}>
+                        <span className="font-medium text-foreground">
+                          {course.code ? `${course.code}: ` : ""}
+                          {course.title}
+                        </span>
+                        {course.level ? ` (${course.level})` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {preview.experiences.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-body-sm font-semibold text-foreground">
+                  Academic &amp; professional experience
+                </h4>
+                <ul className="space-y-2 text-body-sm">
+                  {preview.experiences.map((exp) => (
+                    <li key={exp.id}>
+                      <p className="font-medium text-foreground">{exp.role}</p>
+                      <p className="text-muted-foreground">
+                        {exp.institution} ·{" "}
+                        {exp.isCurrent
+                          ? `${exp.startYear} – Present`
+                          : exp.endYear
+                            ? `${exp.startYear} – ${exp.endYear}`
+                            : exp.startYear}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {preview.achievements.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-body-sm font-semibold text-foreground">
+                  Achievements &amp; memberships
+                </h4>
+                <ul className="space-y-1.5 text-body-sm">
+                  {preview.achievements.map((item) => (
+                    <li key={item.id}>
+                      <span className="font-medium text-foreground">{item.title}</span>
+                      <span className="text-muted-foreground">
+                        {" "}
+                        — {item.issuer}
+                        {item.year ? ` (${item.year})` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <h4 className="text-body-sm font-semibold text-foreground">
+                Research interests &amp; contributions
+              </h4>
+              {preview.researchInterests.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {preview.researchInterests.map((interest) => (
+                    <Badge key={interest.areaId} variant="secondary" className="font-normal">
+                      {interest.name}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-body-sm text-muted-foreground">No research interests declared.</p>
+              )}
+              {preview.verifiedPublicationCount > 0 && (
+                <p className="text-caption text-muted-foreground">
+                  {preview.verifiedPublicationCount} verified{" "}
+                  {preview.verifiedPublicationCount === 1 ? "publication" : "publications"} linked to
+                  this profile.
+                </p>
+              )}
+            </div>
+
+            {(preview.orcidUrl || preview.googleScholarUrl || preview.websiteUrl) && (
               <div className="space-y-2">
                 <h4 className="text-body-sm font-semibold text-foreground">Professional links</h4>
                 <div className="flex flex-wrap gap-4 text-body-sm">
@@ -163,6 +273,17 @@ export function PublicProfilePreviewSheet({
                       className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
                     >
                       Google Scholar
+                      <ExternalLink aria-hidden="true" className="size-3.5" />
+                    </a>
+                  )}
+                  {preview.websiteUrl && (
+                    <a
+                      href={preview.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      Academic website
                       <ExternalLink aria-hidden="true" className="size-3.5" />
                     </a>
                   )}

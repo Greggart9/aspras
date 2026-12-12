@@ -27,7 +27,8 @@ export function ProfileCompletenessCard({
           </span>
         </div>
         <CardDescription>
-          Add your qualifications and research interests to help others understand your academic expertise.
+          Strengthen your academic profile with qualifications, specializations, teaching focus,
+          experience, and scholarly links.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -37,7 +38,10 @@ export function ProfileCompletenessCard({
           aria-label={`Academic profile completeness: ${completeness.score} percent`}
         />
 
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Profile completeness checklist">
+        <ul
+          className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+          aria-label="Profile completeness checklist"
+        >
           {completeness.sections.map((section) => (
             <li
               key={section.key}
@@ -49,18 +53,26 @@ export function ProfileCompletenessCard({
                 ) : (
                   <Circle aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                 )}
-                <span className={section.completed ? "text-muted-foreground" : "font-medium text-foreground"}>
+                <span
+                  className={
+                    section.completed
+                      ? "truncate text-muted-foreground"
+                      : "truncate font-medium text-foreground"
+                  }
+                >
                   {section.label}
                 </span>
               </div>
               {section.completed ? (
-                <span className="shrink-0 text-caption text-muted-foreground">+{section.weight}%</span>
+                <span className="shrink-0 text-caption text-muted-foreground">
+                  +{section.weight}%
+                </span>
               ) : (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-auto px-2 py-0.5 text-caption"
+                  className="h-auto shrink-0 px-2 py-0.5 text-caption"
                   onClick={() => onSelectSection(section.key)}
                 >
                   Add (+{section.weight}%)
@@ -72,7 +84,8 @@ export function ProfileCompletenessCard({
 
         {incompleteSections.length === 0 && (
           <p className="text-body-sm text-muted-foreground">
-            All profile sections are filled in. You can update any section at any time.
+            All core academic profile sections are filled in. You can update any section at any
+            time.
           </p>
         )}
       </CardContent>

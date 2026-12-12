@@ -56,7 +56,7 @@ No external vector database is used.
 
 ## 4. Entity inventory
 
-The schema contains the 12 core domain entities from Phase 04 plus 2 Phase 05 authentication entities (`Session` and `AccountToken`):
+The schema contains 15 domain entities (the 12 core Phase 04 entities plus 3 Phase 00–10 academic profiling entities: `CourseTaught`, `StaffExperience`, and `StaffAchievement`) and 2 Phase 05 authentication entities (`Session` and `AccountToken`):
 
 | Prisma model | Physical table | Responsibility |
 | --- | --- | --- |
@@ -65,8 +65,11 @@ The schema contains the 12 core domain entities from Phase 04 plus 2 Phase 05 au
 | `AccountToken` | `account_tokens` | Single-use purpose-bound tokens for account activation and password reset (SHA-256 hashed) |
 | `Faculty` | `faculties` | Academic faculties within the single university |
 | `Department` | `departments` | Academic departments belonging to a faculty |
-| `AcademicStaff` | `academic_staff` | Official institutional academic staff profiles (1:1 with `User`) |
+| `AcademicStaff` | `academic_staff` | Official institutional academic staff profiles (1:1 with `User`), including `specializations`, `teaching_interests`, `website_url`, `office_location`, and `public_office_location` |
 | `Qualification` | `qualifications` | Degrees and academic qualifications held by staff |
+| `CourseTaught` | `courses_taught` | Representative courses taught by an academic staff member (informational profiling only; no LMS/enrollment) |
+| `StaffExperience` | `staff_experiences` | Chronological academic (`ACADEMIC`) and professional (`PROFESSIONAL`) appointments |
+| `StaffAchievement` | `staff_achievements` | Academic awards, recognitions, certifications, memberships, and honors (`AchievementCategory`) |
 | `Publication` | `publications` | Unique research publications submitted for verification |
 | `PublicationAuthor` | `publication_authors` | Ordered internal and external authorships for each publication |
 | `ResearchArea` | `research_areas` | Controlled multidisciplinary research taxonomy |
@@ -74,6 +77,8 @@ The schema contains the 12 core domain entities from Phase 04 plus 2 Phase 05 au
 | `StaffResearchInterest` | `staff_research_interests` | Academic staff research interests (manual or suggested) |
 | `ResearchEmbedding` | `research_embeddings` | Provisional `pgvector` storage for publication and staff vectors |
 | `PublicationReview` | `publication_reviews` | Immutable administrative verification decision history |
+
+Migration `20261001000000_phase00_10_profile_alignment` adds the `ExperienceCategory` and `AchievementCategory` enums, the `courses_taught`, `staff_experiences`, and `staff_achievements` tables (all cascading on `academic_staff` deletion with `staff_id` indexes), and the additive `specializations`, `teaching_interests`, `website_url`, `office_location`, and `public_office_location` columns on `academic_staff` without altering previously applied migrations or existing records.
 
 ---
 

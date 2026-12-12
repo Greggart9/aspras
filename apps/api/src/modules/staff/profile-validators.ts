@@ -2,7 +2,8 @@ const ORCID_CANONICAL_PATTERN = /^(\d{4})-(\d{4})-(\d{4})-(\d{3}[\dX])$/;
 const ORCID_URL_PREFIX = /^https?:\/\/(?:www\.)?orcid\.org\//i;
 const GOOGLE_SCHOLAR_HOST_PATTERN = /^scholar\.google(?:\.[a-z]{2,3}){1,2}$/i;
 const GOOGLE_SCHOLAR_USER_PATTERN = /^[A-Za-z0-9_-]{4,64}$/;
-function hasDisallowedControlChars(value: string): boolean {
+
+export function hasDisallowedControlChars(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
     const code = value.charCodeAt(i);
     if ((code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) || code === 0x7f) {
@@ -15,6 +16,11 @@ function hasDisallowedControlChars(value: string): boolean {
 export const BIOGRAPHY_MAX_LENGTH = 2000;
 export const BIOGRAPHY_COMPLETENESS_MIN_LENGTH = 50;
 export const MAX_MANUAL_RESEARCH_INTERESTS = 15;
+export const MAX_SPECIALIZATIONS = 15;
+export const MAX_TEACHING_INTERESTS = 15;
+export const TAG_ITEM_MAX_LENGTH = 100;
+export const OFFICE_LOCATION_MAX_LENGTH = 150;
+export const WEBSITE_URL_MAX_LENGTH = 500;
 
 export function isValidOrcidChecksum(orcid: string): boolean {
   const digits = orcid.replace(/-/g, "").toUpperCase();
@@ -136,6 +142,75 @@ export function normalizeAndValidateGoogleScholarUrl(
   };
 }
 
+export function normalizeAndValidateWebsiteUrl(
+  raw: string
+): { ok: true; value: string } | { ok: false; message: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { ok: false, message: "Professional website URL cannot be empty." };
+  }
+
+  if (trimmed.length > WEBSITE_URL_MAX_LENGTH) {
+    return {
+      ok: false,
+      message: `Professional website URL must be at most ${WEBSITE_URL_MAX_LENGTH} characters.`
+    };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      ok: false,
+      message: "Enter a valid HTTPS website URL (for example, https://faculty.example.edu/name)."
+    };
+  }
+
+  if (parsed.protocol !== "https:") {
+    return { ok: false, message: "Professional website URL must use HTTPS." };
+  }
+
+  if (parsed.username || parsed.password) {
+    return { ok: false, message: "Professional website URL must not include embedded credentials." };
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host === "[::1]" ||
+    !host.includes(".")
+  ) {
+    return {
+      ok: false,
+      message: "Professional website URL must use a valid public domain name."
+    };
+  }
+
+  return { ok: true, value: parsed.toString() };
+}
+
+export function normalizeAndValidateOfficeLocation(
+  raw: string
+): { ok: true; value: string | null } | { ok: false; message: string } {
+  if (hasDisallowedControlChars(raw)) {
+    return { ok: false, message: "Office location contains unsupported control characters." };
+  }
+  const normalized = raw.trim().replace(/\s+/g, " ");
+  if (!normalized) {
+    return { ok: true, value: null };
+  }
+  if (normalized.length > OFFICE_LOCATION_MAX_LENGTH) {
+    return {
+      ok: false,
+      message: `Office location must be at most ${OFFICE_LOCATION_MAX_LENGTH} characters.`
+    };
+  }
+  return { ok: true, value: normalized };
+}
+
 export function normalizeAndValidateBiography(
   raw: string
 ): { ok: true; value: string | null } | { ok: false; message: string } {
@@ -155,6 +230,46 @@ export function normalizeAndValidateBiography(
     return {
       ok: false,
       message: `Biography must be at most ${BIOGRAPHY_MAX_LENGTH} characters.`
+    };
+  }
+
+  return { ok: true, value: normalized };
+}
+
+export function normalizeProfileTagList(
+  rawItems: readonly string[],
+  label: string,
+  maxItems: number
+): { ok: true; value: string[] } | { ok: false; message: string } {
+  const seen = new Set<string>();
+  const normalized: string[] = [];
+
+  for (const item of rawItems) {
+    if (hasDisallowedControlChars(item)) {
+      return { ok: false, message: `${label} contains unsupported control characters.` };
+    }
+    const clean = item.trim().replace(/\s+/g, " ");
+    if (!clean) continue;
+    if (clean.length < 2) {
+      return { ok: false, message: `Each ${label.toLowerCase()} entry must be at least 2 characters.` };
+    }
+    if (clean.length > TAG_ITEM_MAX_LENGTH) {
+      return {
+        ok: false,
+        message: `Each ${label.toLowerCase()} entry must be at most ${TAG_ITEM_MAX_LENGTH} characters.`
+      };
+    }
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      normalized.push(clean);
+    }
+  }
+
+  if (normalized.length > maxItems) {
+    return {
+      ok: false,
+      message: `Provide at most ${maxItems} ${label.toLowerCase()} entries.`
     };
   }
 

@@ -1,6 +1,6 @@
 import type { ProfilePhotoStorage } from "../../integrations/storage/profile-photo.storage";
 import { AppError } from "../../utils/api-error";
-import { toPublicPublicationCardDto, toPublicResearcherCardDto } from "./public.mapper";
+import { toPublicAcademicStaffCardDto, toPublicPublicationCardDto } from "./public.mapper";
 import type { PublicHomepageDto, PublicRepository } from "./public.types";
 
 export interface PublicService {
@@ -19,10 +19,11 @@ export function createPublicService(deps: {
       const raw = await repo.getHomepageData();
       return {
         statistics: raw.statistics,
+        academicStaff: raw.academicStaff.map(toPublicAcademicStaffCardDto),
+        faculties: raw.faculties,
+        expertiseAreas: raw.expertiseAreas,
         researchAreas: raw.researchAreas,
-        featuredResearchers: raw.featuredResearchers.map(toPublicResearcherCardDto),
-        recentPublications: raw.recentPublications.map(toPublicPublicationCardDto),
-        faculties: raw.faculties
+        recentPublications: raw.recentPublications.map(toPublicPublicationCardDto)
       };
     },
 

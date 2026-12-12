@@ -268,8 +268,8 @@ export function StaffPublicationManagement() {
   return (
     <section className="space-y-dashboard-gap">
       <PageHeader
-        title="My publications"
-        description="Manage your research publications and track their verification status."
+        title="My Publications"
+        description="Manage research publications linked to your academic staff profile and track their verification status."
         primaryAction={
           <Button asChild>
             <Link href={routes.dashboard.addPublication}>

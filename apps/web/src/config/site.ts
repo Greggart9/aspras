@@ -1,11 +1,11 @@
 export const site = {
   name: "ASPRAS",
   fullName: "Intelligent Academic Staff Profiling and Research Analytics System",
-  homepageTitle: "ASPRAS — Academic Research and Expertise Discovery",
+  homepageTitle: "ASPRAS — University Academic Staff Profiling and Research Analytics",
   description:
-    "Discover academic staff, explore verified research publications and find research expertise across the university through ASPRAS.",
+    "Discover university academic staff, inspect comprehensive academic profiles, explore faculties and departments, and view verified research contributions through ASPRAS.",
   summary:
-    "Discover academic expertise, explore verified research publications and connect with researchers across the university.",
+    "Discover university academic staff, explore their qualifications, areas of specialization and teaching interests, and view verified scholarly contributions.",
   institutionName: process.env.NEXT_PUBLIC_INSTITUTION_NAME?.trim() || null
 } as const;
 

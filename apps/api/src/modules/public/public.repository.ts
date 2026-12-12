@@ -1,21 +1,22 @@
 import { ClassificationSource, Prisma, PublicationStatus, type PrismaClient } from "@prisma/client";
 import {
+  PUBLIC_ACADEMIC_STAFF_WHERE,
   PUBLIC_ACTIVE_DEPARTMENT_WHERE,
   PUBLIC_ACTIVE_FACULTY_WHERE,
   PUBLIC_CONFIRMED_MANUAL_INTEREST_WHERE,
   PUBLIC_HOMEPAGE_LIMITS,
-  PUBLIC_RESEARCHER_WHERE,
   VERIFIED_PUBLICATION_WHERE
 } from "./public-eligibility";
+import { aggregatePublicExpertiseAreas } from "./public.mapper";
 import type {
+  PublicAcademicStaffRow,
   PublicFacultyCardDto,
   PublicPublicationRow,
   PublicRepository,
-  PublicResearchAreaDto,
-  PublicResearcherRow
+  PublicResearchAreaDto
 } from "./public.types";
 
-const researcherSelect = Prisma.validator<Prisma.AcademicStaffSelect>()({
+const academicStaffSelect = Prisma.validator<Prisma.AcademicStaffSelect>()({
   id: true,
   academicTitle: true,
   firstName: true,
@@ -23,6 +24,7 @@ const researcherSelect = Prisma.validator<Prisma.AcademicStaffSelect>()({
   lastName: true,
   academicRank: true,
   photoUrl: true,
+  specializations: true,
   department: {
     select: {
       id: true,
@@ -36,6 +38,16 @@ const researcherSelect = Prisma.validator<Prisma.AcademicStaffSelect>()({
         }
       }
     }
+  },
+  qualifications: {
+    select: {
+      degree: true,
+      fieldOfStudy: true,
+      institution: true,
+      year: true
+    },
+    orderBy: [{ year: "desc" }, { createdAt: "desc" }],
+    take: PUBLIC_HOMEPAGE_LIMITS.qualificationsPerCard
   },
   interests: {
     where: PUBLIC_CONFIRMED_MANUAL_INTEREST_WHERE,
@@ -101,19 +113,58 @@ export function createPrismaPublicRepository(prisma: PrismaClient): PublicReposi
   return {
     async getHomepageData() {
       const [
-        discoverableResearchers,
-        verifiedPublications,
+        publicAcademicStaff,
         activeFaculties,
         activeDepartments,
+        verifiedPublications,
+        rawStaff,
+        rawFaculties,
+        rawSpecializations,
         rawAreas,
-        rawResearchers,
-        rawPublications,
-        rawFaculties
+        rawPublications
       ] = await Promise.all([
-        prisma.academicStaff.count({ where: PUBLIC_RESEARCHER_WHERE }),
-        prisma.publication.count({ where: VERIFIED_PUBLICATION_WHERE }),
+        prisma.academicStaff.count({ where: PUBLIC_ACADEMIC_STAFF_WHERE }),
         prisma.faculty.count({ where: PUBLIC_ACTIVE_FACULTY_WHERE }),
         prisma.department.count({ where: PUBLIC_ACTIVE_DEPARTMENT_WHERE }),
+        prisma.publication.count({ where: VERIFIED_PUBLICATION_WHERE }),
+        prisma.academicStaff.findMany({
+          where: PUBLIC_ACADEMIC_STAFF_WHERE,
+          // Neutral deterministic ordering: never ranked by publication count, rank, or completeness
+          orderBy: [{ lastName: "asc" }, { firstName: "asc" }, { id: "asc" }],
+          take: PUBLIC_HOMEPAGE_LIMITS.academicStaff,
+          select: academicStaffSelect
+        }),
+        prisma.faculty.findMany({
+          where: PUBLIC_ACTIVE_FACULTY_WHERE,
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+          take: PUBLIC_HOMEPAGE_LIMITS.faculties,
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            description: true,
+            departments: {
+              where: { isActive: true },
+              orderBy: [{ name: "asc" }, { id: "asc" }],
+              select: {
+                id: true,
+                name: true,
+                code: true,
+                _count: {
+                  select: {
+                    staff: {
+                      where: PUBLIC_ACADEMIC_STAFF_WHERE
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }),
+        prisma.academicStaff.findMany({
+          where: PUBLIC_ACADEMIC_STAFF_WHERE,
+          select: { specializations: true }
+        }),
         prisma.researchArea.findMany({
           where: { isActive: true },
           select: {
@@ -127,71 +178,22 @@ export function createPrismaPublicRepository(prisma: PrismaClient): PublicReposi
                   where: {
                     source: ClassificationSource.MANUAL,
                     isConfirmed: true,
-                    staff: PUBLIC_RESEARCHER_WHERE
+                    staff: PUBLIC_ACADEMIC_STAFF_WHERE
                   }
                 }
               }
             }
           }
-        }),
-        prisma.academicStaff.findMany({
-          where: PUBLIC_RESEARCHER_WHERE,
-          // Neutral deterministic ordering (not ranked by completeness, rank, or output)
-          orderBy: [{ lastName: "asc" }, { firstName: "asc" }, { id: "asc" }],
-          take: PUBLIC_HOMEPAGE_LIMITS.featuredResearchers,
-          select: researcherSelect
         }),
         prisma.publication.findMany({
           where: VERIFIED_PUBLICATION_WHERE,
-          // Most recently verified publications first, deterministic secondary ordering
           orderBy: [{ verifiedAt: "desc" }, { createdAt: "desc" }, { id: "asc" }],
           take: PUBLIC_HOMEPAGE_LIMITS.recentPublications,
           select: publicPublicationSelect
-        }),
-        prisma.faculty.findMany({
-          where: PUBLIC_ACTIVE_FACULTY_WHERE,
-          orderBy: [{ name: "asc" }, { id: "asc" }],
-          take: PUBLIC_HOMEPAGE_LIMITS.faculties,
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            description: true,
-            departments: {
-              where: { isActive: true },
-              select: {
-                id: true,
-                _count: {
-                  select: {
-                    staff: {
-                      where: PUBLIC_RESEARCHER_WHERE
-                    }
-                  }
-                }
-              }
-            }
-          }
         })
       ]);
 
-      // Deterministic ordering: highest publicly discoverable researcher count DESC, then name ASC, id ASC
-      const researchAreas: PublicResearchAreaDto[] = rawAreas
-        .map((area) => ({
-          id: area.id,
-          name: area.name,
-          slug: area.slug,
-          description: area.description,
-          discoverableResearcherCount: area._count.staff
-        }))
-        .sort(
-          (a, b) =>
-            b.discoverableResearcherCount - a.discoverableResearcherCount ||
-            a.name.localeCompare(b.name) ||
-            a.id.localeCompare(b.id)
-        )
-        .slice(0, PUBLIC_HOMEPAGE_LIMITS.researchAreas);
-
-      const featuredResearchers: PublicResearcherRow[] = rawResearchers.map((row) => ({
+      const academicStaff: PublicAcademicStaffRow[] = rawStaff.map((row) => ({
         id: row.id,
         academicTitle: row.academicTitle,
         firstName: row.firstName,
@@ -199,12 +201,12 @@ export function createPrismaPublicRepository(prisma: PrismaClient): PublicReposi
         lastName: row.lastName,
         academicRank: row.academicRank,
         photoUrl: row.photoUrl,
+        specializations: row.specializations,
         department: row.department,
+        qualifications: row.qualifications,
         interests: row.interests,
         verifiedPublicationCount: row._count.authorships
       }));
-
-      const recentPublications: PublicPublicationRow[] = rawPublications;
 
       const faculties: PublicFacultyCardDto[] = rawFaculties.map((faculty) => ({
         id: faculty.id,
@@ -212,23 +214,52 @@ export function createPrismaPublicRepository(prisma: PrismaClient): PublicReposi
         code: faculty.code,
         description: faculty.description,
         activeDepartmentCount: faculty.departments.length,
-        discoverableResearcherCount: faculty.departments.reduce(
+        discoverableStaffCount: faculty.departments.reduce(
           (sum, dept) => sum + dept._count.staff,
           0
-        )
+        ),
+        departments: faculty.departments.map((dept) => ({
+          id: dept.id,
+          name: dept.name,
+          code: dept.code
+        }))
       }));
+
+      const expertiseAreas = aggregatePublicExpertiseAreas(
+        rawSpecializations,
+        PUBLIC_HOMEPAGE_LIMITS.expertiseAreas
+      );
+
+      const researchAreas: PublicResearchAreaDto[] = rawAreas
+        .map((area) => ({
+          id: area.id,
+          name: area.name,
+          slug: area.slug,
+          description: area.description,
+          discoverableStaffCount: area._count.staff
+        }))
+        .sort(
+          (a, b) =>
+            b.discoverableStaffCount - a.discoverableStaffCount ||
+            a.name.localeCompare(b.name) ||
+            a.id.localeCompare(b.id)
+        )
+        .slice(0, PUBLIC_HOMEPAGE_LIMITS.researchAreas);
+
+      const recentPublications: PublicPublicationRow[] = rawPublications;
 
       return {
         statistics: {
-          discoverableResearchers,
-          verifiedPublications,
+          publicAcademicStaff,
           activeFaculties,
-          activeDepartments
+          activeDepartments,
+          verifiedPublications
         },
+        academicStaff,
+        faculties,
+        expertiseAreas,
         researchAreas,
-        featuredResearchers,
-        recentPublications,
-        faculties
+        recentPublications
       };
     },
 
@@ -236,7 +267,7 @@ export function createPrismaPublicRepository(prisma: PrismaClient): PublicReposi
       const row = await prisma.academicStaff.findFirst({
         where: {
           id: staffId,
-          ...PUBLIC_RESEARCHER_WHERE
+          ...PUBLIC_ACADEMIC_STAFF_WHERE
         },
         select: { photoUrl: true }
       });

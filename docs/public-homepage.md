@@ -6,23 +6,23 @@ This document describes the Phase 10 public homepage experience, public data arc
 
 ## 1. Homepage product objective
 
-The public homepage (`/`) provides unauthenticated visitors with a credible single-university academic research portal to understand ASPRAS, explore research disciplines, discover publicly visible academic staff, browse verified research publications, explore active faculties, and enter the `/staff`, `/publications`, or `/login` flows. It deliberately avoids subscription/SaaS marketing patterns, fabricated metrics, and public registration.
+The public homepage (`/`) provides unauthenticated visitors with a credible single-university academic staff discovery and research analytics portal. It prioritizes **Academic Staff Profiling** first—helping visitors locate university academic staff by name, faculty, department, qualification, or specialization—while positioning verified research publications as an enriching scholarly contribution section and clearly marking planned intelligence features. It deliberately avoids subscription/SaaS marketing patterns, fabricated metrics, and public registration.
 
 ---
 
 ## 2. Homepage information architecture
 
-Rendered in semantic HTML sections with a single primary `<h1>` and logical `<h2>` headings:
+Rendered in semantic HTML sections with a single primary `<h1>` (`Find academic staff. Discover their expertise.`) and logical `<h2>` headings:
 
-1. Public navigation header (`PublicNavbar`)
-2. Hero and research discovery search (`HeroSection` + `ResearchDiscoverySearch`)
-3. Institutional statistics (`InstitutionalStatistics`)
-4. Explore research areas (`#research-areas`)
-5. Featured researchers (`#featured-researchers`)
-6. Recent verified publications (`#recent-publications`)
-7. Explore faculties (`#faculties`)
-8. About ASPRAS (`#about`)
-9. Research discovery call to action (`ResearchDiscoveryCta`)
+1. Public navigation header (`PublicNavbar`: `Home`, `Academic Staff`, `Research Publications`, `About`)
+2. Hero and staff-first discovery search (`HeroSection` + `AcademicStaffSearch` with live cascading Faculty → Department selectors and declared expertise shortcuts)
+3. Institutional overview statistics (`InstitutionalStatistics`: Public academic staff profiles, Active faculties, Academic departments, Verified research publications)
+4. Explore academic staff (`#academic-staff` using `AcademicStaffCard`, showing photo, name, rank, department/faculty, top qualifications, declared specializations, and secondary verified publication count — never excluding staff with zero publications)
+5. Browse by faculty and department (`#faculties` with active department shortcut links)
+6. Explore academic expertise (`#expertise` clearly distinguishing declared **Areas of specialization** from institutional **Research interests**)
+7. Research contributions and scholarly activity (`#research-contributions` featuring recent verified `PublicationCard` items as supporting scholarly output)
+8. About ASPRAS (`#about` highlighting the three pillars: Academic staff profiling, Research and research analytics, and Intelligent discovery [Planned])
+9. University academic expertise CTA (`ResearchDiscoveryCta`)
 10. Shared public footer (`PublicFooter`)
 
 ---
@@ -37,14 +37,14 @@ Preserves [apps/web/src/app/(public)/layout.tsx](../apps/web/src/app/(public)/la
 
 Centralized in [apps/web/src/config/public-navigation.ts](../apps/web/src/config/public-navigation.ts):
 
-- Desktop & mobile links: `Home` (`/`), `Researchers` (`/staff`), `Publications` (`/publications`), `About` (`/#about`).
+- Desktop & mobile links: `Home` (`/`), `Academic Staff` (`/staff`), `Research Publications` (`/publications`), `About` (`/#about`).
 - Authentication-aware account action ([PublicAuthAction](../apps/web/src/components/layout/public-auth-action.tsx)): renders `Sign in` (`/login`) for anonymous visitors (or if auth status is temporarily unavailable), `Go to dashboard` (`/dashboard`) for `STAFF`, and `Go to dashboard` (`/admin`) for `ADMIN`.
 
 ---
 
 ## 5. Hero search behavior
 
-[ResearchDiscoverySearch](../apps/web/src/features/home/components/research-discovery-search.tsx) provides a keyboard-accessible search entry point supporting `Researchers` and `Publications` modes, query trimming and 200-char capping, Enter and button submission, and up to 4 real `ResearchArea` shortcuts beneath the search bar. Actual search result execution belongs to Phase 11 (`/staff`), Phase 12 (`/publications`), and Phase 15 (semantic search).
+[AcademicStaffSearch](../apps/web/src/features/home/components/academic-staff-search.tsx) provides a keyboard-accessible staff-first discovery bar with text search (`Search by name, department, or expertise...`), live cascading **Faculty** and **Department** selectors sourced from active PostgreSQL records, quick declared specialization chips, and a subtle link to `/publications`. Actual directory result execution belongs to Phase 11 (`/staff`), Phase 12 (`/publications`), and Phase 15 (semantic search).
 
 ---
 
@@ -53,9 +53,10 @@ Centralized in [apps/web/src/config/public-navigation.ts](../apps/web/src/config
 Shared via `buildPublicSearchHref()` and `buildPublicStaffFilterHref()` in [apps/web/src/config/navigation.ts](../apps/web/src/config/navigation.ts):
 
 - `q` — Text search query (`/staff?q=...`, `/publications?q=...`)
-- `researchArea` — `ResearchArea.id` filter (`/staff?researchArea=...`)
 - `facultyId` — `Faculty.id` filter (`/staff?facultyId=...`)
-- `departmentId` — `Department.id` filter (reserved for Phase 11)
+- `departmentId` — `Department.id` filter (`/staff?facultyId=...&departmentId=...`)
+- `specialization` — Declared specialization filter (`/staff?specialization=...`)
+- `researchArea` — `ResearchArea.id` filter (`/staff?researchArea=...`)
 - `type` / `year` — Publication filters (reserved for Phase 12)
 
 ---
@@ -78,38 +79,39 @@ Both endpoints enforce the exact same public boundary regardless of whether the 
   "success": true,
   "data": {
     "statistics": {
-      "discoverableResearchers": 0,
-      "verifiedPublications": 0,
+      "publicAcademicStaff": 0,
       "activeFaculties": 0,
-      "activeDepartments": 0
+      "activeDepartments": 0,
+      "verifiedPublications": 0
     },
+    "academicStaff": [],
+    "faculties": [],
+    "expertiseAreas": [],
     "researchAreas": [],
-    "featuredResearchers": [],
-    "recentPublications": [],
-    "faculties": []
+    "recentPublications": []
   }
 }
 ```
 
-Collection caps enforced server-side: `researchAreas` ≤ 8, `featuredResearchers` ≤ 6, `recentPublications` ≤ 6, `faculties` ≤ 6.
+Collection caps enforced server-side: `academicStaff` ≤ 6, `faculties` ≤ 6 (each including active child `departments`), `expertiseAreas` ≤ 8 (aggregated from publicly eligible staff `specializations`), `researchAreas` ≤ 8, `recentPublications` ≤ 6.
 
 ---
 
 ## 9. Academic staff public eligibility
 
-Defined once in `PUBLIC_RESEARCHER_WHERE` ([public-eligibility.ts](../apps/api/src/modules/public/public-eligibility.ts)), matching Phase 08 `computePublicEligibility()`:
+Defined once in `PUBLIC_ACADEMIC_STAFF_WHERE` ([public-eligibility.ts](../apps/api/src/modules/public/public-eligibility.ts)), matching `computePublicEligibility()`:
 
 - `AcademicStaff.isProfilePublic === true`
 - `User.role === Role.STAFF`
 - `User.status === UserStatus.ACTIVE`
 
-Excludes `INVITED`, `INACTIVE`, private (`isProfilePublic = false`), and `ADMIN` accounts.
+Academic staff with zero verified publications remain fully eligible. Excludes `INVITED`, `INACTIVE`, private (`isProfilePublic = false`), and `ADMIN` accounts.
 
 ---
 
-## 10. Institutional email privacy
+## 10. Contact and office location privacy
 
-Homepage researcher cards and `GET /api/v1/public/home` **never** include `email`, `staffCode`, `userId`, `passwordHash`, `biography`, session data, or invitation metadata (strict data minimization). Institutional email exposure on full public profiles will be governed by `publicEmail && isProfilePublic && ACTIVE` in Phase 11.
+Homepage staff cards and `GET /api/v1/public/home` **never** include `email`, `staffCode`, `officeLocation`, `userId`, `passwordHash`, `biography`, session data, or invitation metadata (strict data minimization). Institutional email and campus office location exposure on full public profiles in Phase 11 are governed independently by `publicEmail` and `publicOfficeLocation` (each effective only when `isProfilePublic && ACTIVE`).
 
 ---
 

@@ -3,6 +3,10 @@ import { z } from "zod";
 export const BIOGRAPHY_MAX_LENGTH = 2000;
 export const BIOGRAPHY_COMPLETENESS_MIN_LENGTH = 50;
 export const MAX_RESEARCH_INTERESTS = 15;
+export const MAX_SPECIALIZATIONS = 15;
+export const MAX_TEACHING_INTERESTS = 15;
+export const PROFILE_TAG_MAX_LENGTH = 100;
+export const OFFICE_LOCATION_MAX_LENGTH = 150;
 export const PROFILE_PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 export const PROFILE_PHOTO_ACCEPT = "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
 
@@ -17,6 +21,28 @@ export const QUALIFICATION_SUGGESTIONS = [
   "BA",
   "Diploma",
   "Professional Qualification"
+] as const;
+
+export const EXPERIENCE_CATEGORY_OPTIONS = [
+  { value: "ACADEMIC", label: "Academic appointment" },
+  { value: "PROFESSIONAL", label: "Professional / industry role" }
+] as const;
+
+export const ACHIEVEMENT_CATEGORY_OPTIONS = [
+  { value: "AWARD", label: "Academic award" },
+  { value: "RECOGNITION", label: "Recognition" },
+  { value: "CERTIFICATION", label: "Professional certification" },
+  { value: "MEMBERSHIP", label: "Professional membership" },
+  { value: "HONOR", label: "Honor / fellowship" },
+  { value: "OTHER", label: "Other achievement" }
+] as const;
+
+export const COURSE_LEVEL_OPTIONS = [
+  { value: "", label: "Unspecified" },
+  { value: "Undergraduate", label: "Undergraduate" },
+  { value: "Postgraduate", label: "Postgraduate" },
+  { value: "Doctoral", label: "Doctoral" },
+  { value: "Professional", label: "Professional" }
 ] as const;
 
 const ORCID_PATTERN = /^(\d{4})-(\d{4})-(\d{4})-(\d{3}[\dX])$/;
@@ -80,6 +106,28 @@ export function validateGoogleScholarValue(raw: string): string | null {
   return null;
 }
 
+export function validateWebsiteUrlValue(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > 500) return "Website URL must be at most 500 characters.";
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return "Enter a valid HTTPS website URL (for example, https://department.university.edu/profile).";
+  }
+  if (parsed.protocol !== "https:") {
+    return "Academic website URL must use HTTPS.";
+  }
+  if (parsed.username || parsed.password) {
+    return "Academic website URL contains unsupported URL components.";
+  }
+  if (!parsed.hostname.includes(".")) {
+    return "Academic website URL must include a valid public domain name.";
+  }
+  return null;
+}
+
 export const biographyFormSchema = z.object({
   biography: z
     .string()
@@ -103,7 +151,20 @@ export const professionalLinksFormSchema = z.object({
     if (error) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: error });
     }
-  })
+  }),
+  websiteUrl: z.string().superRefine((value, ctx) => {
+    const error = validateWebsiteUrlValue(value);
+    if (error) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: error });
+    }
+  }),
+  officeLocation: z
+    .string()
+    .trim()
+    .max(
+      OFFICE_LOCATION_MAX_LENGTH,
+      `Office location must be at most ${OFFICE_LOCATION_MAX_LENGTH} characters.`
+    )
 });
 
 export type ProfessionalLinksFormValues = z.infer<typeof professionalLinksFormSchema>;
@@ -141,3 +202,124 @@ export const qualificationFormSchema = z.object({
 });
 
 export type QualificationFormValues = z.infer<typeof qualificationFormSchema>;
+
+export const courseFormSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Course title is required.")
+    .max(150, "Course title must be at most 150 characters."),
+  code: z.string().trim().max(30, "Course code must be at most 30 characters."),
+  level: z.string().trim().max(60, "Course level must be at most 60 characters."),
+  description: z.string().trim().max(500, "Description must be at most 500 characters.")
+});
+
+export type CourseFormValues = z.infer<typeof courseFormSchema>;
+
+export const experienceFormSchema = z
+  .object({
+    role: z
+      .string()
+      .trim()
+      .min(1, "Role or position is required.")
+      .max(150, "Role or position must be at most 150 characters."),
+    institution: z
+      .string()
+      .trim()
+      .min(1, "Institution or organization is required.")
+      .max(200, "Institution or organization must be at most 200 characters."),
+    category: z.enum(["ACADEMIC", "PROFESSIONAL"]),
+    startYear: z
+      .string()
+      .trim()
+      .min(1, "Start year is required.")
+      .refine((value) => /^\d{4}$/.test(value), "Enter a valid 4-digit year.")
+      .refine((value) => Number(value) >= 1950, "Start year must be 1950 or later.")
+      .refine(
+        (value) => Number(value) <= new Date().getFullYear(),
+        "Start year cannot be in the future."
+      ),
+    endYear: z.string().trim(),
+    isCurrent: z.boolean(),
+    description: z.string().trim().max(500, "Description must be at most 500 characters.")
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isCurrent && data.endYear) {
+      if (!/^\d{4}$/.test(data.endYear)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["endYear"],
+          message: "Enter a valid 4-digit end year."
+        });
+        return;
+      }
+      const endNum = Number(data.endYear);
+      const startNum = Number(data.startYear);
+      if (endNum < 1950) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["endYear"],
+          message: "End year must be 1950 or later."
+        });
+      } else if (endNum > new Date().getFullYear()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["endYear"],
+          message: "End year cannot be in the future."
+        });
+      } else if (!Number.isNaN(startNum) && endNum < startNum) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["endYear"],
+          message: "End year cannot precede start year."
+        });
+      }
+    }
+  });
+
+export type ExperienceFormValues = z.infer<typeof experienceFormSchema>;
+
+export const achievementFormSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(1, "Achievement title is required.")
+      .max(150, "Achievement title must be at most 150 characters."),
+    issuer: z
+      .string()
+      .trim()
+      .min(1, "Issuing institution or organization is required.")
+      .max(200, "Issuing institution or organization must be at most 200 characters."),
+    category: z.enum(["AWARD", "RECOGNITION", "CERTIFICATION", "MEMBERSHIP", "HONOR", "OTHER"]),
+    year: z.string().trim(),
+    description: z.string().trim().max(500, "Description must be at most 500 characters.")
+  })
+  .superRefine((data, ctx) => {
+    if (data.year) {
+      if (!/^\d{4}$/.test(data.year)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["year"],
+          message: "Enter a valid 4-digit year."
+        });
+        return;
+      }
+      const num = Number(data.year);
+      if (num < 1950) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["year"],
+          message: "Year must be 1950 or later."
+        });
+      } else if (num > new Date().getFullYear()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["year"],
+          message: "Year cannot be in the future."
+        });
+      }
+    }
+  });
+
+export type AchievementFormValues = z.infer<typeof achievementFormSchema>;

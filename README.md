@@ -1,8 +1,8 @@
 # ASPRAS — Intelligent Academic Staff Profiling and Research Analytics System
 
-ASPRAS is a university research platform designed to centralize academic staff profiles, manage research publications, classify research interests, discover academic expertise, recommend potential research collaborators, and provide institutional research analytics.
+ASPRAS (**Development of an Intelligent-based University Academic Staff Profiling and Research Analytics System**) is a single-university academic platform designed around three pillars: **(1) Academic Staff Profiling** (primary foundation), **(2) Research and Research Analytics** (enriching scholarly contributions), and **(3) Intelligence** (planned natural-language staff discovery, semantic expertise search, classification, and collaborator recommendations).
 
-> **Current status — Phase 10, Public Homepage (implemented; live PostgreSQL & browser E2E verification pending local Docker/Postgres and Chrome setup).** The monorepo includes the server-rendered public homepage (`/`), `/api/v1/public/home` and visibility-enforced `/api/v1/public/staff/:id/photo`, reusable `ResearcherCard` and `PublicationCard`, search navigation contract (`/staff?q=`, `/publications?q=`), auth-aware public navigation, and SEO/robots indexing boundaries. [Public homepage](docs/public-homepage.md) · [Publication management](docs/publication-management.md) · [Academic profile](docs/academic-profile.md) · [Academic staff management](docs/academic-staff-management.md) · [Organization management](docs/organization-management.md) · [Authentication](docs/authentication.md) · [Database schema](docs/database-schema.md) · [API reference](docs/api-reference.md) · [Roadmap](docs/roadmap.md)
+> **Current status — Phases 00–10 + Product Alignment Audit & Corrective Implementation (complete; live PostgreSQL & Chrome E2E verification pending local Docker/Postgres and Chrome setup).** The monorepo delivers the academic-staff-first public homepage (`/`), `/api/v1/public/home` and privacy-gated `/api/v1/public/staff/:id/photo`, reusable `AcademicStaffCard` and `PublicationCard`, cascading Faculty/Department search, comprehensive tabbed `/dashboard/profile` (specializations, qualifications, teaching interests, courses taught, career experience, achievements, office location & privacy), publication verification, staff/organization management, and authentication. [Product definition](docs/product-definition.md) · [Product alignment audit](docs/product-alignment-audit.md) · [Development progress](docs/development-progress.md) · [Public homepage](docs/public-homepage.md) · [Academic profile](docs/academic-profile.md) · [Publication management](docs/publication-management.md) · [Academic staff management](docs/academic-staff-management.md) · [Organization management](docs/organization-management.md) · [Authentication](docs/authentication.md) · [Database schema](docs/database-schema.md) · [API reference](docs/api-reference.md) · [Roadmap](docs/roadmap.md)
 
 ---
 
@@ -43,7 +43,7 @@ Express (apps/api :4000)
 ```text
 aspras/
 ├── apps/
-│   ├── web/              # Next.js App Router frontend (26 placeholder routes)
+│   ├── web/              # Next.js App Router frontend (26 approved MVP routes)
 │   ├── api/              # Express + TypeScript + Prisma backend
 │   └── intelligence/     # Python FastAPI intelligence service
 ├── database/
@@ -58,7 +58,10 @@ aspras/
 │   ├── component-library.md
 │   ├── database-schema.md
 │   ├── design-system.md
+│   ├── development-progress.md
 │   ├── organization-management.md
+│   ├── product-alignment-audit.md
+│   ├── product-definition.md
 │   ├── publication-management.md
 │   ├── public-homepage.md
 │   ├── roadmap.md

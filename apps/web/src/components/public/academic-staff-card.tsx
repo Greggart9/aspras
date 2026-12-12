@@ -1,0 +1,123 @@
+import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
+import Link from "next/link";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import type { PublicAcademicStaffCardData } from "@/features/home/types";
+
+export interface AcademicStaffCardProps {
+  staff: PublicAcademicStaffCardData;
+}
+
+export function AcademicStaffCard({ staff }: AcademicStaffCardProps) {
+  const hasSpecializations = staff.specializations.length > 0;
+  const hasInterests = staff.researchInterests.length > 0;
+
+  return (
+    <Card className="flex h-full flex-col justify-between">
+      <CardHeader className="space-y-3 pb-3">
+        <div className="flex items-start gap-3">
+          <UserAvatar
+            name={staff.displayName}
+            src={staff.photoUrl}
+            className="size-12 shrink-0"
+          />
+          <div className="min-w-0 space-y-0.5">
+            <h3 className="wrap-anywhere text-heading-5 text-foreground">
+              <Link
+                href={`/staff/${staff.id}`}
+                className="underline-offset-4 hover:text-primary hover:underline"
+              >
+                {staff.displayName}
+              </Link>
+            </h3>
+            <p className="text-body-sm font-medium text-foreground">{staff.academicRank}</p>
+            <p className="truncate text-caption text-muted-foreground">
+              {staff.department.name} · {staff.faculty.name}
+            </p>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="flex-1 space-y-3 pt-0">
+        {staff.qualifications.length > 0 && (
+          <ul
+            className="space-y-1 text-caption text-muted-foreground"
+            aria-label="Academic qualifications"
+          >
+            {staff.qualifications.map((item, idx) => (
+              <li key={`${item.degree}-${item.year}-${idx}`} className="flex items-start gap-1.5">
+                <GraduationCap
+                  aria-hidden="true"
+                  className="mt-0.5 size-3.5 shrink-0 text-primary"
+                />
+                <span className="line-clamp-1">
+                  {item.degree} in {item.fieldOfStudy}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {hasSpecializations ? (
+          <div className="space-y-1.5">
+            <p className="text-caption font-medium text-muted-foreground">Specializations</p>
+            <div className="flex flex-wrap gap-1.5" aria-label="Areas of specialization">
+              {staff.specializations.map((item) => (
+                <Badge key={item} variant="secondary" className="font-normal">
+                  {item}
+                </Badge>
+              ))}
+              {staff.additionalSpecializationCount > 0 && (
+                <Badge variant="outline" className="font-normal">
+                  +{staff.additionalSpecializationCount} more
+                </Badge>
+              )}
+            </div>
+          </div>
+        ) : hasInterests ? (
+          <div className="space-y-1.5">
+            <p className="text-caption font-medium text-muted-foreground">Research interests</p>
+            <div className="flex flex-wrap gap-1.5" aria-label="Research interests">
+              {staff.researchInterests.map((interest) => (
+                <Badge key={interest.id} variant="outline" className="font-normal">
+                  {interest.name}
+                </Badge>
+              ))}
+              {staff.additionalInterestCount > 0 && (
+                <Badge variant="outline" className="font-normal">
+                  +{staff.additionalInterestCount} more
+                </Badge>
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {staff.verifiedPublicationCount > 0 && (
+          <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
+            <BookOpen aria-hidden="true" className="size-3.5 shrink-0" />
+            <span>
+              {staff.verifiedPublicationCount} verified{" "}
+              {staff.verifiedPublicationCount === 1 ? "publication" : "publications"}
+            </span>
+          </p>
+        )}
+      </CardContent>
+
+      <CardFooter className="border-t border-border pt-3">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="px-0 text-primary hover:bg-transparent"
+        >
+          <Link href={`/staff/${staff.id}`}>
+            View academic profile
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}

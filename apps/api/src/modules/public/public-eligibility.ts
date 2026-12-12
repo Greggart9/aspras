@@ -2,10 +2,13 @@ import { ClassificationSource, Role, UserStatus, type Prisma } from "@prisma/cli
 import { VERIFIED_PUBLICATION_WHERE } from "../publications/publication-eligibility";
 
 export const PUBLIC_HOMEPAGE_LIMITS = {
-  researchAreas: 8,
-  featuredResearchers: 6,
-  recentPublications: 6,
+  academicStaff: 6,
   faculties: 6,
+  expertiseAreas: 8,
+  researchAreas: 8,
+  recentPublications: 6,
+  qualificationsPerCard: 2,
+  specializationsPerCard: 3,
   researchInterestsPerCard: 3,
   keywordsPerPublicationCard: 4,
   abstractExcerptMaxChars: 220
@@ -14,15 +17,19 @@ export const PUBLIC_HOMEPAGE_LIMITS = {
 /**
  * Reusable Prisma filter for academic staff profiles eligible for public discovery
  * (homepage, Phase 11 directory, and public media delivery).
- * Matches Phase 08 computePublicEligibility(): ACTIVE STAFF user with isProfilePublic = true.
+ * Matches computePublicEligibility(): ACTIVE STAFF user with isProfilePublic = true.
+ * Staff with zero verified publications remain fully eligible.
  */
-export const PUBLIC_RESEARCHER_WHERE: Prisma.AcademicStaffWhereInput = {
+export const PUBLIC_ACADEMIC_STAFF_WHERE: Prisma.AcademicStaffWhereInput = {
   isProfilePublic: true,
   user: {
     role: Role.STAFF,
     status: UserStatus.ACTIVE
   }
 };
+
+/** @deprecated Prefer PUBLIC_ACADEMIC_STAFF_WHERE. */
+export const PUBLIC_RESEARCHER_WHERE = PUBLIC_ACADEMIC_STAFF_WHERE;
 
 export const PUBLIC_ACTIVE_FACULTY_WHERE: Prisma.FacultyWhereInput = {
   isActive: true

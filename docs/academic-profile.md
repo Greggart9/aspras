@@ -6,10 +6,10 @@ This document describes the Phase 08 self-managed academic staff profile and pri
 
 ## 1. Profile module overview
 
-Phase 08 implements the authenticated academic staff profile workspace on the two existing staff portal routes:
+Phase 08 (and expanded during the Phase 00–10 Product Alignment milestone) implements the authenticated academic staff profile workspace on the two existing staff portal routes:
 
-- `/dashboard/profile` — Self-managed academic profile with identity header, completeness progress, read-only official information, biography, qualifications, research interests, professional links, photograph management, and a private public-profile preview sheet.
-- `/dashboard/settings` — Public profile visibility and institutional email privacy switches alongside the existing Phase 05 change-password security form.
+- `/dashboard/profile` — Comprehensive tabbed academic profile (`Overview`, `Qualifications`, `Teaching & Expertise`, `Experience & Achievements`, `Research`) with identity header, 8-section completeness progress, read-only official information, biography, qualifications, areas of specialization, teaching interests, courses taught, academic/professional experience, achievements & memberships, research interests, verified publication summary, professional links & campus office location, photograph management, and a private public-profile preview sheet.
+- `/dashboard/settings` — Public profile visibility, institutional email visibility, and campus office location privacy switches alongside the existing Phase 05 change-password security form.
 
 No new MVP page routes are introduced; all 26 approved routes remain unchanged, and `/admin/settings` remains unaffected.
 
@@ -31,14 +31,33 @@ Any attempt to submit these fields to `PATCH /api/v1/staff/me` or `PATCH /api/v1
 
 ## 3. Staff-controlled fields
 
-Academic staff may manage their own professional profile information:
+Academic staff may manage their own comprehensive professional profile information:
 
 - Profile photograph (`photoUrl` opaque storage key)
 - Plain-text professional biography (`biography`)
-- Academic qualifications (`Qualification` records)
-- Manually declared research interests (`StaffResearchInterest` with `source = MANUAL`, `isConfirmed = true`)
-- Self-reported ORCID identifier (`orcid`) and Google Scholar profile URL (`scholarUrl`)
-- Visibility preferences (`isProfilePublic`, `publicEmail`)
+- Areas of specialization (`specializations`, up to 15 normalized tags, via `PATCH /api/v1/staff/me` or `PUT /api/v1/staff/me/specializations`)
+- Academic qualifications (`Qualification` records via `/api/v1/staff/me/qualifications*`)
+- Teaching interests (`teachingInterests`, up to 15 normalized tags) and courses taught (`CourseTaught` records via `/api/v1/staff/me/courses*`)
+- Academic and professional experience (`StaffExperience` records via `/api/v1/staff/me/experience*`)
+- Professional achievements and memberships (`StaffAchievement` records via `/api/v1/staff/me/achievements*`)
+- Manually declared research interests (`StaffResearchInterest` with `source = MANUAL`, `isConfirmed = true`, via `/api/v1/staff/me/research-interests`)
+- Self-reported ORCID identifier (`orcid`), Google Scholar profile URL (`scholarUrl`), academic website URL (`websiteUrl`, HTTPS public domain), and optional campus office location (`officeLocation`)
+- Visibility preferences (`isProfilePublic`, `publicEmail`, `publicOfficeLocation`)
+
+### Revised Profile Completeness Weights (100% total)
+
+| Section | Weight | Completion Rule |
+| --- | --- | --- |
+| Profile photograph | 10% | Valid uploaded photograph |
+| Professional biography | 15% | Trimmed plain-text biography ≥ 50 chars |
+| Areas of specialization | 20% | ≥ 1 declared specialization |
+| Academic qualifications | 20% | ≥ 1 qualification record |
+| Teaching profile | 10% | ≥ 1 teaching interest OR ≥ 1 course taught |
+| Academic / professional experience | 10% | ≥ 1 experience record |
+| Research interests | 10% | ≥ 1 confirmed manual research interest |
+| Professional links | 5% | Valid ORCID, Google Scholar URL, OR academic website URL |
+
+Professional achievements are optional enrichment and do not penalize completeness. All nested resources (`qualifications`, `courses`, `experience`, `achievements`) enforce ownership strictly via `WHERE id = $id AND staff_id = $staffId` derived from `req.auth.user.id`, returning `404` for any other staff member's record ID.
 
 ---
 

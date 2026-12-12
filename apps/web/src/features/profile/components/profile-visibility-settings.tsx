@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useMyProfile, useUpdateProfilePreferences } from "@/features/profile/hooks/use-profile";
@@ -17,21 +18,30 @@ export function ProfileVisibilitySettings() {
   const updatePreferences = useUpdateProfilePreferences();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  async function handleToggle(field: "isProfilePublic" | "publicEmail", checked: boolean) {
+  async function handleToggle(
+    field: "isProfilePublic" | "publicEmail" | "publicOfficeLocation",
+    checked: boolean
+  ) {
     setErrorMessage(null);
     try {
       await updatePreferences.mutateAsync({ [field]: checked });
       if (field === "isProfilePublic") {
         toast.success(
           checked
-            ? "Public academic profile preference enabled."
+            ? "Public academic profile visibility enabled."
             : "Your academic profile is now private."
+        );
+      } else if (field === "publicEmail") {
+        toast.success(
+          checked
+            ? "Institutional email visibility enabled."
+            : "Institutional email will remain hidden on your public profile."
         );
       } else {
         toast.success(
           checked
-            ? "Institutional email visibility preference enabled."
-            : "Institutional email will remain hidden on your public profile."
+            ? "Campus office location visibility enabled."
+            : "Campus office location will remain hidden on your public profile."
         );
       }
     } catch (error) {
@@ -47,7 +57,7 @@ export function ProfileVisibilitySettings() {
     return (
       <div className="space-y-4" aria-label="Loading profile visibility settings">
         <Skeleton className="h-36 w-full rounded-lg" />
-        <Skeleton className="h-36 w-full rounded-lg" />
+        <Skeleton className="h-44 w-full rounded-lg" />
       </div>
     );
   }
@@ -62,7 +72,7 @@ export function ProfileVisibilitySettings() {
     );
   }
 
-  const { preferences, officialInfo } = profileQuery.data;
+  const { preferences, officialInfo, professionalInfo } = profileQuery.data;
 
   return (
     <div className="space-y-dashboard-gap">
@@ -75,7 +85,8 @@ export function ProfileVisibilitySettings() {
             </Badge>
           </div>
           <CardDescription>
-            Control whether your academic profile is eligible to appear in the university&apos;s public research directory when it becomes available.
+            Control whether your academic profile is discoverable in the university&apos;s public
+            academic staff directory.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -85,7 +96,8 @@ export function ProfileVisibilitySettings() {
                 Public academic profile
               </Label>
               <p id="switch-public-profile-desc" className="text-body-sm text-muted-foreground">
-                Allow your academic profile to be discoverable through the university&apos;s public research directory when it becomes available. Making your profile private does not delete verified publications or authorship credit.
+                Allow your academic profile to appear in public university discovery. Making your
+                profile private does not delete verified publications or authorship credit.
               </p>
             </div>
             <Switch
@@ -106,16 +118,17 @@ export function ProfileVisibilitySettings() {
             <Badge variant="outline">
               {!preferences.isProfilePublic
                 ? "Hidden (profile private)"
-                : preferences.publicEmail
-                  ? "Visible when public"
-                  : "Hidden"}
+                : preferences.publicEmail || preferences.publicOfficeLocation
+                  ? "Selective visibility"
+                  : "All contact details hidden"}
             </Badge>
           </div>
           <CardDescription>
-            Choose whether your institutional email ({officialInfo.email}) appears on your public profile. This setting never changes your sign-in email or account recovery address.
+            Control whether your institutional email ({officialInfo.email}) or campus office
+            location appear on your public academic profile.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <Label htmlFor="switch-public-email" className="text-body-sm font-medium">
@@ -123,12 +136,8 @@ export function ProfileVisibilitySettings() {
               </Label>
               <p id="switch-public-email-desc" className="text-body-sm text-muted-foreground">
                 Allow your institutional email address to appear on your public academic profile.
+                This never changes your sign-in email.
               </p>
-              {!preferences.isProfilePublic && (
-                <p className="text-caption text-muted-foreground">
-                  Your full profile is currently private, so your email has no effective public exposure even if this preference is saved as enabled.
-                </p>
-              )}
             </div>
             <Switch
               id="switch-public-email"
@@ -138,6 +147,35 @@ export function ProfileVisibilitySettings() {
               onCheckedChange={(checked) => void handleToggle("publicEmail", checked)}
             />
           </div>
+
+          <Separator />
+
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <Label htmlFor="switch-public-office" className="text-body-sm font-medium">
+                Display campus office location
+              </Label>
+              <p id="switch-public-office-desc" className="text-body-sm text-muted-foreground">
+                {professionalInfo.officeLocation
+                  ? `Allow your saved office location (${professionalInfo.officeLocation}) to appear on your public profile.`
+                  : "Allow your campus office location (when added on My Profile) to appear on your public profile."}
+              </p>
+            </div>
+            <Switch
+              id="switch-public-office"
+              aria-describedby="switch-public-office-desc"
+              checked={preferences.publicOfficeLocation}
+              disabled={updatePreferences.isPending}
+              onCheckedChange={(checked) => void handleToggle("publicOfficeLocation", checked)}
+            />
+          </div>
+
+          {!preferences.isProfilePublic && (
+            <p className="text-caption text-muted-foreground">
+              Your full profile is currently private, so neither your email nor office location has
+              any public exposure even if enabled above.
+            </p>
+          )}
           {errorMessage && <FormError>{errorMessage}</FormError>}
         </CardContent>
       </Card>

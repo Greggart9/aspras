@@ -1,4 +1,9 @@
-import type { ClassificationSource, UserStatus } from "@prisma/client";
+import type {
+  AchievementCategory,
+  ClassificationSource,
+  ExperienceCategory,
+  UserStatus
+} from "@prisma/client";
 import type { ProfileCompletenessResult } from "./profile-completeness";
 import type { StaffDepartmentSummary, StaffFacultySummary } from "./staff.types";
 
@@ -8,6 +13,40 @@ export interface QualificationDto {
   fieldOfStudy: string;
   institution: string;
   year: number;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CourseTaughtDto {
+  id: string;
+  title: string;
+  code: string | null;
+  level: string | null;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StaffExperienceDto {
+  id: string;
+  role: string;
+  institution: string;
+  category: ExperienceCategory;
+  startYear: number;
+  endYear: number | null;
+  isCurrent: boolean;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StaffAchievementDto {
+  id: string;
+  title: string;
+  issuer: string;
+  category: AchievementCategory;
+  year: number | null;
   description: string | null;
   createdAt: string;
   updatedAt: string;
@@ -32,11 +71,13 @@ export interface StaffResearchInterestDto {
 export interface ProfilePreferencesDto {
   isProfilePublic: boolean;
   publicEmail: boolean;
+  publicOfficeLocation: boolean;
 }
 
 export interface ProfilePublicEligibilityDto {
   isEligibleForPublicDirectory: boolean;
   effectiveEmailVisible: boolean;
+  effectiveOfficeLocationVisible: boolean;
   reason: string | null;
 }
 
@@ -59,11 +100,19 @@ export interface SelfProfileDto {
     biography: string | null;
     hasPhoto: boolean;
     photoUrl: string | null;
+    specializations: string[];
+    teachingInterests: string[];
+    coursesTaught: CourseTaughtDto[];
+    experiences: StaffExperienceDto[];
+    achievements: StaffAchievementDto[];
     orcid: string | null;
     orcidUrl: string | null;
     googleScholarUrl: string | null;
+    websiteUrl: string | null;
+    officeLocation: string | null;
     qualifications: QualificationDto[];
     researchInterests: StaffResearchInterestDto[];
+    verifiedPublicationCount: number;
   };
   preferences: ProfilePreferencesDto;
   publicEligibility: ProfilePublicEligibilityDto;
@@ -88,6 +137,33 @@ export interface PublicProfilePreviewDto {
   };
   photoUrl: string | null;
   biography: string | null;
+  specializations: string[];
+  teachingInterests: string[];
+  coursesTaught: Array<{
+    id: string;
+    title: string;
+    code: string | null;
+    level: string | null;
+    description: string | null;
+  }>;
+  experiences: Array<{
+    id: string;
+    role: string;
+    institution: string;
+    category: ExperienceCategory;
+    startYear: number;
+    endYear: number | null;
+    isCurrent: boolean;
+    description: string | null;
+  }>;
+  achievements: Array<{
+    id: string;
+    title: string;
+    issuer: string;
+    category: AchievementCategory;
+    year: number | null;
+    description: string | null;
+  }>;
   qualifications: Array<{
     id: string;
     degree: string;
@@ -101,10 +177,13 @@ export interface PublicProfilePreviewDto {
     name: string;
     slug: string;
   }>;
+  verifiedPublicationCount: number;
   orcid: string | null;
   orcidUrl: string | null;
   googleScholarUrl: string | null;
+  websiteUrl: string | null;
   institutionalEmail: string | null;
+  officeLocation: string | null;
 }
 
 export interface ProfilePersistenceRecord {
@@ -118,10 +197,15 @@ export interface ProfilePersistenceRecord {
   academicRank: string;
   biography: string | null;
   photoKey: string | null;
+  specializations: string[];
+  teachingInterests: string[];
   orcid: string | null;
   googleScholarUrl: string | null;
+  websiteUrl: string | null;
+  officeLocation: string | null;
   isProfilePublic: boolean;
   publicEmail: boolean;
+  publicOfficeLocation: boolean;
   updatedAt: Date;
   user: {
     email: string;
@@ -149,6 +233,37 @@ export interface ProfilePersistenceRecord {
     createdAt: Date;
     updatedAt: Date;
   }>;
+  coursesTaught: Array<{
+    id: string;
+    title: string;
+    code: string | null;
+    level: string | null;
+    description: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }>;
+  experiences: Array<{
+    id: string;
+    role: string;
+    institution: string;
+    category: ExperienceCategory;
+    startYear: number;
+    endYear: number | null;
+    isCurrent: boolean;
+    description: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }>;
+  achievements: Array<{
+    id: string;
+    title: string;
+    issuer: string;
+    category: AchievementCategory;
+    year: number | null;
+    description: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }>;
   interests: Array<{
     areaId: string;
     source: ClassificationSource;
@@ -161,17 +276,23 @@ export interface ProfilePersistenceRecord {
       isActive: boolean;
     };
   }>;
+  verifiedPublicationCount: number;
 }
 
 export interface UpdateSelfProfileData {
   biography?: string | null;
+  specializations?: string[];
+  teachingInterests?: string[];
   orcid?: string | null;
   googleScholarUrl?: string | null;
+  websiteUrl?: string | null;
+  officeLocation?: string | null;
 }
 
 export interface UpdateProfilePreferencesData {
   isProfilePublic?: boolean;
   publicEmail?: boolean;
+  publicOfficeLocation?: boolean;
 }
 
 export interface QualificationInputData {
@@ -187,6 +308,56 @@ export interface UpdateQualificationInputData {
   fieldOfStudy?: string;
   institution?: string;
   year?: number;
+  description?: string | null;
+}
+
+export interface CourseTaughtInputData {
+  title: string;
+  code: string | null;
+  level: string | null;
+  description: string | null;
+}
+
+export interface UpdateCourseTaughtInputData {
+  title?: string;
+  code?: string | null;
+  level?: string | null;
+  description?: string | null;
+}
+
+export interface StaffExperienceInputData {
+  role: string;
+  institution: string;
+  category: ExperienceCategory;
+  startYear: number;
+  endYear: number | null;
+  isCurrent: boolean;
+  description: string | null;
+}
+
+export interface UpdateStaffExperienceInputData {
+  role?: string;
+  institution?: string;
+  category?: ExperienceCategory;
+  startYear?: number;
+  endYear?: number | null;
+  isCurrent?: boolean;
+  description?: string | null;
+}
+
+export interface StaffAchievementInputData {
+  title: string;
+  issuer: string;
+  category: AchievementCategory;
+  year: number | null;
+  description: string | null;
+}
+
+export interface UpdateStaffAchievementInputData {
+  title?: string;
+  issuer?: string;
+  category?: AchievementCategory;
+  year?: number | null;
   description?: string | null;
 }
 
@@ -218,6 +389,33 @@ export interface ProfileRepository {
     data: UpdateQualificationInputData
   ): Promise<QualificationDto>;
   deleteQualification(userId: string, qualificationId: string): Promise<void>;
+
+  listCourses(userId: string): Promise<CourseTaughtDto[]>;
+  createCourse(userId: string, data: CourseTaughtInputData): Promise<CourseTaughtDto>;
+  updateCourse(
+    userId: string,
+    courseId: string,
+    data: UpdateCourseTaughtInputData
+  ): Promise<CourseTaughtDto>;
+  deleteCourse(userId: string, courseId: string): Promise<void>;
+
+  listExperiences(userId: string): Promise<StaffExperienceDto[]>;
+  createExperience(userId: string, data: StaffExperienceInputData): Promise<StaffExperienceDto>;
+  updateExperience(
+    userId: string,
+    experienceId: string,
+    data: UpdateStaffExperienceInputData
+  ): Promise<StaffExperienceDto>;
+  deleteExperience(userId: string, experienceId: string): Promise<void>;
+
+  listAchievements(userId: string): Promise<StaffAchievementDto[]>;
+  createAchievement(userId: string, data: StaffAchievementInputData): Promise<StaffAchievementDto>;
+  updateAchievement(
+    userId: string,
+    achievementId: string,
+    data: UpdateStaffAchievementInputData
+  ): Promise<StaffAchievementDto>;
+  deleteAchievement(userId: string, achievementId: string): Promise<void>;
 
   listActiveResearchAreas(
     params: ResearchAreaListParams

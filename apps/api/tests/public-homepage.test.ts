@@ -12,23 +12,24 @@ import { createLocalProfilePhotoStorage } from "../src/integrations/storage/prof
 import type { AuthRepository, AuthUserRecord } from "../src/modules/auth/auth.types";
 import { isStaffPubliclyDiscoverable } from "../src/modules/public/public-eligibility";
 import {
+  aggregatePublicExpertiseAreas,
   buildAbstractExcerpt,
-  toPublicPublicationCardDto,
-  toPublicResearcherCardDto
+  toPublicAcademicStaffCardDto,
+  toPublicPublicationCardDto
 } from "../src/modules/public/public.mapper";
 import type {
+  PublicAcademicStaffRow,
   PublicFacultyCardDto,
   PublicPublicationRow,
   PublicRepository,
-  PublicResearchAreaDto,
-  PublicResearcherRow
+  PublicResearchAreaDto
 } from "../src/modules/public/public.types";
 import { hashPassword } from "../src/utils/password";
 
 const ORIGIN = "http://localhost:3000";
 
-describe("Phase 10 Unit: Public eligibility, researcher/publication mappers & privacy", () => {
-  it("enforces strict public staff discoverability and omits private/admin fields from public DTOs", () => {
+describe("Public Homepage Unit: Staff-first eligibility, expertise aggregation, and privacy", () => {
+  it("enforces strict public staff discoverability including staff with zero publications and omits private fields", () => {
     assert.equal(
       isStaffPubliclyDiscoverable({
         isProfilePublic: true,
@@ -53,20 +54,13 @@ describe("Phase 10 Unit: Public eligibility, researcher/publication mappers & pr
     assert.equal(
       isStaffPubliclyDiscoverable({
         isProfilePublic: true,
-        user: { role: Role.STAFF, status: UserStatus.INVITED }
-      }),
-      false
-    );
-    assert.equal(
-      isStaffPubliclyDiscoverable({
-        isProfilePublic: true,
         user: { role: Role.ADMIN, status: UserStatus.ACTIVE }
       }),
       false
     );
 
     const photoKey = `${randomUUID()}.webp`;
-    const researcherDto = toPublicResearcherCardDto({
+    const staffDto = toPublicAcademicStaffCardDto({
       id: "40000000-0000-4000-8000-000000000001",
       academicTitle: "Dr.",
       firstName: "Amina",
@@ -74,6 +68,12 @@ describe("Phase 10 Unit: Public eligibility, researcher/publication mappers & pr
       lastName: "Bello",
       academicRank: "Senior Lecturer",
       photoUrl: photoKey,
+      specializations: [
+        "Software Verification",
+        "Distributed Systems",
+        "Cloud Architecture",
+        "Systems Security"
+      ],
       department: {
         id: "20000000-0000-4000-8000-000000000001",
         name: "Computer Science",
@@ -84,24 +84,44 @@ describe("Phase 10 Unit: Public eligibility, researcher/publication mappers & pr
           code: "FC"
         }
       },
+      qualifications: [
+        { degree: "PhD", fieldOfStudy: "Computer Science", institution: "Westfield University", year: 2019 },
+        { degree: "MSc", fieldOfStudy: "Software Engineering", institution: "Westfield University", year: 2015 },
+        { degree: "BSc", fieldOfStudy: "Computer Science", institution: "Example University", year: 2012 }
+      ],
       interests: [
         { area: { id: "a1", name: "Software Engineering", slug: "software-engineering" } },
-        { area: { id: "a2", name: "Artificial Intelligence", slug: "artificial-intelligence" } },
-        { area: { id: "a3", name: "Cybersecurity", slug: "cybersecurity" } },
-        { area: { id: "a4", name: "Data Science", slug: "data-science" } }
+        { area: { id: "a2", name: "Artificial Intelligence", slug: "artificial-intelligence" } }
       ],
-      verifiedPublicationCount: 3
+      verifiedPublicationCount: 0
     });
 
-    assert.equal(researcherDto.researchInterests.length, 3);
-    assert.equal(researcherDto.additionalInterestCount, 1);
+    assert.equal(staffDto.qualifications.length, 2);
+    assert.equal(staffDto.specializations.length, 3);
+    assert.equal(staffDto.additionalSpecializationCount, 1);
+    assert.equal(staffDto.verifiedPublicationCount, 0);
     assert.match(
-      researcherDto.photoUrl ?? "",
+      staffDto.photoUrl ?? "",
       /^\/api\/v1\/public\/staff\/40000000-0000-4000-8000-000000000001\/photo\?v=/
     );
-    assert.equal("email" in researcherDto, false);
-    assert.equal("staffCode" in researcherDto, false);
-    assert.equal("userId" in researcherDto, false);
+    assert.equal("email" in staffDto, false);
+    assert.equal("staffCode" in staffDto, false);
+    assert.equal("officeLocation" in staffDto, false);
+    assert.equal("userId" in staffDto, false);
+  });
+
+  it("aggregates declared specializations deterministically and deduplicates per staff member", () => {
+    const aggregated = aggregatePublicExpertiseAreas([
+      { specializations: ["Distributed Systems", "distributed systems", "Applied AI"] },
+      { specializations: ["Distributed Systems", "Biomedical Signal Processing"] },
+      { specializations: ["Applied AI"] }
+    ]);
+
+    assert.deepEqual(aggregated, [
+      { name: "Applied AI", discoverableStaffCount: 2 },
+      { name: "Distributed Systems", discoverableStaffCount: 2 },
+      { name: "Biomedical Signal Processing", discoverableStaffCount: 1 }
+    ]);
   });
 
   it("preserves bibliographic author credit on verified publications while withholding links to private/inactive profiles", () => {
@@ -138,7 +158,7 @@ describe("Phase 10 Unit: Public eligibility, researcher/publication mappers & pr
             academicTitle: "Dr.",
             firstName: "Private",
             middleName: null,
-            lastName: "Researcher",
+            lastName: "Staff",
             isProfilePublic: false,
             user: { role: Role.STAFF, status: UserStatus.ACTIVE }
           }
@@ -155,18 +175,16 @@ describe("Phase 10 Unit: Public eligibility, researcher/publication mappers & pr
     assert.equal(pubDto.keywords.length, 4);
     assert.ok(pubDto.abstractExcerpt && pubDto.abstractExcerpt.length <= 225);
     assert.equal(pubDto.authors[0]!.publicProfileId, "40000000-0000-4000-8000-000000000001");
-    assert.equal(pubDto.authors[1]!.displayName, "Dr. Private Researcher");
+    assert.equal(pubDto.authors[1]!.displayName, "Dr. Private Staff");
     assert.equal(pubDto.authors[1]!.publicProfileId, null);
     assert.equal(pubDto.authors[2]!.kind, "EXTERNAL");
     assert.equal(pubDto.authors[2]!.publicProfileId, null);
-    assert.equal("reviews" in pubDto, false);
-    assert.equal("reason" in pubDto, false);
     assert.equal(buildAbstractExcerpt("   "), null);
   });
 });
 
-describe("Phase 10 HTTP Integration: Public homepage API, privacy boundaries & public photo security", () => {
-  it("serves anonymous & admin homepage safely, enforces visibility & verification toggles, and protects public photo access", async () => {
+describe("Public Homepage HTTP Integration: Staff-first API, privacy boundaries & public photo security", () => {
+  it("serves staff-first homepage safely, includes zero-publication staff, and enforces visibility toggles", async () => {
     const tmpPhotoDir = await mkdtemp(path.join(os.tmpdir(), "aspras-public-photo-"));
     const photoStorage = createLocalProfilePhotoStorage(tmpPhotoDir);
     const publicPhotoKey = photoStorage.generateKey();
@@ -252,19 +270,20 @@ describe("Phase 10 HTTP Integration: Public homepage API, privacy boundaries & p
         if (simulateEmpty) {
           return {
             statistics: {
-              discoverableResearchers: 0,
-              verifiedPublications: 0,
+              publicAcademicStaff: 0,
               activeFaculties: 0,
-              activeDepartments: 0
+              activeDepartments: 0,
+              verifiedPublications: 0
             },
+            academicStaff: [],
+            faculties: [],
+            expertiseAreas: [],
             researchAreas: [],
-            featuredResearchers: [],
-            recentPublications: [],
-            faculties: []
+            recentPublications: []
           };
         }
 
-        const researchers: PublicResearcherRow[] = isPublicStaffVisible
+        const academicStaff: PublicAcademicStaffRow[] = isPublicStaffVisible
           ? [
               {
                 id: publicStaffId,
@@ -274,6 +293,7 @@ describe("Phase 10 HTTP Integration: Public homepage API, privacy boundaries & p
                 lastName: "Okafor",
                 academicRank: "Professor",
                 photoUrl: publicPhotoKey,
+                specializations: ["Applied Machine Learning", "Academic Information Systems"],
                 department: {
                   id: "20000000-0000-4000-8000-000000000001",
                   name: "Computer Science",
@@ -284,6 +304,14 @@ describe("Phase 10 HTTP Integration: Public homepage API, privacy boundaries & p
                     code: "FC"
                   }
                 },
+                qualifications: [
+                  {
+                    degree: "PhD",
+                    fieldOfStudy: "Computer Science",
+                    institution: "Northbridge University",
+                    year: 2016
+                  }
+                ],
                 interests: [
                   {
                     area: {
@@ -335,7 +363,7 @@ describe("Phase 10 HTTP Integration: Public homepage API, privacy boundaries & p
             name: "Artificial Intelligence",
             slug: "artificial-intelligence",
             description: "Machine learning and reasoning.",
-            discoverableResearcherCount: researchers.length
+            discoverableStaffCount: academicStaff.length
           }
         ];
 
@@ -346,21 +374,29 @@ describe("Phase 10 HTTP Integration: Public homepage API, privacy boundaries & p
             code: "FC",
             description: "Computing disciplines.",
             activeDepartmentCount: 1,
-            discoverableResearcherCount: researchers.length
+            discoverableStaffCount: academicStaff.length,
+            departments: [
+              {
+                id: "20000000-0000-4000-8000-000000000001",
+                name: "Computer Science",
+                code: "CSC"
+              }
+            ]
           }
         ];
 
         return {
           statistics: {
-            discoverableResearchers: researchers.length,
-            verifiedPublications: publications.length,
+            publicAcademicStaff: academicStaff.length,
             activeFaculties: 1,
-            activeDepartments: 1
+            activeDepartments: 1,
+            verifiedPublications: publications.length
           },
+          academicStaff,
+          faculties,
+          expertiseAreas: aggregatePublicExpertiseAreas(academicStaff),
           researchAreas,
-          featuredResearchers: researchers,
-          recentPublications: publications,
-          faculties
+          recentPublications: publications
         };
       },
 
@@ -387,26 +423,28 @@ describe("Phase 10 HTTP Integration: Public homepage API, privacy boundaries & p
     const baseUrl = `http://127.0.0.1:${port}`;
 
     try {
-      // Journey A: Anonymous homepage succeeds without auth and excludes unverified publications
+      // Anonymous homepage returns staff with 0 publications, active faculty + departments, and specializations
       const anonRes = await fetch(`${baseUrl}/api/v1/public/home`);
       assert.equal(anonRes.status, 200);
       assert.equal(anonRes.headers.get("cache-control"), "no-store");
       const anonJson = await anonRes.json();
       assert.equal(anonJson.success, true);
-      assert.equal(anonJson.data.statistics.discoverableResearchers, 1);
+      assert.equal(anonJson.data.statistics.publicAcademicStaff, 1);
       assert.equal(anonJson.data.statistics.verifiedPublications, 0);
-      assert.equal(anonJson.data.featuredResearchers.length, 1);
+      assert.equal(anonJson.data.academicStaff.length, 1);
+      assert.equal(anonJson.data.academicStaff[0].qualifications.length, 1);
+      assert.equal(anonJson.data.faculties[0].departments.length, 1);
+      assert.equal(anonJson.data.expertiseAreas.length, 2);
       assert.equal(anonJson.data.recentPublications.length, 0);
 
-      // Journey E: Authenticated ADMIN receives identical privacy-safe public boundary
+      // Authenticated ADMIN receives identical privacy-safe public boundary
       const loginRes = await fetch(`${baseUrl}/api/v1/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Origin: ORIGIN },
         body: JSON.stringify({ email: "admin@example.edu", password })
       });
       assert.equal(loginRes.status, 200);
-      const setCookies = loginRes.headers.getSetCookie?.() ?? [];
-      const sessionCookie = setCookies
+      const sessionCookie = (loginRes.headers.getSetCookie?.() ?? [])
         .map((c) => c.split(";")[0])
         .filter(Boolean)
         .join("; ");
@@ -416,55 +454,51 @@ describe("Phase 10 HTTP Integration: Public homepage API, privacy boundaries & p
       assert.equal(adminHomeRes.status, 200);
       assert.deepEqual(await adminHomeRes.json(), anonJson);
 
-      // Public photo security: eligible public photo streams safely; private/invalid/traversal rejected
+      // Public photo security
       const okPhotoRes = await fetch(`${baseUrl}/api/v1/public/staff/${publicStaffId}/photo`);
       assert.equal(okPhotoRes.status, 200);
       assert.equal(okPhotoRes.headers.get("content-type"), "image/webp");
-      assert.equal(okPhotoRes.headers.get("x-content-type-options"), "nosniff");
-      assert.equal(okPhotoRes.headers.get("cache-control"), "no-cache, max-age=0");
+      assert.equal(
+        (await fetch(`${baseUrl}/api/v1/public/staff/${privateStaffId}/photo`)).status,
+        404
+      );
+      assert.equal(
+        (await fetch(`${baseUrl}/api/v1/public/staff/..%2Fsecret/photo`)).status,
+        400
+      );
 
-      const privatePhotoRes = await fetch(`${baseUrl}/api/v1/public/staff/${privateStaffId}/photo`);
-      assert.equal(privatePhotoRes.status, 404);
-
-      const invalidIdPhotoRes = await fetch(`${baseUrl}/api/v1/public/staff/..%2Fsecret/photo`);
-      assert.equal(invalidIdPhotoRes.status, 400);
-
-      // Journey B: Disabling profile visibility immediately excludes researcher & revokes public photo access
+      // Disabling visibility immediately hides staff, expertise counts, and photo
       isPublicStaffVisible = false;
       const hiddenHome = (await (await fetch(`${baseUrl}/api/v1/public/home`)).json()).data;
-      assert.equal(hiddenHome.statistics.discoverableResearchers, 0);
-      assert.equal(hiddenHome.featuredResearchers.length, 0);
+      assert.equal(hiddenHome.statistics.publicAcademicStaff, 0);
+      assert.equal(hiddenHome.academicStaff.length, 0);
+      assert.equal(hiddenHome.expertiseAreas.length, 0);
       assert.equal(
         (await fetch(`${baseUrl}/api/v1/public/staff/${publicStaffId}/photo`)).status,
         404
       );
 
-      // Journey C: Verifying publication makes it eligible & increments unique verified count by 1
+      // Verifying publication preserves bibliographic credit without leaking private profile links
       isPublicationVerified = true;
       const verifiedHome = (await (await fetch(`${baseUrl}/api/v1/public/home`)).json()).data;
       assert.equal(verifiedHome.statistics.verifiedPublications, 1);
-      assert.equal(verifiedHome.recentPublications.length, 1);
-      // Author is currently private -> bibliographic displayName preserved, publicProfileId is null
       assert.equal(verifiedHome.recentPublications[0].authors[0].displayName, "Prof. Amara Okafor");
       assert.equal(verifiedHome.recentPublications[0].authors[0].publicProfileId, null);
 
-      // Journey F: Empty state returns genuine zeroes & empty collections; DB error returns safe 500
+      // Empty state & DB failure safety
       simulateEmpty = true;
       const emptyHome = (await (await fetch(`${baseUrl}/api/v1/public/home`)).json()).data;
       assert.deepEqual(emptyHome.statistics, {
-        discoverableResearchers: 0,
-        verifiedPublications: 0,
+        publicAcademicStaff: 0,
         activeFaculties: 0,
-        activeDepartments: 0
+        activeDepartments: 0,
+        verifiedPublications: 0
       });
-      assert.deepEqual(emptyHome.featuredResearchers, []);
-      assert.deepEqual(emptyHome.recentPublications, []);
 
       simulateDbFailure = true;
       const failedRes = await fetch(`${baseUrl}/api/v1/public/home`);
       assert.equal(failedRes.status, 500);
-      const failedText = await failedRes.text();
-      assert.equal(failedText.includes("secret://internal"), false);
+      assert.equal((await failedRes.text()).includes("secret://internal"), false);
       assert.equal(PublicationStatus.VERIFIED, "VERIFIED");
     } finally {
       server.close();

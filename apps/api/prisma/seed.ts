@@ -1,6 +1,8 @@
 import "dotenv/config";
 import {
+  AchievementCategory,
   ClassificationSource,
+  ExperienceCategory,
   PrismaClient,
   PublicationStatus,
   PublicationType,
@@ -1160,6 +1162,100 @@ export async function seedDatabase(prisma: PrismaClient): Promise<SeedSummary> {
         });
         interestCount++;
       }
+    }
+
+    // Comprehensive academic staff profile seed enrichment (specializations, teaching, courses, experience, achievements)
+    const staffProfileEnrichments = [
+      {
+        staffIndex: 0,
+        specializations: ["Software Architecture", "Distributed Systems", "Interpretable Machine Learning"],
+        teachingInterests: ["Software Engineering Principles", "Distributed Computing"],
+        officeLocation: "Computing Building, Room 312"
+      },
+      {
+        staffIndex: 1,
+        specializations: ["Applied Cryptography", "Network Security", "Cloud Security"],
+        teachingInterests: ["Computer Network Security", "Cryptography Fundamentals"],
+        officeLocation: "Computing Building, Room 218"
+      },
+      {
+        staffIndex: 2,
+        specializations: ["Human-Computer Interaction", "Accessible Digital Services"],
+        teachingInterests: ["Interaction Design", "Usability Engineering"],
+        officeLocation: "Informatics Wing, Room 104"
+      },
+      {
+        staffIndex: 4,
+        specializations: ["Power Systems Engineering", "Microgrid Control", "Solar Energy Integration"],
+        teachingInterests: ["Power Systems Analysis", "Renewable Energy Engineering"],
+        officeLocation: "Engineering Complex, Room 405"
+      },
+      {
+        staffIndex: 6,
+        specializations: ["Microbial Ecology", "Computational Genomics"],
+        teachingInterests: ["Molecular Microbiology", "Bioinformatics Methods"],
+        officeLocation: "Life Sciences Building, Room 210"
+      },
+      {
+        staffIndex: 10,
+        specializations: ["Public Health Governance", "Municipal Policy Analysis"],
+        teachingInterests: ["Public Policy Analysis", "Health Systems Administration"],
+        officeLocation: "Social Sciences Block, Room 302"
+      }
+    ];
+
+    for (const entry of staffProfileEnrichments) {
+      const target = STAFF_RECORDS[entry.staffIndex];
+      await tx.academicStaff.update({
+        where: { id: target.staffId },
+        data: {
+          specializations: entry.specializations,
+          teachingInterests: entry.teachingInterests,
+          officeLocation: entry.officeLocation
+        }
+      });
+    }
+
+    const seedCourses = [
+      { id: "a1000000-0000-4000-8000-000000000001", staffIndex: 0, code: "CSC 301", title: "Software Engineering Principles", level: "Undergraduate", description: "Requirements modeling, architecture, and verification." },
+      { id: "a1000000-0000-4000-8000-000000000002", staffIndex: 1, code: "CSC 412", title: "Computer Network Security", level: "Undergraduate", description: "Protocol security, cryptography, and intrusion detection." },
+      { id: "a1000000-0000-4000-8000-000000000003", staffIndex: 2, code: "IFS 305", title: "Human-Computer Interaction", level: "Undergraduate", description: "Accessible interface design and empirical usability evaluation." },
+      { id: "a1000000-0000-4000-8000-000000000004", staffIndex: 4, code: "EEE 502", title: "Renewable Energy Microgrids", level: "Postgraduate", description: "Distributed energy resources and campus microgrid dispatch." }
+    ];
+    for (const course of seedCourses) {
+      const staffId = STAFF_RECORDS[course.staffIndex].staffId;
+      await tx.courseTaught.upsert({
+        where: { id: course.id },
+        update: { staffId, code: course.code, title: course.title, level: course.level, description: course.description },
+        create: { id: course.id, staffId, code: course.code, title: course.title, level: course.level, description: course.description }
+      });
+    }
+
+    const seedExperiences = [
+      { id: "a2000000-0000-4000-8000-000000000001", staffIndex: 0, role: "Professor of Computer Science", institution: "University of Example", category: ExperienceCategory.ACADEMIC, startYear: 2020, endYear: null, isCurrent: true, description: "Leads graduate teaching and distributed systems curriculum." },
+      { id: "a2000000-0000-4000-8000-000000000002", staffIndex: 0, role: "Postdoctoral Research Fellow", institution: "Northbridge Institute of Technology", category: ExperienceCategory.ACADEMIC, startYear: 2014, endYear: 2017, isCurrent: false, description: "Fault-tolerant cluster architecture research." },
+      { id: "a2000000-0000-4000-8000-000000000003", staffIndex: 1, role: "Senior Security Systems Engineer", institution: "Harborview Computing Labs", category: ExperienceCategory.PROFESSIONAL, startYear: 2015, endYear: 2018, isCurrent: false, description: "Designed enterprise network segmentation and cryptographic key workflows." }
+    ];
+    for (const exp of seedExperiences) {
+      const staffId = STAFF_RECORDS[exp.staffIndex].staffId;
+      await tx.staffExperience.upsert({
+        where: { id: exp.id },
+        update: { staffId, role: exp.role, institution: exp.institution, category: exp.category, startYear: exp.startYear, endYear: exp.endYear, isCurrent: exp.isCurrent, description: exp.description },
+        create: { id: exp.id, staffId, role: exp.role, institution: exp.institution, category: exp.category, startYear: exp.startYear, endYear: exp.endYear, isCurrent: exp.isCurrent, description: exp.description }
+      });
+    }
+
+    const seedAchievements = [
+      { id: "a3000000-0000-4000-8000-000000000001", staffIndex: 0, title: "Faculty Teaching Excellence Award", issuer: "Faculty of Computing and Informatics", category: AchievementCategory.AWARD, year: 2023, description: "Recognized for undergraduate software engineering mentorship." },
+      { id: "a3000000-0000-4000-8000-000000000002", staffIndex: 4, title: "Chartered Electrical Engineer", issuer: "National Engineering Council", category: AchievementCategory.CERTIFICATION, year: 2018, description: null }
+    ];
+    for (const ach of seedAchievements) {
+      const staffId = STAFF_RECORDS[ach.staffIndex].staffId;
+      await tx.staffAchievement.upsert({
+        where: { id: ach.id },
+        update: { staffId, title: ach.title, issuer: ach.issuer, category: ach.category, year: ach.year, description: ach.description },
+        create: { id: ach.id, staffId, title: ach.title, issuer: ach.issuer, category: ach.category, year: ach.year, description: ach.description }
+      });
     }
 
     return {

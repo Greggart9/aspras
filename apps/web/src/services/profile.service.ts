@@ -1,10 +1,15 @@
 import type { ApiPaginatedResponse, ApiSuccessResponse } from "@/types/api";
 import type {
+  AchievementCategory,
+  CourseTaughtItem,
+  ExperienceCategory,
   ProfilePreferences,
   PublicProfilePreview,
   QualificationItem,
   ResearchAreaItem,
   SelfProfile,
+  StaffAchievementItem,
+  StaffExperienceItem,
   StaffResearchInterestItem
 } from "@/features/profile/types";
 import { apiClient } from "./api-client";
@@ -16,10 +21,22 @@ export async function fetchMyProfile(): Promise<SelfProfile> {
 
 export async function updateMyProfile(payload: {
   biography?: string | null;
+  specializations?: string[];
+  teachingInterests?: string[];
   orcid?: string | null;
   googleScholarUrl?: string | null;
+  websiteUrl?: string | null;
+  officeLocation?: string | null;
 }): Promise<SelfProfile> {
   const response = await apiClient.patch<ApiSuccessResponse<SelfProfile>>("/staff/me", payload);
+  return response.data;
+}
+
+export async function updateMySpecializations(specializations: string[]): Promise<SelfProfile> {
+  const response = await apiClient.put<ApiSuccessResponse<SelfProfile>>(
+    "/staff/me/specializations",
+    { specializations }
+  );
   return response.data;
 }
 
@@ -89,6 +106,113 @@ export async function updateMyQualification(
 
 export async function deleteMyQualification(id: string): Promise<void> {
   await apiClient.delete<void>(`/staff/me/qualifications/${id}`);
+}
+
+export async function createMyCourse(payload: {
+  title: string;
+  code: string | null;
+  level: string | null;
+  description: string | null;
+}): Promise<CourseTaughtItem> {
+  const response = await apiClient.post<ApiSuccessResponse<CourseTaughtItem>>(
+    "/staff/me/courses",
+    payload
+  );
+  return response.data;
+}
+
+export async function updateMyCourse(
+  id: string,
+  payload: {
+    title?: string;
+    code?: string | null;
+    level?: string | null;
+    description?: string | null;
+  }
+): Promise<CourseTaughtItem> {
+  const response = await apiClient.patch<ApiSuccessResponse<CourseTaughtItem>>(
+    `/staff/me/courses/${id}`,
+    payload
+  );
+  return response.data;
+}
+
+export async function deleteMyCourse(id: string): Promise<void> {
+  await apiClient.delete<void>(`/staff/me/courses/${id}`);
+}
+
+export async function createMyExperience(payload: {
+  role: string;
+  institution: string;
+  category: ExperienceCategory;
+  startYear: number;
+  endYear: number | null;
+  isCurrent: boolean;
+  description: string | null;
+}): Promise<StaffExperienceItem> {
+  const response = await apiClient.post<ApiSuccessResponse<StaffExperienceItem>>(
+    "/staff/me/experience",
+    payload
+  );
+  return response.data;
+}
+
+export async function updateMyExperience(
+  id: string,
+  payload: {
+    role?: string;
+    institution?: string;
+    category?: ExperienceCategory;
+    startYear?: number;
+    endYear?: number | null;
+    isCurrent?: boolean;
+    description?: string | null;
+  }
+): Promise<StaffExperienceItem> {
+  const response = await apiClient.patch<ApiSuccessResponse<StaffExperienceItem>>(
+    `/staff/me/experience/${id}`,
+    payload
+  );
+  return response.data;
+}
+
+export async function deleteMyExperience(id: string): Promise<void> {
+  await apiClient.delete<void>(`/staff/me/experience/${id}`);
+}
+
+export async function createMyAchievement(payload: {
+  title: string;
+  issuer: string;
+  category: AchievementCategory;
+  year: number | null;
+  description: string | null;
+}): Promise<StaffAchievementItem> {
+  const response = await apiClient.post<ApiSuccessResponse<StaffAchievementItem>>(
+    "/staff/me/achievements",
+    payload
+  );
+  return response.data;
+}
+
+export async function updateMyAchievement(
+  id: string,
+  payload: {
+    title?: string;
+    issuer?: string;
+    category?: AchievementCategory;
+    year?: number | null;
+    description?: string | null;
+  }
+): Promise<StaffAchievementItem> {
+  const response = await apiClient.patch<ApiSuccessResponse<StaffAchievementItem>>(
+    `/staff/me/achievements/${id}`,
+    payload
+  );
+  return response.data;
+}
+
+export async function deleteMyAchievement(id: string): Promise<void> {
+  await apiClient.delete<void>(`/staff/me/achievements/${id}`);
 }
 
 export async function fetchResearchAreas(params: {

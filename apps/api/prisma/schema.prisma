@@ -59,6 +59,20 @@ enum InvitationDeliveryStatus {
   FAILED
 }
 
+enum ExperienceCategory {
+  ACADEMIC
+  PROFESSIONAL
+}
+
+enum AchievementCategory {
+  AWARD
+  RECOGNITION
+  CERTIFICATION
+  MEMBERSHIP
+  HONOR
+  OTHER
+}
+
 model User {
   id                       String                   @id @default(uuid())
   email                    String                   @unique
@@ -147,36 +161,93 @@ model Department {
 }
 
 model AcademicStaff {
-  id              String                  @id @default(uuid())
-  userId          String                  @unique @map("user_id")
-  user            User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
-  staffCode       String                  @unique @map("staff_code")
-  firstName       String                  @map("first_name")
-  lastName        String                  @map("last_name")
-  middleName      String?                 @map("middle_name")
-  academicTitle   String?                 @map("academic_title")
-  departmentId    String                  @map("department_id")
-  department      Department              @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  academicRank    String                  @map("academic_rank")
-  biography       String?
-  photoUrl        String?                 @map("photo_url")
-  orcid           String?
-  scholarUrl      String?                 @map("scholar_url")
-  publicEmail     Boolean                 @default(false) @map("public_email")
-  isProfilePublic Boolean                 @default(false) @map("is_profile_public")
-  qualifications  Qualification[]
-  authorships     PublicationAuthor[]
-  interests       StaffResearchInterest[]
-  submissions     Publication[]
-  embedding       ResearchEmbedding?
-  createdAt       DateTime                @default(now()) @map("created_at")
-  updatedAt       DateTime                @updatedAt @map("updated_at")
+  id                   String                  @id @default(uuid())
+  userId               String                  @unique @map("user_id")
+  user                 User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  staffCode            String                  @unique @map("staff_code")
+  firstName            String                  @map("first_name")
+  lastName             String                  @map("last_name")
+  middleName           String?                 @map("middle_name")
+  academicTitle        String?                 @map("academic_title")
+  departmentId         String                  @map("department_id")
+  department           Department              @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  academicRank         String                  @map("academic_rank")
+  biography            String?
+  photoUrl             String?                 @map("photo_url")
+  specializations      String[]                @default([])
+  teachingInterests    String[]                @default([]) @map("teaching_interests")
+  orcid                String?
+  scholarUrl           String?                 @map("scholar_url")
+  websiteUrl           String?                 @map("website_url")
+  officeLocation       String?                 @map("office_location")
+  publicEmail          Boolean                 @default(false) @map("public_email")
+  publicOfficeLocation Boolean                 @default(false) @map("public_office_location")
+  isProfilePublic      Boolean                 @default(false) @map("is_profile_public")
+  qualifications       Qualification[]
+  coursesTaught        CourseTaught[]
+  experiences          StaffExperience[]
+  achievements         StaffAchievement[]
+  authorships          PublicationAuthor[]
+  interests            StaffResearchInterest[]
+  submissions          Publication[]
+  embedding            ResearchEmbedding?
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
 
   @@index([departmentId])
   @@index([isProfilePublic])
   @@index([academicRank])
   @@index([lastName, firstName])
   @@map("academic_staff")
+}
+
+model CourseTaught {
+  id          String        @id @default(uuid())
+  staffId     String        @map("staff_id")
+  staff       AcademicStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  title       String
+  code        String?
+  level       String?
+  description String?
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@index([staffId])
+  @@map("courses_taught")
+}
+
+model StaffExperience {
+  id          String             @id @default(uuid())
+  staffId     String             @map("staff_id")
+  staff       AcademicStaff      @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  role        String
+  institution String
+  category    ExperienceCategory @default(ACADEMIC)
+  startYear   Int                @map("start_year")
+  endYear     Int?               @map("end_year")
+  isCurrent   Boolean            @default(false) @map("is_current")
+  description String?
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  @@index([staffId, isCurrent, startYear])
+  @@map("staff_experiences")
+}
+
+model StaffAchievement {
+  id          String              @id @default(uuid())
+  staffId     String              @map("staff_id")
+  staff       AcademicStaff       @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  title       String
+  issuer      String
+  category    AchievementCategory @default(AWARD)
+  year        Int?
+  description String?
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
+  @@index([staffId, year])
+  @@map("staff_achievements")
 }
 
 model Qualification {

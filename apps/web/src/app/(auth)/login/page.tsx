@@ -21,7 +21,7 @@ export default async function LoginPage() {
     <div className="space-y-6">
       <PageHeader
         title="Welcome back"
-        description="Sign in to access your academic research workspace."
+        description="Sign in to access your university academic staff profiling and research workspace."
       />
       <Suspense fallback={null}>
         <LoginForm />

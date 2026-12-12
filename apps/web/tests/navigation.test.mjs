@@ -10,15 +10,15 @@ import {
 const publicNavigation = [
   { id: "home", label: "Home", href: "/", match: "exact" },
   { id: "staff", label: "Academic Staff", href: "/staff", match: "nested" },
-  { id: "publications", label: "Publications", href: "/publications", match: "nested" }
+  { id: "publications", label: "Research Publications", href: "/publications", match: "nested" }
 ];
 
 const staffNavigation = [
   { id: "overview", label: "Overview", href: "/dashboard", match: "exact" },
-  { id: "profile", label: "My profile", href: "/dashboard/profile", match: "nested" },
-  { id: "publications", label: "Publications", href: "/dashboard/publications", match: "nested" },
-  { id: "collaborators", label: "Collaborators", href: "/dashboard/collaborators", match: "nested" },
-  { id: "analytics", label: "Analytics", href: "/dashboard/analytics", match: "nested" },
+  { id: "profile", label: "My Profile", href: "/dashboard/profile", match: "nested" },
+  { id: "publications", label: "My Publications", href: "/dashboard/publications", match: "nested" },
+  { id: "collaborators", label: "Find Collaborators", href: "/dashboard/collaborators", match: "nested" },
+  { id: "analytics", label: "Research Analytics", href: "/dashboard/analytics", match: "nested" },
   { id: "settings", label: "Settings", href: "/dashboard/settings", match: "nested" }
 ];
 
@@ -32,10 +32,10 @@ const staffTrail = {
 
 const adminNavigation = [
   { id: "overview", label: "Overview", href: "/admin", match: "exact" },
-  { id: "staff", label: "Academic staff", href: "/admin/staff", match: "nested" },
-  { id: "departments", label: "Departments", href: "/admin/departments", match: "nested" },
-  { id: "publications", label: "Publications", href: "/admin/publications", match: "nested" },
-  { id: "analytics", label: "Analytics", href: "/admin/analytics", match: "nested" },
+  { id: "staff", label: "Academic Staff", href: "/admin/staff", match: "nested" },
+  { id: "departments", label: "Faculties & Departments", href: "/admin/departments", match: "nested" },
+  { id: "publications", label: "Research Publications", href: "/admin/publications", match: "nested" },
+  { id: "analytics", label: "Research Analytics", href: "/admin/analytics", match: "nested" },
   { id: "settings", label: "Settings", href: "/admin/settings", match: "nested" }
 ];
 
@@ -84,22 +84,22 @@ test("staff breadcrumbs link parent routes and hide dynamic identifiers", () => 
   assert.deepEqual(getDashboardBreadcrumbs(staffTrail, staffNavigation, "/dashboard"), [{ label: "Dashboard" }]);
   assert.deepEqual(getDashboardBreadcrumbs(staffTrail, staffNavigation, "/dashboard/profile"), [
     { label: "Dashboard", href: "/dashboard" },
-    { label: "My profile" }
+    { label: "My Profile" }
   ]);
   assert.deepEqual(getDashboardBreadcrumbs(staffTrail, staffNavigation, "/dashboard/publications"), [
     { label: "Dashboard", href: "/dashboard" },
-    { label: "Publications" }
+    { label: "My Publications" }
   ]);
   assert.deepEqual(getDashboardBreadcrumbs(staffTrail, staffNavigation, "/dashboard/publications/new"), [
     { label: "Dashboard", href: "/dashboard" },
-    { label: "Publications", href: "/dashboard/publications" },
+    { label: "My Publications", href: "/dashboard/publications" },
     { label: "Add publication" }
   ]);
   assert.deepEqual(
     getDashboardBreadcrumbs(staffTrail, staffNavigation, "/dashboard/publications/9f8b7c6d-1234/edit"),
     [
       { label: "Dashboard", href: "/dashboard" },
-      { label: "Publications", href: "/dashboard/publications" },
+      { label: "My Publications", href: "/dashboard/publications" },
       { label: "Edit publication" }
     ]
   );
@@ -113,25 +113,25 @@ test("admin breadcrumbs link parent routes and use named static and dynamic leav
   assert.deepEqual(getDashboardBreadcrumbs(adminTrail, adminNavigation, "/admin"), [{ label: "Admin" }]);
   assert.deepEqual(getDashboardBreadcrumbs(adminTrail, adminNavigation, "/admin/staff"), [
     { label: "Admin", href: "/admin" },
-    { label: "Academic staff" }
+    { label: "Academic Staff" }
   ]);
   assert.deepEqual(getDashboardBreadcrumbs(adminTrail, adminNavigation, "/admin/staff/new"), [
     { label: "Admin", href: "/admin" },
-    { label: "Academic staff", href: "/admin/staff" },
+    { label: "Academic Staff", href: "/admin/staff" },
     { label: "Add staff" }
   ]);
   assert.deepEqual(getDashboardBreadcrumbs(adminTrail, adminNavigation, "/admin/staff/a1b2c3d4"), [
     { label: "Admin", href: "/admin" },
-    { label: "Academic staff", href: "/admin/staff" },
+    { label: "Academic Staff", href: "/admin/staff" },
     { label: "Staff details" }
   ]);
   assert.deepEqual(getDashboardBreadcrumbs(adminTrail, adminNavigation, "/admin/departments"), [
     { label: "Admin", href: "/admin" },
-    { label: "Departments" }
+    { label: "Faculties & Departments" }
   ]);
   assert.deepEqual(getDashboardBreadcrumbs(adminTrail, adminNavigation, "/admin/publications/private-id"), [
     { label: "Admin", href: "/admin" },
-    { label: "Publications", href: "/admin/publications" },
+    { label: "Research Publications", href: "/admin/publications" },
     { label: "Publication review" }
   ]);
   assert.equal(
@@ -140,23 +140,31 @@ test("admin breadcrumbs link parent routes and use named static and dynamic leav
   );
 });
 
-test("public homepage search and filter URL builders safely encode query parameters", () => {
+test("public homepage staff-first search and filter URL builders safely encode query parameters", () => {
   assert.equal(
-    buildPublicSearchHref("researchers", "  machine learning & AI  "),
+    buildPublicSearchHref("staff", "  machine learning & AI  "),
     "/staff?q=machine+learning+%26+AI"
   );
   assert.equal(
     buildPublicSearchHref("publications", "distributed systems"),
     "/publications?q=distributed+systems"
   );
-  assert.equal(buildPublicSearchHref("researchers", "   "), "/staff");
+  assert.equal(buildPublicSearchHref("staff", "   "), "/staff");
   assert.equal(buildPublicSearchHref("publications", ""), "/publications");
+  assert.equal(
+    buildPublicStaffFilterHref({
+      q: " Dr. Okafor ",
+      facultyId: "fac-456",
+      departmentId: "dept-789"
+    }),
+    "/staff?q=Dr.+Okafor&facultyId=fac-456&departmentId=dept-789"
+  );
+  assert.equal(
+    buildPublicStaffFilterHref({ specialization: "Distributed Systems" }),
+    "/staff?specialization=Distributed+Systems"
+  );
   assert.equal(
     buildPublicStaffFilterHref({ researchArea: "area-123" }),
     "/staff?researchArea=area-123"
-  );
-  assert.equal(
-    buildPublicStaffFilterHref({ facultyId: "fac-456" }),
-    "/staff?facultyId=fac-456"
   );
 });

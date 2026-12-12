@@ -5,10 +5,11 @@ import {
   PUBLIC_HOMEPAGE_LIMITS
 } from "./public-eligibility";
 import type {
+  PublicAcademicStaffCardDto,
+  PublicAcademicStaffRow,
+  PublicExpertiseAreaDto,
   PublicPublicationCardDto,
-  PublicPublicationRow,
-  PublicResearcherCardDto,
-  PublicResearcherRow
+  PublicPublicationRow
 } from "./public.types";
 
 export function formatPublicStaffPhotoUrl(
@@ -36,13 +37,69 @@ export function buildAbstractExcerpt(
   return `${sliced || clean.slice(0, maxChars).trim()}…`;
 }
 
-export function toPublicResearcherCardDto(row: PublicResearcherRow): PublicResearcherCardDto {
+export function aggregatePublicExpertiseAreas(
+  staffRows: ReadonlyArray<{ specializations: string[] }>,
+  limit = PUBLIC_HOMEPAGE_LIMITS.expertiseAreas
+): PublicExpertiseAreaDto[] {
+  const counts = new Map<string, { name: string; count: number }>();
+
+  for (const row of staffRows) {
+    const seenForStaff = new Set<string>();
+    for (const raw of row.specializations) {
+      const normalized = raw.trim().replace(/\s+/g, " ");
+      if (!normalized) continue;
+      const key = normalized.toLowerCase();
+      if (seenForStaff.has(key)) continue;
+      seenForStaff.add(key);
+
+      const existing = counts.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(key, { name: normalized, count: 1 });
+      }
+    }
+  }
+
+  return Array.from(counts.values())
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map((entry) => ({
+      name: entry.name,
+      discoverableStaffCount: entry.count
+    }));
+}
+
+export function toPublicAcademicStaffCardDto(
+  row: PublicAcademicStaffRow
+): PublicAcademicStaffCardDto {
   const sortedInterests = [...row.interests]
     .map((entry) => entry.area)
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const visibleInterests = sortedInterests.slice(0, PUBLIC_HOMEPAGE_LIMITS.researchInterestsPerCard);
+  const visibleInterests = sortedInterests.slice(
+    0,
+    PUBLIC_HOMEPAGE_LIMITS.researchInterestsPerCard
+  );
   const additionalInterestCount = Math.max(0, sortedInterests.length - visibleInterests.length);
+
+  const visibleSpecializations = row.specializations.slice(
+    0,
+    PUBLIC_HOMEPAGE_LIMITS.specializationsPerCard
+  );
+  const additionalSpecializationCount = Math.max(
+    0,
+    row.specializations.length - visibleSpecializations.length
+  );
+
+  const visibleQualifications = row.qualifications
+    .slice(0, PUBLIC_HOMEPAGE_LIMITS.qualificationsPerCard)
+    .map((q) => ({
+      degree: q.degree,
+      fieldOfStudy: q.fieldOfStudy,
+      institution: q.institution,
+      year: q.year
+    }));
 
   return {
     id: row.id,
@@ -60,6 +117,9 @@ export function toPublicResearcherCardDto(row: PublicResearcherRow): PublicResea
       code: row.department.faculty.code
     },
     photoUrl: formatPublicStaffPhotoUrl(row.id, row.photoUrl),
+    qualifications: visibleQualifications,
+    specializations: visibleSpecializations,
+    additionalSpecializationCount,
     researchInterests: visibleInterests,
     additionalInterestCount,
     verifiedPublicationCount: row.verifiedPublicationCount

@@ -1,21 +1,20 @@
 import type { PublicationType, Role, UserStatus } from "@prisma/client";
 
 export interface PublicStatisticsDto {
-  discoverableResearchers: number;
-  verifiedPublications: number;
+  publicAcademicStaff: number;
   activeFaculties: number;
   activeDepartments: number;
+  verifiedPublications: number;
 }
 
-export interface PublicResearchAreaDto {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  discoverableResearcherCount: number;
+export interface PublicQualificationSummaryDto {
+  degree: string;
+  fieldOfStudy: string;
+  institution: string;
+  year: number;
 }
 
-export interface PublicResearcherCardDto {
+export interface PublicAcademicStaffCardDto {
   id: string;
   displayName: string;
   academicTitle: string | null;
@@ -31,6 +30,9 @@ export interface PublicResearcherCardDto {
     code: string;
   };
   photoUrl: string | null;
+  qualifications: PublicQualificationSummaryDto[];
+  specializations: string[];
+  additionalSpecializationCount: number;
   researchInterests: Array<{
     id: string;
     name: string;
@@ -38,6 +40,35 @@ export interface PublicResearcherCardDto {
   }>;
   additionalInterestCount: number;
   verifiedPublicationCount: number;
+}
+
+export interface PublicDepartmentSummaryDto {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface PublicFacultyCardDto {
+  id: string;
+  name: string;
+  code: string;
+  description: string | null;
+  activeDepartmentCount: number;
+  discoverableStaffCount: number;
+  departments: PublicDepartmentSummaryDto[];
+}
+
+export interface PublicExpertiseAreaDto {
+  name: string;
+  discoverableStaffCount: number;
+}
+
+export interface PublicResearchAreaDto {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  discoverableStaffCount: number;
 }
 
 export interface PublicPublicationAuthorDto {
@@ -63,24 +94,16 @@ export interface PublicPublicationCardDto {
   authors: PublicPublicationAuthorDto[];
 }
 
-export interface PublicFacultyCardDto {
-  id: string;
-  name: string;
-  code: string;
-  description: string | null;
-  activeDepartmentCount: number;
-  discoverableResearcherCount: number;
-}
-
 export interface PublicHomepageDto {
   statistics: PublicStatisticsDto;
-  researchAreas: PublicResearchAreaDto[];
-  featuredResearchers: PublicResearcherCardDto[];
-  recentPublications: PublicPublicationCardDto[];
+  academicStaff: PublicAcademicStaffCardDto[];
   faculties: PublicFacultyCardDto[];
+  expertiseAreas: PublicExpertiseAreaDto[];
+  researchAreas: PublicResearchAreaDto[];
+  recentPublications: PublicPublicationCardDto[];
 }
 
-export interface PublicResearcherRow {
+export interface PublicAcademicStaffRow {
   id: string;
   academicTitle: string | null;
   firstName: string;
@@ -88,6 +111,7 @@ export interface PublicResearcherRow {
   lastName: string;
   academicRank: string;
   photoUrl: string | null;
+  specializations: string[];
   department: {
     id: string;
     name: string;
@@ -98,6 +122,12 @@ export interface PublicResearcherRow {
       code: string;
     };
   };
+  qualifications: Array<{
+    degree: string;
+    fieldOfStudy: string;
+    institution: string;
+    year: number;
+  }>;
   interests: Array<{
     area: {
       id: string;
@@ -139,10 +169,11 @@ export interface PublicPublicationRow {
 export interface PublicRepository {
   getHomepageData(): Promise<{
     statistics: PublicStatisticsDto;
-    researchAreas: PublicResearchAreaDto[];
-    featuredResearchers: PublicResearcherRow[];
-    recentPublications: PublicPublicationRow[];
+    academicStaff: PublicAcademicStaffRow[];
     faculties: PublicFacultyCardDto[];
+    expertiseAreas: PublicExpertiseAreaDto[];
+    researchAreas: PublicResearchAreaDto[];
+    recentPublications: PublicPublicationRow[];
   }>;
   findPublicStaffPhotoKey(staffId: string): Promise<string | null>;
 }

@@ -14,8 +14,11 @@ export function findActiveNavigation<T extends NavItem>(
 
   for (const item of items) {
     if (path === item.href) return { item, current: "page" };
-    if (item.match === "nested" && path.startsWith(item.href + "/") &&
-        (!active || item.href.length > active.item.href.length)) {
+    if (
+      item.match === "nested" &&
+      path.startsWith(item.href + "/") &&
+      (!active || item.href.length > active.item.href.length)
+    ) {
       active = { item, current: "location" };
     }
   }
@@ -23,16 +26,18 @@ export function findActiveNavigation<T extends NavItem>(
   return active;
 }
 
-export type PublicSearchMode = "researchers" | "publications";
+export type PublicSearchMode = "staff" | "publications";
 
 export const PUBLIC_SEARCH_MAX_LENGTH = 200;
 
 /**
- * Builds a safe, URL-encoded public directory destination for the homepage discovery search.
+ * Builds a safe, URL-encoded public directory destination for homepage discovery search.
  * Conventions shared with Phase 11 (/staff) and Phase 12 (/publications):
  * - q: text search query
- * - researchArea: ResearchArea UUID filter
  * - facultyId: Faculty UUID filter
+ * - departmentId: Department UUID filter
+ * - specialization: Declared area of specialization filter
+ * - researchArea: ResearchArea UUID filter
  */
 export function buildPublicSearchHref(mode: PublicSearchMode, rawQuery: string): string {
   const basePath = mode === "publications" ? "/publications" : "/staff";
@@ -45,14 +50,20 @@ export function buildPublicSearchHref(mode: PublicSearchMode, rawQuery: string):
 }
 
 export function buildPublicStaffFilterHref(filters: {
-  researchArea?: string;
+  q?: string;
   facultyId?: string;
   departmentId?: string;
+  specialization?: string;
+  researchArea?: string;
 }): string {
   const params = new URLSearchParams();
-  if (filters.researchArea) params.set("researchArea", filters.researchArea);
+  const trimmedQuery = filters.q?.trim().slice(0, PUBLIC_SEARCH_MAX_LENGTH);
+  if (trimmedQuery) params.set("q", trimmedQuery);
   if (filters.facultyId) params.set("facultyId", filters.facultyId);
   if (filters.departmentId) params.set("departmentId", filters.departmentId);
+  const trimmedSpecialization = filters.specialization?.trim().slice(0, 100);
+  if (trimmedSpecialization) params.set("specialization", trimmedSpecialization);
+  if (filters.researchArea) params.set("researchArea", filters.researchArea);
   const qs = params.toString();
   return qs ? `/staff?${qs}` : "/staff";
 }
@@ -77,8 +88,10 @@ export function getDashboardBreadcrumbs(
   const segments = pathname.split("/").filter(Boolean);
   const detail = trail.detailRoutes.find(({ pattern }) => {
     const parts = pattern.split("/").filter(Boolean);
-    return parts.length === segments.length &&
-      parts.every((part, index) => part === segments[index] || part === "[id]");
+    return (
+      parts.length === segments.length &&
+      parts.every((part, index) => part === segments[index] || part === "[id]")
+    );
   });
 
   if (active.current === "location" && (detail || currentLabel)) {

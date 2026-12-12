@@ -7,24 +7,38 @@ import { toPublicProfilePreviewDto, toSelfProfileDto } from "./profile.mapper";
 import {
   normalizeResearchAreaIds,
   parseValidatedProfileUpdate,
+  type CreateAchievementInput,
+  type CreateCourseInput,
+  type CreateExperienceInput,
   type CreateQualificationInput,
   type ResearchAreasQuery,
+  type UpdateAchievementInput,
+  type UpdateCourseInput,
+  type UpdateExperienceInput,
   type UpdateProfilePreferencesInput,
   type UpdateQualificationInput,
-  type UpdateSelfProfileInput
+  type UpdateSelfProfileInput,
+  type UpdateSpecializationsInput
 } from "./profile.schema";
 import type {
+  CourseTaughtDto,
   ProfileRepository,
   PublicProfilePreviewDto,
   QualificationDto,
   ResearchAreaDto,
   SelfProfileDto,
+  StaffAchievementDto,
+  StaffExperienceDto,
   StaffResearchInterestDto
 } from "./profile.types";
 
 export interface ProfileService {
   getOwnProfile(userId: string): Promise<SelfProfileDto>;
   updateOwnProfile(userId: string, input: UpdateSelfProfileInput): Promise<SelfProfileDto>;
+  updateOwnSpecializations(
+    userId: string,
+    input: UpdateSpecializationsInput
+  ): Promise<SelfProfileDto>;
   updateOwnPreferences(
     userId: string,
     input: UpdateProfilePreferencesInput
@@ -46,6 +60,33 @@ export interface ProfileService {
     input: UpdateQualificationInput
   ): Promise<QualificationDto>;
   deleteOwnQualification(userId: string, qualificationId: string): Promise<void>;
+
+  listOwnCourses(userId: string): Promise<CourseTaughtDto[]>;
+  createOwnCourse(userId: string, input: CreateCourseInput): Promise<CourseTaughtDto>;
+  updateOwnCourse(
+    userId: string,
+    courseId: string,
+    input: UpdateCourseInput
+  ): Promise<CourseTaughtDto>;
+  deleteOwnCourse(userId: string, courseId: string): Promise<void>;
+
+  listOwnExperiences(userId: string): Promise<StaffExperienceDto[]>;
+  createOwnExperience(userId: string, input: CreateExperienceInput): Promise<StaffExperienceDto>;
+  updateOwnExperience(
+    userId: string,
+    experienceId: string,
+    input: UpdateExperienceInput
+  ): Promise<StaffExperienceDto>;
+  deleteOwnExperience(userId: string, experienceId: string): Promise<void>;
+
+  listOwnAchievements(userId: string): Promise<StaffAchievementDto[]>;
+  createOwnAchievement(userId: string, input: CreateAchievementInput): Promise<StaffAchievementDto>;
+  updateOwnAchievement(
+    userId: string,
+    achievementId: string,
+    input: UpdateAchievementInput
+  ): Promise<StaffAchievementDto>;
+  deleteOwnAchievement(userId: string, achievementId: string): Promise<void>;
 
   listActiveResearchAreas(
     query: ResearchAreasQuery
@@ -83,6 +124,12 @@ export function createProfileService(deps: {
       return toSelfProfileDto(updated);
     },
 
+    async updateOwnSpecializations(userId: string, input: UpdateSpecializationsInput) {
+      const validated = parseValidatedProfileUpdate({ specializations: input.specializations });
+      const updated = await repo.updateProfileFields(userId, validated);
+      return toSelfProfileDto(updated);
+    },
+
     async updateOwnPreferences(userId: string, input: UpdateProfilePreferencesInput) {
       const updated = await repo.updatePreferences(userId, input);
       return toSelfProfileDto(updated);
@@ -101,7 +148,6 @@ export function createProfileService(deps: {
     },
 
     async uploadOwnPhoto(userId: string, fileBuffer: Buffer) {
-      // Ensure profile exists before spending storage I/O
       const existing = await repo.getPhotoKeyByUserId(userId);
       if (!existing) {
         throw new AppError(
@@ -114,20 +160,17 @@ export function createProfileService(deps: {
       const processed = await processProfilePhoto(fileBuffer, photoMaxBytes);
       const newKey = photoStorage.generateKey();
 
-      // Stage new image first; never remove previous photo until DB transaction succeeds
       await photoStorage.save(newKey, processed.buffer);
 
       let result: Awaited<ReturnType<ProfileRepository["replacePhotoKey"]>>;
       try {
         result = await repo.replacePhotoKey(userId, newKey);
       } catch (error) {
-        // Clean up staged file if database persistence fails
         await photoStorage.remove(newKey).catch(() => undefined);
         throw error;
       }
 
       if (result.previousKey && result.previousKey !== newKey) {
-        // Best-effort cleanup of previous file after DB commit
         await photoStorage.remove(result.previousKey).catch(() => undefined);
       }
 
@@ -182,6 +225,58 @@ export function createProfileService(deps: {
 
     async deleteOwnQualification(userId: string, qualificationId: string) {
       await repo.deleteQualification(userId, qualificationId);
+    },
+
+    async listOwnCourses(userId: string) {
+      return repo.listCourses(userId);
+    },
+
+    async createOwnCourse(userId: string, input: CreateCourseInput) {
+      return repo.createCourse(userId, input);
+    },
+
+    async updateOwnCourse(userId: string, courseId: string, input: UpdateCourseInput) {
+      return repo.updateCourse(userId, courseId, input);
+    },
+
+    async deleteOwnCourse(userId: string, courseId: string) {
+      await repo.deleteCourse(userId, courseId);
+    },
+
+    async listOwnExperiences(userId: string) {
+      return repo.listExperiences(userId);
+    },
+
+    async createOwnExperience(userId: string, input: CreateExperienceInput) {
+      return repo.createExperience(userId, input);
+    },
+
+    async updateOwnExperience(userId: string, experienceId: string, input: UpdateExperienceInput) {
+      return repo.updateExperience(userId, experienceId, input);
+    },
+
+    async deleteOwnExperience(userId: string, experienceId: string) {
+      await repo.deleteExperience(userId, experienceId);
+    },
+
+    async listOwnAchievements(userId: string) {
+      return repo.listAchievements(userId);
+    },
+
+    async createOwnAchievement(userId: string, input: CreateAchievementInput) {
+      return repo.createAchievement(userId, input);
+    },
+
+    async updateOwnAchievement(
+      userId: string,
+      achievementId: string,
+      input: UpdateAchievementInput
+    ) {
+      return repo.updateAchievement(userId, achievementId, input);
+    },
+
+    async deleteOwnAchievement(userId: string, achievementId: string) {
+      await repo.deleteAchievement(userId, achievementId);
     },
 
     async listActiveResearchAreas(query: ResearchAreasQuery) {

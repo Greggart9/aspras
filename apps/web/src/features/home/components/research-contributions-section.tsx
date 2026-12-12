@@ -8,21 +8,29 @@ import { Card, CardContent } from "@/components/ui/card";
 import { routes } from "@/config/routes";
 import type { PublicPublicationCardData } from "@/features/home/types";
 
-export interface RecentPublicationsSectionProps {
+export interface ResearchContributionsSectionProps {
   publications: PublicPublicationCardData[];
+  totalVerifiedPublications: number;
 }
 
-export function RecentPublicationsSection({ publications }: RecentPublicationsSectionProps) {
+export function ResearchContributionsSection({
+  publications,
+  totalVerifiedPublications
+}: ResearchContributionsSectionProps) {
   return (
     <PublicSection
-      id="recent-publications"
-      title="Recent research publications"
-      description="Explore recently verified scholarly contributions from academic staff across the university."
+      id="research-contributions"
+      title="Research contributions and scholarly activity"
+      description={
+        totalVerifiedPublications > 0
+          ? `Explore recent administratively verified publications enriching university academic staff profiles (${totalVerifiedPublications} verified institutional ${totalVerifiedPublications === 1 ? "record" : "records"}).`
+          : "Explore administratively verified publications linked to university academic staff profiles."
+      }
       muted
       action={
         <Button asChild variant="outline" size="sm">
           <Link href={routes.publicPublications}>
-            View all publications
+            Browse research publications
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </Button>
@@ -33,13 +41,13 @@ export function RecentPublicationsSection({ publications }: RecentPublicationsSe
           <CardContent className="p-0">
             <EmptyState
               icon={<BookOpen aria-hidden="true" className="size-5" />}
-              title="No verified publications yet"
-              description="Verified research publications will appear here as they are approved."
+              title="No verified publications are published yet"
+              description="Verified scholarly contributions linked to academic staff profiles will appear here once approved."
             />
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {publications.map((publication) => (
             <PublicationCard key={publication.id} publication={publication} />
           ))}

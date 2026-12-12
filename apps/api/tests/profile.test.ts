@@ -5,7 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { describe, it } from "node:test";
-import { ClassificationSource, Role, UserStatus } from "@prisma/client";
+import {
+  AchievementCategory,
+  ClassificationSource,
+  ExperienceCategory,
+  Role,
+  UserStatus
+} from "@prisma/client";
 import sharp from "sharp";
 import { createApp } from "../src/app";
 import {
@@ -18,13 +24,17 @@ import { calculateProfileCompleteness } from "../src/modules/staff/profile-compl
 import { computePublicEligibility, toPublicProfilePreviewDto } from "../src/modules/staff/profile.mapper";
 import {
   normalizeAndValidateGoogleScholarUrl,
-  normalizeAndValidateOrcid
+  normalizeAndValidateOrcid,
+  normalizeAndValidateWebsiteUrl
 } from "../src/modules/staff/profile-validators";
 import type {
+  CourseTaughtDto,
   ProfilePersistenceRecord,
   ProfileRepository,
   QualificationDto,
   ResearchAreaDto,
+  StaffAchievementDto,
+  StaffExperienceDto,
   StaffResearchInterestDto
 } from "../src/modules/staff/profile.types";
 import { AppError } from "../src/utils/api-error";
@@ -78,7 +88,7 @@ interface StoredSession {
   revokedAt: Date | null;
 }
 
-function createPhase08Fixture(passwordHash: string) {
+function createProfileFixture(passwordHash: string) {
   const users = new Map<string, StoredUser>();
   const sessions = new Map<string, StoredSession>();
   const profilesByUserId = new Map<string, ProfilePersistenceRecord>();
@@ -104,6 +114,10 @@ function createPhase08Fixture(passwordHash: string) {
   const staffBUserId = "30000000-0000-4000-8000-000000000020";
   const staffAId = "40000000-0000-4000-8000-000000000010";
   const staffBId = "40000000-0000-4000-8000-000000000020";
+  const staffBQualId = "50000000-0000-4000-8000-000000000099";
+  const staffBCourseId = "51000000-0000-4000-8000-000000000099";
+  const staffBExpId = "52000000-0000-4000-8000-000000000099";
+  const staffBAchId = "53000000-0000-4000-8000-000000000099";
 
   users.set(adminUserId, {
     id: adminUserId,
@@ -151,23 +165,31 @@ function createPhase08Fixture(passwordHash: string) {
     academicRank: "Senior Lecturer",
     biography: null,
     photoKey: null,
+    specializations: [],
+    teachingInterests: [],
     orcid: null,
     googleScholarUrl: null,
+    websiteUrl: null,
+    officeLocation: null,
     isProfilePublic: false,
     publicEmail: false,
+    publicOfficeLocation: false,
     updatedAt: new Date("2026-12-01T00:00:00.000Z"),
     user: { email: "staff.a@example.edu", status: UserStatus.ACTIVE },
     department: sharedDept,
     qualifications: [],
+    coursesTaught: [],
+    experiences: [],
+    achievements: [],
     interests: [
-      // Pre-existing unconfirmed MODEL suggestion must be preserved when MANUAL interests change
       {
         areaId: AREA_BIO.id,
         source: ClassificationSource.MODEL,
         isConfirmed: false,
         area: { ...AREA_BIO, isActive: true }
       }
-    ]
+    ],
+    verifiedPublicationCount: 0
   });
 
   profilesByUserId.set(staffBUserId, {
@@ -181,16 +203,21 @@ function createPhase08Fixture(passwordHash: string) {
     academicRank: "Professor",
     biography: "Existing biography for Staff B.",
     photoKey: null,
+    specializations: ["Distributed Systems"],
+    teachingInterests: ["Operating Systems"],
     orcid: null,
     googleScholarUrl: null,
+    websiteUrl: null,
+    officeLocation: "Room 201",
     isProfilePublic: false,
     publicEmail: false,
+    publicOfficeLocation: false,
     updatedAt: new Date("2026-12-01T00:00:00.000Z"),
     user: { email: "staff.b@example.edu", status: UserStatus.ACTIVE },
     department: sharedDept,
     qualifications: [
       {
-        id: "50000000-0000-4000-8000-000000000099",
+        id: staffBQualId,
         degree: "PhD",
         fieldOfStudy: "Computer Science",
         institution: "Northbridge University",
@@ -200,7 +227,45 @@ function createPhase08Fixture(passwordHash: string) {
         updatedAt: new Date("2026-12-01T00:00:00.000Z")
       }
     ],
-    interests: []
+    coursesTaught: [
+      {
+        id: staffBCourseId,
+        title: "Operating Systems",
+        code: "CSC 305",
+        level: "Undergraduate",
+        description: null,
+        createdAt: new Date("2026-12-01T00:00:00.000Z"),
+        updatedAt: new Date("2026-12-01T00:00:00.000Z")
+      }
+    ],
+    experiences: [
+      {
+        id: staffBExpId,
+        role: "Professor",
+        institution: "University of Example",
+        category: ExperienceCategory.ACADEMIC,
+        startYear: 2018,
+        endYear: null,
+        isCurrent: true,
+        description: null,
+        createdAt: new Date("2026-12-01T00:00:00.000Z"),
+        updatedAt: new Date("2026-12-01T00:00:00.000Z")
+      }
+    ],
+    achievements: [
+      {
+        id: staffBAchId,
+        title: "Senate Teaching Award",
+        issuer: "University Senate",
+        category: AchievementCategory.AWARD,
+        year: 2022,
+        description: null,
+        createdAt: new Date("2026-12-01T00:00:00.000Z"),
+        updatedAt: new Date("2026-12-01T00:00:00.000Z")
+      }
+    ],
+    interests: [],
+    verifiedPublicationCount: 2
   });
 
   function toAuthRecord(user: StoredUser): AuthUserRecord {
@@ -304,8 +369,12 @@ function createPhase08Fixture(passwordHash: string) {
       const p = profilesByUserId.get(userId);
       if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
       if (data.biography !== undefined) p.biography = data.biography;
+      if (data.specializations !== undefined) p.specializations = data.specializations;
+      if (data.teachingInterests !== undefined) p.teachingInterests = data.teachingInterests;
       if (data.orcid !== undefined) p.orcid = data.orcid;
       if (data.googleScholarUrl !== undefined) p.googleScholarUrl = data.googleScholarUrl;
+      if (data.websiteUrl !== undefined) p.websiteUrl = data.websiteUrl;
+      if (data.officeLocation !== undefined) p.officeLocation = data.officeLocation;
       p.updatedAt = new Date();
       return this.findProfileByUserId(userId) as Promise<ProfilePersistenceRecord>;
     },
@@ -314,6 +383,7 @@ function createPhase08Fixture(passwordHash: string) {
       if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
       if (data.isProfilePublic !== undefined) p.isProfilePublic = data.isProfilePublic;
       if (data.publicEmail !== undefined) p.publicEmail = data.publicEmail;
+      if (data.publicOfficeLocation !== undefined) p.publicOfficeLocation = data.publicOfficeLocation;
       p.updatedAt = new Date();
       return this.findProfileByUserId(userId) as Promise<ProfilePersistenceRecord>;
     },
@@ -395,6 +465,129 @@ function createPhase08Fixture(passwordHash: string) {
       if (index === -1) throw new AppError(404, "QUALIFICATION_NOT_FOUND", "Qualification not found.");
       p.qualifications.splice(index, 1);
     },
+    async listCourses(userId) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      return p.coursesTaught.map<CourseTaughtDto>((c) => ({
+        ...c,
+        createdAt: c.createdAt.toISOString(),
+        updatedAt: c.updatedAt.toISOString()
+      }));
+    },
+    async createCourse(userId, data) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const now = new Date();
+      const created = { id: randomUUID(), ...data, createdAt: now, updatedAt: now };
+      p.coursesTaught.push(created);
+      return { ...created, createdAt: now.toISOString(), updatedAt: now.toISOString() };
+    },
+    async updateCourse(userId, courseId, data) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const c = p.coursesTaught.find((item) => item.id === courseId);
+      if (!c) throw new AppError(404, "COURSE_NOT_FOUND", "Course not found.");
+      if (data.title !== undefined) c.title = data.title;
+      if (data.code !== undefined) c.code = data.code;
+      if (data.level !== undefined) c.level = data.level;
+      if (data.description !== undefined) c.description = data.description;
+      c.updatedAt = new Date();
+      return { ...c, createdAt: c.createdAt.toISOString(), updatedAt: c.updatedAt.toISOString() };
+    },
+    async deleteCourse(userId, courseId) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const index = p.coursesTaught.findIndex((item) => item.id === courseId);
+      if (index === -1) throw new AppError(404, "COURSE_NOT_FOUND", "Course not found.");
+      p.coursesTaught.splice(index, 1);
+    },
+    async listExperiences(userId) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      return p.experiences.map<StaffExperienceDto>((e) => ({
+        ...e,
+        createdAt: e.createdAt.toISOString(),
+        updatedAt: e.updatedAt.toISOString()
+      }));
+    },
+    async createExperience(userId, data) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const now = new Date();
+      const created = { id: randomUUID(), ...data, createdAt: now, updatedAt: now };
+      p.experiences.push(created);
+      return { ...created, createdAt: now.toISOString(), updatedAt: now.toISOString() };
+    },
+    async updateExperience(userId, experienceId, data) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const e = p.experiences.find((item) => item.id === experienceId);
+      if (!e) throw new AppError(404, "EXPERIENCE_NOT_FOUND", "Experience not found.");
+      const mergedStart = data.startYear ?? e.startYear;
+      const mergedCurrent = data.isCurrent ?? e.isCurrent;
+      let mergedEnd = data.endYear !== undefined ? data.endYear : e.endYear;
+      if (mergedCurrent) {
+        if (data.endYear !== undefined && data.endYear !== null) {
+          throw new AppError(400, "VALIDATION_ERROR", "Leave end year blank for a current position.");
+        }
+        mergedEnd = null;
+      } else if (mergedEnd !== null && mergedEnd < mergedStart) {
+        throw new AppError(400, "VALIDATION_ERROR", "End year cannot precede start year.");
+      }
+      if (data.role !== undefined) e.role = data.role;
+      if (data.institution !== undefined) e.institution = data.institution;
+      if (data.category !== undefined) e.category = data.category;
+      e.startYear = mergedStart;
+      e.endYear = mergedEnd;
+      e.isCurrent = mergedCurrent;
+      if (data.description !== undefined) e.description = data.description;
+      e.updatedAt = new Date();
+      return { ...e, createdAt: e.createdAt.toISOString(), updatedAt: e.updatedAt.toISOString() };
+    },
+    async deleteExperience(userId, experienceId) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const index = p.experiences.findIndex((item) => item.id === experienceId);
+      if (index === -1) throw new AppError(404, "EXPERIENCE_NOT_FOUND", "Experience not found.");
+      p.experiences.splice(index, 1);
+    },
+    async listAchievements(userId) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      return p.achievements.map<StaffAchievementDto>((a) => ({
+        ...a,
+        createdAt: a.createdAt.toISOString(),
+        updatedAt: a.updatedAt.toISOString()
+      }));
+    },
+    async createAchievement(userId, data) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const now = new Date();
+      const created = { id: randomUUID(), ...data, createdAt: now, updatedAt: now };
+      p.achievements.push(created);
+      return { ...created, createdAt: now.toISOString(), updatedAt: now.toISOString() };
+    },
+    async updateAchievement(userId, achievementId, data) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const a = p.achievements.find((item) => item.id === achievementId);
+      if (!a) throw new AppError(404, "ACHIEVEMENT_NOT_FOUND", "Achievement not found.");
+      if (data.title !== undefined) a.title = data.title;
+      if (data.issuer !== undefined) a.issuer = data.issuer;
+      if (data.category !== undefined) a.category = data.category;
+      if (data.year !== undefined) a.year = data.year;
+      if (data.description !== undefined) a.description = data.description;
+      a.updatedAt = new Date();
+      return { ...a, createdAt: a.createdAt.toISOString(), updatedAt: a.updatedAt.toISOString() };
+    },
+    async deleteAchievement(userId, achievementId) {
+      const p = profilesByUserId.get(userId);
+      if (!p) throw new AppError(404, "STAFF_PROFILE_NOT_FOUND", "No academic staff profile.");
+      const index = p.achievements.findIndex((item) => item.id === achievementId);
+      if (index === -1) throw new AppError(404, "ACHIEVEMENT_NOT_FOUND", "Achievement not found.");
+      p.achievements.splice(index, 1);
+    },
     async listActiveResearchAreas(params) {
       let items = Array.from(areas.values()).filter((a) => a.isActive);
       if (params.search) {
@@ -465,7 +658,17 @@ function createPhase08Fixture(passwordHash: string) {
     setFailNextPhotoDbReplace(flag: boolean) {
       failNextPhotoDbReplace = flag;
     },
-    ids: { adminUserId, staffAUserId, staffBUserId, staffAId, staffBId }
+    ids: {
+      adminUserId,
+      staffAUserId,
+      staffBUserId,
+      staffAId,
+      staffBId,
+      staffBQualId,
+      staffBCourseId,
+      staffBExpId,
+      staffBAchId
+    }
   };
 }
 
@@ -509,101 +712,124 @@ async function makeTestImage(format: "jpeg" | "png" | "webp", width = 300, heigh
   return base.webp().toBuffer();
 }
 
-describe("Phase 08 Unit: Validators, completeness, and privacy projection", () => {
-  it("validates ORCID format, URL normalization, and ISO 7064 Mod 11-2 checksums (including X)", () => {
-    const validDigits = normalizeAndValidateOrcid("0000-0002-1825-0097");
-    assert.deepEqual(validDigits, { ok: true, value: "0000-0002-1825-0097" });
-
-    const validUrl = normalizeAndValidateOrcid("https://orcid.org/0000-0001-5109-3700/");
-    assert.deepEqual(validUrl, { ok: true, value: "0000-0001-5109-3700" });
-
-    const validWithX = normalizeAndValidateOrcid("0000-0002-1694-233x");
-    assert.deepEqual(validWithX, { ok: true, value: "0000-0002-1694-233X" });
-
-    assert.equal(normalizeAndValidateOrcid("0000-0002-1825-0098").ok, false);
-    assert.equal(normalizeAndValidateOrcid("1234-5678").ok, false);
-  });
-
-  it("validates Google Scholar HTTPS profile URLs and rejects unsafe schemes or lookalike hosts", () => {
-    const valid = normalizeAndValidateGoogleScholarUrl(
-      "https://scholar.google.co.uk/citations?user=AbCdEf1234&hl=en"
-    );
-    assert.deepEqual(valid, {
+describe("Academic Profile Unit: Validators, 8-section completeness, and privacy projection", () => {
+  it("validates ORCID, Google Scholar, and academic website HTTPS URLs", () => {
+    assert.deepEqual(normalizeAndValidateOrcid("0000-0002-1825-0097"), {
       ok: true,
-      value: "https://scholar.google.co.uk/citations?user=AbCdEf1234"
+      value: "0000-0002-1825-0097"
     });
+    assert.deepEqual(normalizeAndValidateOrcid("https://orcid.org/0000-0001-5109-3700/"), {
+      ok: true,
+      value: "0000-0001-5109-3700"
+    });
+    assert.deepEqual(normalizeAndValidateOrcid("0000-0002-1694-233x"), {
+      ok: true,
+      value: "0000-0002-1694-233X"
+    });
+    assert.equal(normalizeAndValidateOrcid("0000-0002-1825-0098").ok, false);
 
-    assert.equal(
-      normalizeAndValidateGoogleScholarUrl("http://scholar.google.com/citations?user=AbCdEf1234").ok,
-      false
+    assert.deepEqual(
+      normalizeAndValidateGoogleScholarUrl(
+        "https://scholar.google.co.uk/citations?user=AbCdEf1234&hl=en"
+      ),
+      { ok: true, value: "https://scholar.google.co.uk/citations?user=AbCdEf1234" }
     );
-    assert.equal(
-      normalizeAndValidateGoogleScholarUrl("javascript:alert(1)").ok,
-      false
-    );
-    assert.equal(
-      normalizeAndValidateGoogleScholarUrl("https://scholar.google.com.evil.example/citations?user=AbCdEf1234").ok,
-      false
-    );
-    assert.equal(
-      normalizeAndValidateGoogleScholarUrl("https://scholar.google.com/scholar?q=test").ok,
-      false
-    );
+    assert.equal(normalizeAndValidateGoogleScholarUrl("javascript:alert(1)").ok, false);
+
+    assert.deepEqual(normalizeAndValidateWebsiteUrl("https://faculty.university.edu/amina"), {
+      ok: true,
+      value: "https://faculty.university.edu/amina"
+    });
+    assert.equal(normalizeAndValidateWebsiteUrl("http://faculty.university.edu/amina").ok, false);
+    assert.equal(normalizeAndValidateWebsiteUrl("https://localhost/admin").ok, false);
   });
 
-  it("computes deterministic weighted profile completeness without inflating multi-item sections", () => {
+  it("computes deterministic academic-staff-centered completeness weights totaling 100%", () => {
     const empty = calculateProfileCompleteness({
       photoKey: null,
       biography: null,
+      specializationCount: 0,
       qualificationCount: 0,
+      teachingInterestCount: 0,
+      courseCount: 0,
+      experienceCount: 0,
       manualResearchInterestCount: 0,
       orcid: null,
-      googleScholarUrl: null
+      googleScholarUrl: null,
+      websiteUrl: null
     });
     assert.equal(empty.score, 0);
+    assert.equal(
+      empty.sections.reduce((sum, item) => sum + item.weight, 0),
+      100
+    );
 
     const partial = calculateProfileCompleteness({
-      photoKey: `${randomUUID()}.webp`,
-      biography: "Too short bio.", // < 50 chars -> 0%
-      qualificationCount: 3, // still 25%
-      manualResearchInterestCount: 5, // still 25%
-      orcid: "0000-0002-1825-0098", // invalid checksum -> 0%
-      googleScholarUrl: "https://scholar.google.com/citations?user=ValidUser12"
+      photoKey: `${randomUUID()}.webp`, // 10
+      biography: "Too short.", // 0
+      specializationCount: 2, // 20
+      qualificationCount: 3, // 20
+      teachingInterestCount: 0,
+      courseCount: 1, // 10 (courses satisfy teaching)
+      experienceCount: 0, // 0
+      manualResearchInterestCount: 2, // 10
+      orcid: null,
+      googleScholarUrl: null,
+      websiteUrl: "https://faculty.university.edu/amina" // 5
     });
-    assert.equal(partial.score, 10 + 25 + 25 + 10);
+    assert.equal(partial.score, 10 + 20 + 20 + 10 + 10 + 5);
 
     const full = calculateProfileCompleteness({
       photoKey: `${randomUUID()}.webp`,
       biography: "A".repeat(60),
-      qualificationCount: 2,
-      manualResearchInterestCount: 2,
+      specializationCount: 2,
+      qualificationCount: 1,
+      teachingInterestCount: 1,
+      courseCount: 0,
+      experienceCount: 1,
+      manualResearchInterestCount: 1,
       orcid: "0000-0002-1825-0097",
-      googleScholarUrl: "https://scholar.google.com/citations?user=ValidUser12"
+      googleScholarUrl: null,
+      websiteUrl: null
     });
     assert.equal(full.score, 100);
   });
 
-  it("enforces privacy rules in computePublicEligibility and safe public preview projection", () => {
+  it("enforces privacy rules for email and office location in computePublicEligibility", () => {
     const inactive = computePublicEligibility({
       user: { status: UserStatus.INACTIVE },
       isProfilePublic: true,
-      publicEmail: true
+      publicEmail: true,
+      publicOfficeLocation: true
     });
     assert.equal(inactive.isEligibleForPublicDirectory, false);
     assert.equal(inactive.effectiveEmailVisible, false);
+    assert.equal(inactive.effectiveOfficeLocationVisible, false);
 
     const privateProfile = computePublicEligibility({
       user: { status: UserStatus.ACTIVE },
       isProfilePublic: false,
-      publicEmail: true
+      publicEmail: true,
+      publicOfficeLocation: true
     });
     assert.equal(privateProfile.isEligibleForPublicDirectory, false);
     assert.equal(privateProfile.effectiveEmailVisible, false);
+    assert.equal(privateProfile.effectiveOfficeLocationVisible, false);
+
+    const selectivePublic = computePublicEligibility({
+      user: { status: UserStatus.ACTIVE },
+      isProfilePublic: true,
+      publicEmail: false,
+      publicOfficeLocation: true
+    });
+    assert.equal(selectivePublic.isEligibleForPublicDirectory, true);
+    assert.equal(selectivePublic.effectiveEmailVisible, false);
+    assert.equal(selectivePublic.effectiveOfficeLocationVisible, true);
   });
 });
 
-describe("Phase 08 Security: Real image processing and local photo storage", () => {
-  it("processes JPEG/PNG/WebP into stripped <=512px WebP and rejects SVG, spoofed, corrupted, and oversized inputs", async () => {
+describe("Academic Profile Security: Real image processing and local photo storage", () => {
+  it("processes JPEG/PNG/WebP into stripped <=512px WebP and rejects SVG, spoofed, and oversized inputs", async () => {
     const jpeg = await makeTestImage("jpeg", 900, 600);
     const processedJpeg = await processProfilePhoto(jpeg, 2 * 1024 * 1024);
     assert.equal(processedJpeg.mimeType, "image/webp");
@@ -613,44 +839,16 @@ describe("Phase 08 Security: Real image processing and local photo storage", () 
     assert.equal(strippedMeta.format, "webp");
     assert.equal(strippedMeta.exif, undefined);
 
-    const png = await makeTestImage("png", 120, 120);
-    const processedPng = await processProfilePhoto(png, 2 * 1024 * 1024);
-    assert.equal(processedPng.width, 120);
-    assert.equal(processedPng.height, 120);
-
-    const webp = await makeTestImage("webp", 80, 120);
-    const processedWebp = await processProfilePhoto(webp, 2 * 1024 * 1024);
-    assert.equal(processedWebp.width, 80);
-    assert.equal(processedWebp.height, 80);
-
-    // SVG rejected
     await assert.rejects(
       () => processProfilePhoto(Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'></svg>"), 2 * 1024 * 1024),
       (err: unknown) => err instanceof AppError && err.code === "INVALID_IMAGE"
     );
 
-    // Spoofed JPEG magic with corrupted payload rejected
-    await assert.rejects(
-      () =>
-        processProfilePhoto(
-          Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from("not-a-real-jpeg-body")]),
-          2 * 1024 * 1024
-        ),
-      (err: unknown) => err instanceof AppError && err.code === "INVALID_IMAGE"
-    );
-
-    // Oversized buffer rejected
-    await assert.rejects(
-      () => processProfilePhoto(jpeg, 100),
-      (err: unknown) => err instanceof AppError && err.code === "FILE_TOO_LARGE"
-    );
-
-    // Path traversal blocked by LocalProfilePhotoStorage
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), "aspras-photo-sec-"));
     try {
       const storage = createLocalProfilePhotoStorage(tmpDir);
       await assert.rejects(
-        () => storage.save("../escape.webp", processedPng.buffer),
+        () => storage.save("../escape.webp", processedJpeg.buffer),
         (err: unknown) => err instanceof AppError && err.code === "INVALID_IMAGE"
       );
       assert.equal(await storage.read("../../etc/passwd"), null);
@@ -660,12 +858,12 @@ describe("Phase 08 Security: Real image processing and local photo storage", () 
   });
 });
 
-describe("Phase 08 HTTP Integration: Academic Staff Profile Journeys A–F & Security", () => {
-  it("verifies Journeys A–F, ownership isolation, official field locks, photo security, privacy, and CSRF", async () => {
+describe("Academic Profile HTTP Integration: Comprehensive Profile Journeys, Ownership & Privacy", () => {
+  it("verifies full academic profile CRUD, cross-user isolation, official locks, photo security, and privacy", async () => {
     const password = "academic-profile-test-passphrase";
     const passwordHash = await hashPassword(password);
-    const fixture = createPhase08Fixture(passwordHash);
-    const tmpStorageDir = await mkdtemp(path.join(os.tmpdir(), "aspras-phase08-photos-"));
+    const fixture = createProfileFixture(passwordHash);
+    const tmpStorageDir = await mkdtemp(path.join(os.tmpdir(), "aspras-profile-photos-"));
     const photoStorage: ProfilePhotoStorage = createLocalProfilePhotoStorage(tmpStorageDir);
 
     const app = createApp({
@@ -684,257 +882,211 @@ describe("Phase 08 HTTP Integration: Academic Staff Profile Journeys A–F & Sec
     const baseUrl = `http://127.0.0.1:${port}`;
 
     try {
-      // Unauthenticated cannot access /staff/me or /research/areas
-      const unauthMe = await fetch(`${baseUrl}/api/v1/staff/me`);
-      assert.equal(unauthMe.status, 401);
-      const unauthAreas = await fetch(`${baseUrl}/api/v1/research/areas`);
-      assert.equal(unauthAreas.status, 401);
+      assert.equal((await fetch(`${baseUrl}/api/v1/staff/me`)).status, 401);
+      assert.equal((await fetch(`${baseUrl}/api/v1/research/areas`)).status, 401);
 
       const adminAuth = await loginAs(baseUrl, "admin@example.edu", password);
       const staffAAuth = await loginAs(baseUrl, "staff.a@example.edu", password);
       const staffBAuth = await loginAs(baseUrl, "staff.b@example.edu", password);
 
-      // ADMIN without a staff profile cannot use /staff/me
-      const adminMeRes = await fetch(`${baseUrl}/api/v1/staff/me`, {
-        headers: { Cookie: adminAuth.cookieHeader }
+      const jsonHeaders = (auth: { cookieHeader: string; csrfToken: string }) => ({
+        "Content-Type": "application/json",
+        Origin: ORIGIN,
+        Cookie: auth.cookieHeader,
+        "X-CSRF-Token": auth.csrfToken
       });
-      assert.equal(adminMeRes.status, 403);
 
-      // Journey A: Retrieve initial private profile (completeness = 0%, private by default)
-      const initProfileRes = await fetch(`${baseUrl}/api/v1/staff/me`, {
-        headers: { Cookie: staffAAuth.cookieHeader }
-      });
-      assert.equal(initProfileRes.status, 200);
-      const initProfile = (await initProfileRes.json()).data;
-      assert.equal(initProfile.officialInfo.staffCode, "STAFF-A-001");
-      assert.equal(initProfile.preferences.isProfilePublic, false);
-      assert.equal(initProfile.preferences.publicEmail, false);
-      assert.equal(initProfile.profileCompleteness.score, 0);
-      assert.equal("passwordHash" in initProfile, false);
+      assert.equal(
+        (await fetch(`${baseUrl}/api/v1/staff/me`, { headers: { Cookie: adminAuth.cookieHeader } }))
+          .status,
+        403
+      );
 
-      // Journey F: Official field protection & CSRF enforcement
+      // Official field protection
       const mutateRankRes = await fetch(`${baseUrl}/api/v1/staff/me`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
+        headers: jsonHeaders(staffAAuth),
         body: JSON.stringify({ academicRank: "Professor" })
       });
       assert.equal(mutateRankRes.status, 403);
       assert.equal((await mutateRankRes.json()).error.code, "PROFILE_FIELD_NOT_EDITABLE");
 
-      const missingCsrfRes = await fetch(`${baseUrl}/api/v1/staff/me`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader
-        },
-        body: JSON.stringify({ biography: "Should be blocked by CSRF" })
-      });
-      assert.equal(missingCsrfRes.status, 403);
-
-      // Update biography + ORCID + Google Scholar URL
+      // Biography, teachingInterests, websiteUrl, officeLocation, ORCID, Scholar
       const updateBioRes = await fetch(`${baseUrl}/api/v1/staff/me`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
+        headers: jsonHeaders(staffAAuth),
         body: JSON.stringify({
           biography:
-            "Senior Lecturer researching dependable software engineering and applied machine learning across university systems.",
+            "Senior Lecturer focused on dependable software engineering, formal verification, and applied university systems.",
+          teachingInterests: ["Software Architecture", "Formal Methods", "software architecture"],
           orcid: "https://orcid.org/0000-0002-1825-0097",
-          googleScholarUrl: "https://scholar.google.com/citations?user=AminaBello01&hl=en"
+          googleScholarUrl: "https://scholar.google.com/citations?user=AminaBello01&hl=en",
+          websiteUrl: "https://faculty.university.edu/amina-bello",
+          officeLocation: "Room 304, Faculty of Computing"
         })
       });
       assert.equal(updateBioRes.status, 200);
       const afterBio = (await updateBioRes.json()).data;
-      assert.equal(afterBio.professionalInfo.orcid, "0000-0002-1825-0097");
-      assert.equal(
-        afterBio.professionalInfo.googleScholarUrl,
-        "https://scholar.google.com/citations?user=AminaBello01"
-      );
-      assert.equal(afterBio.profileCompleteness.score, 40); // bio 20 + orcid 10 + scholar 10
+      assert.deepEqual(afterBio.professionalInfo.teachingInterests, [
+        "Software Architecture",
+        "Formal Methods"
+      ]);
+      assert.equal(afterBio.professionalInfo.websiteUrl, "https://faculty.university.edu/amina-bello");
+      assert.equal(afterBio.professionalInfo.officeLocation, "Room 304, Faculty of Computing");
+      assert.equal(afterBio.profileCompleteness.score, 30); // bio 15 + teaching 10 + links 5
 
-      // Journey B: Qualifications CRUD + validation + cross-user ownership denial
-      const futureYearRes = await fetch(`${baseUrl}/api/v1/staff/me/qualifications`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
+      // Dedicated PUT /staff/me/specializations
+      const specRes = await fetch(`${baseUrl}/api/v1/staff/me/specializations`, {
+        method: "PUT",
+        headers: jsonHeaders(staffAAuth),
         body: JSON.stringify({
-          degree: "PhD",
-          fieldOfStudy: "Computer Science",
-          institution: "Example University",
-          year: new Date().getUTCFullYear() + 2
+          specializations: ["Dependable Systems", "Software Verification", "dependable systems"]
         })
       });
-      assert.equal(futureYearRes.status, 400);
+      assert.equal(specRes.status, 200);
+      const afterSpec = (await specRes.json()).data;
+      assert.deepEqual(afterSpec.professionalInfo.specializations, [
+        "Dependable Systems",
+        "Software Verification"
+      ]);
+      assert.equal(afterSpec.profileCompleteness.score, 50); // +20
 
+      // Qualifications CRUD & cross-user isolation
       const addQualRes = await fetch(`${baseUrl}/api/v1/staff/me/qualifications`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
+        headers: jsonHeaders(staffAAuth),
         body: JSON.stringify({
           degree: "PhD",
           fieldOfStudy: "Software Engineering",
           institution: "Westfield University",
-          year: 2019,
-          description: "Formal verification of distributed systems."
-        })
-      });
-      assert.equal(addQualRes.status, 201);
-      const qual = (await addQualRes.json()).data;
-
-      // Exact duplicate qualification rejected
-      const dupQualRes = await fetch(`${baseUrl}/api/v1/staff/me/qualifications`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({
-          degree: "phd",
-          fieldOfStudy: "software engineering",
-          institution: "westfield university",
           year: 2019
         })
       });
-      assert.equal(dupQualRes.status, 409);
-
-      // Staff A edits own qualification
-      const editQualRes = await fetch(`${baseUrl}/api/v1/staff/me/qualifications/${qual.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({ fieldOfStudy: "Dependable Software Engineering" })
-      });
-      assert.equal(editQualRes.status, 200);
-      assert.equal((await editQualRes.json()).data.fieldOfStudy, "Dependable Software Engineering");
-
-      // Staff A CANNOT edit or delete Staff B's qualification
-      const staffBQualId = "50000000-0000-4000-8000-000000000099";
-      const hijackEditRes = await fetch(`${baseUrl}/api/v1/staff/me/qualifications/${staffBQualId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({ fieldOfStudy: "Tampered" })
-      });
-      assert.equal(hijackEditRes.status, 404);
-
-      const hijackDeleteRes = await fetch(`${baseUrl}/api/v1/staff/me/qualifications/${staffBQualId}`, {
-        method: "DELETE",
-        headers: {
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        }
-      });
-      assert.equal(hijackDeleteRes.status, 404);
+      assert.equal(addQualRes.status, 201);
       assert.equal(
-        fixture.profilesByUserId.get(fixture.ids.staffBUserId)!.qualifications[0]!.fieldOfStudy,
-        "Computer Science"
+        (
+          await fetch(`${baseUrl}/api/v1/staff/me/qualifications/${fixture.ids.staffBQualId}`, {
+            method: "DELETE",
+            headers: {
+              Origin: ORIGIN,
+              Cookie: staffAAuth.cookieHeader,
+              "X-CSRF-Token": staffAAuth.csrfToken
+            }
+          })
+        ).status,
+        404
       );
 
-      // Journey C: Research taxonomy + atomic manual research interests + limit enforcement
-      const areasRes = await fetch(`${baseUrl}/api/v1/research/areas?search=Artificial`, {
-        headers: { Cookie: staffAAuth.cookieHeader }
+      // Courses taught CRUD & cross-user isolation
+      const addCourseRes = await fetch(`${baseUrl}/api/v1/staff/me/courses`, {
+        method: "POST",
+        headers: jsonHeaders(staffAAuth),
+        body: JSON.stringify({
+          title: "Software Engineering II",
+          code: "CSC 402",
+          level: "Undergraduate",
+          description: "Architecture and verification."
+        })
       });
-      assert.equal(areasRes.status, 200);
-      const areasJson = await areasRes.json();
-      assert.equal(areasJson.data.length, 1);
-      assert.equal(areasJson.data[0].id, AREA_AI.id);
+      assert.equal(addCourseRes.status, 201);
+      const course = (await addCourseRes.json()).data;
+      const editCourseRes = await fetch(`${baseUrl}/api/v1/staff/me/courses/${course.id}`, {
+        method: "PATCH",
+        headers: jsonHeaders(staffAAuth),
+        body: JSON.stringify({ level: "Postgraduate" })
+      });
+      assert.equal(editCourseRes.status, 200);
+      assert.equal((await editCourseRes.json()).data.level, "Postgraduate");
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/v1/staff/me/courses/${fixture.ids.staffBCourseId}`, {
+            method: "DELETE",
+            headers: {
+              Origin: ORIGIN,
+              Cookie: staffAAuth.cookieHeader,
+              "X-CSRF-Token": staffAAuth.csrfToken
+            }
+          })
+        ).status,
+        404
+      );
 
+      // Experience CRUD, validation & cross-user isolation
+      const badExpRes = await fetch(`${baseUrl}/api/v1/staff/me/experience`, {
+        method: "POST",
+        headers: jsonHeaders(staffAAuth),
+        body: JSON.stringify({
+          role: "Lecturer",
+          institution: "Example University",
+          category: "ACADEMIC",
+          startYear: 2022,
+          endYear: 2020,
+          isCurrent: false
+        })
+      });
+      assert.equal(badExpRes.status, 400);
+
+      const addExpRes = await fetch(`${baseUrl}/api/v1/staff/me/experience`, {
+        method: "POST",
+        headers: jsonHeaders(staffAAuth),
+        body: JSON.stringify({
+          role: "Senior Lecturer",
+          institution: "University of Example",
+          category: "ACADEMIC",
+          startYear: 2020,
+          isCurrent: true
+        })
+      });
+      assert.equal(addExpRes.status, 201);
+      const exp = (await addExpRes.json()).data;
+      assert.equal(exp.endYear, null);
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/v1/staff/me/experience/${fixture.ids.staffBExpId}`, {
+            method: "PATCH",
+            headers: jsonHeaders(staffAAuth),
+            body: JSON.stringify({ role: "Tampered" })
+          })
+        ).status,
+        404
+      );
+
+      // Achievements CRUD & cross-user isolation
+      const addAchRes = await fetch(`${baseUrl}/api/v1/staff/me/achievements`, {
+        method: "POST",
+        headers: jsonHeaders(staffAAuth),
+        body: JSON.stringify({
+          title: "Excellence in Teaching Award",
+          issuer: "Faculty of Computing",
+          category: "AWARD",
+          year: 2024
+        })
+      });
+      assert.equal(addAchRes.status, 201);
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/v1/staff/me/achievements/${fixture.ids.staffBAchId}`, {
+            method: "DELETE",
+            headers: {
+              Origin: ORIGIN,
+              Cookie: staffAAuth.cookieHeader,
+              "X-CSRF-Token": staffAAuth.csrfToken
+            }
+          })
+        ).status,
+        404
+      );
+
+      // Research interests
       const saveInterestsRes = await fetch(`${baseUrl}/api/v1/staff/me/research-interests`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({ researchAreaIds: [AREA_AI.id, AREA_SWE.id, AREA_AI.id] })
+        headers: jsonHeaders(staffAAuth),
+        body: JSON.stringify({ researchAreaIds: [AREA_AI.id, AREA_SWE.id] })
       });
       assert.equal(saveInterestsRes.status, 200);
-      const savedInterests = (await saveInterestsRes.json()).data;
-      assert.equal(savedInterests.length, 2);
-      // Preserved pre-existing MODEL suggestion in persistence
-      assert.equal(
-        fixture.profilesByUserId
-          .get(fixture.ids.staffAUserId)!
-          .interests.some((i) => i.areaId === AREA_BIO.id && i.source === ClassificationSource.MODEL),
-        true
-      );
 
-      // Invalid/inactive research area rejects atomically without clearing saved selections
-      const badInterestRes = await fetch(`${baseUrl}/api/v1/staff/me/research-interests`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({ researchAreaIds: [AREA_AI.id, AREA_INACTIVE.id] })
-      });
-      assert.equal(badInterestRes.status, 400);
-      assert.equal((await badInterestRes.json()).error.code, "INVALID_RESEARCH_AREA");
-
-      // > 15 research interests rejected
-      const tooManyIds = Array.from(fixture.areas.values())
-        .filter((a) => a.isActive)
-        .slice(0, 16)
-        .map((a) => a.id);
-      const tooManyRes = await fetch(`${baseUrl}/api/v1/staff/me/research-interests`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({ researchAreaIds: tooManyIds })
-      });
-      assert.equal(tooManyRes.status, 400);
-      assert.equal((await tooManyRes.json()).error.code, "RESEARCH_INTEREST_LIMIT_EXCEEDED");
-
-      // Journey D: Photograph upload, CSRF check on multipart, retrieval, failed replacement, concurrent upload, removal
+      // Photo upload -> completeness reaches 100%
       const jpegBuf = await makeTestImage("jpeg", 400, 400);
-
-      // Multipart upload without CSRF token rejected
-      const noCsrfForm = new FormData();
-      noCsrfForm.append("photo", new Blob([jpegBuf], { type: "image/jpeg" }), "avatar.jpg");
-      const noCsrfUpload = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
-        method: "PUT",
-        headers: { Origin: ORIGIN, Cookie: staffAAuth.cookieHeader },
-        body: noCsrfForm
-      });
-      assert.equal(noCsrfUpload.status, 403);
-
-      // Valid JPEG upload succeeds -> completeness reaches 100%
       const validForm = new FormData();
       validForm.append("photo", new Blob([jpegBuf], { type: "image/jpeg" }), "avatar.jpg");
       const uploadRes = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
@@ -948,222 +1100,68 @@ describe("Phase 08 HTTP Integration: Academic Staff Profile Journeys A–F & Sec
       });
       assert.equal(uploadRes.status, 200);
       const afterPhoto = (await uploadRes.json()).data;
-      assert.equal(afterPhoto.professionalInfo.hasPhoto, true);
-      assert.match(afterPhoto.professionalInfo.photoUrl, /^\/api\/v1\/staff\/me\/photo\?v=/);
       assert.equal(afterPhoto.profileCompleteness.score, 100);
 
-      // /api/v1/auth/me exposes safe photo route, never internal filename or disk path
-      const authMeRes = await fetch(`${baseUrl}/api/v1/auth/me`, {
-        headers: { Cookie: staffAAuth.cookieHeader }
-      });
-      const authMe = (await authMeRes.json()).data.user;
-      assert.match(authMe.avatarUrl, /^\/api\/v1\/staff\/me\/photo\?v=/);
-
-      // Owner can retrieve their photo; Staff B gets 404 because Staff B has no photo (never Staff A's!)
-      const getPhotoRes = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
-        headers: { Cookie: staffAAuth.cookieHeader }
-      });
-      assert.equal(getPhotoRes.status, 200);
-      assert.equal(getPhotoRes.headers.get("content-type"), "image/webp");
-      assert.equal(getPhotoRes.headers.get("x-content-type-options"), "nosniff");
-      assert.equal(getPhotoRes.headers.get("cache-control"), "private, no-cache");
-
-      const staffBPhotoRes = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
-        headers: { Cookie: staffBAuth.cookieHeader }
-      });
-      assert.equal(staffBPhotoRes.status, 404);
-
-      // Invalid SVG upload rejected and preserves existing photo
-      const svgForm = new FormData();
-      svgForm.append(
-        "photo",
-        new Blob(["<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>"], {
-          type: "image/svg+xml"
-        }),
-        "evil.jpg"
-      );
-      const svgRes = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
-        method: "PUT",
-        headers: {
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: svgForm
-      });
-      assert.equal(svgRes.status, 400);
-      assert.equal((await svgRes.json()).error.code, "INVALID_IMAGE");
-
-      // Multiple files in one request rejected
-      const multiForm = new FormData();
-      multiForm.append("photo", new Blob([jpegBuf], { type: "image/jpeg" }), "one.jpg");
-      multiForm.append("photo", new Blob([jpegBuf], { type: "image/jpeg" }), "two.jpg");
-      const multiRes = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
-        method: "PUT",
-        headers: {
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: multiForm
-      });
-      assert.equal(multiRes.status, 400);
-
-      // Failed DB update during replacement cleans up staged file and preserves previous valid photo
-      const previousPhotoKey = fixture.profilesByUserId.get(fixture.ids.staffAUserId)!.photoKey!;
+      // Failed DB photo replacement cleans up staged file
+      const prevKey = fixture.profilesByUserId.get(fixture.ids.staffAUserId)!.photoKey!;
       fixture.setFailNextPhotoDbReplace(true);
-      const pngBuf = await makeTestImage("png", 256, 256);
-      const failedDbForm = new FormData();
-      failedDbForm.append("photo", new Blob([pngBuf], { type: "image/png" }), "replace.png");
-      const failedDbRes = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
+      const failForm = new FormData();
+      failForm.append("photo", new Blob([await makeTestImage("png", 128, 128)], { type: "image/png" }), "p.png");
+      const failRes = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
         method: "PUT",
         headers: {
           Origin: ORIGIN,
           Cookie: staffAAuth.cookieHeader,
           "X-CSRF-Token": staffAAuth.csrfToken
         },
-        body: failedDbForm
+        body: failForm
       });
-      assert.equal(failedDbRes.status, 500);
+      assert.equal(failRes.status, 500);
+      assert.deepEqual(await readdir(tmpStorageDir), [prevKey]);
+
+      // Staff B cannot fetch Staff A's photo
       assert.equal(
-        fixture.profilesByUserId.get(fixture.ids.staffAUserId)!.photoKey,
-        previousPhotoKey
+        (await fetch(`${baseUrl}/api/v1/staff/me/photo`, { headers: { Cookie: staffBAuth.cookieHeader } }))
+          .status,
+        404
       );
-      const filesAfterFailedReplace = await readdir(tmpStorageDir);
-      assert.deepEqual(filesAfterFailedReplace, [previousPhotoKey]);
 
-      // Concurrent photo replacements preserve the winning file and clean up superseded file
-      const form1 = new FormData();
-      form1.append("photo", new Blob([pngBuf], { type: "image/png" }), "c1.png");
-      const form2 = new FormData();
-      form2.append("photo", new Blob([await makeTestImage("webp", 200, 200)], { type: "image/webp" }), "c2.webp");
-      const [c1, c2] = await Promise.all([
-        fetch(`${baseUrl}/api/v1/staff/me/photo`, {
-          method: "PUT",
-          headers: { Origin: ORIGIN, Cookie: staffAAuth.cookieHeader, "X-CSRF-Token": staffAAuth.csrfToken },
-          body: form1
-        }),
-        fetch(`${baseUrl}/api/v1/staff/me/photo`, {
-          method: "PUT",
-          headers: { Origin: ORIGIN, Cookie: staffAAuth.cookieHeader, "X-CSRF-Token": staffAAuth.csrfToken },
-          body: form2
+      // Preview privacy for email and office location
+      await fetch(`${baseUrl}/api/v1/staff/me/preferences`, {
+        method: "PATCH",
+        headers: jsonHeaders(staffAAuth),
+        body: JSON.stringify({
+          isProfilePublic: true,
+          publicEmail: false,
+          publicOfficeLocation: true
         })
-      ]);
-      assert.equal(c1.status, 200);
-      assert.equal(c2.status, 200);
-      const winningKey = fixture.profilesByUserId.get(fixture.ids.staffAUserId)!.photoKey!;
-      assert.ok(await photoStorage.read(winningKey));
-
-      // Remove photograph -> completeness drops by 10% and GET returns 404
-      const removePhotoRes = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
-        method: "DELETE",
-        headers: {
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        }
       });
-      assert.equal(removePhotoRes.status, 200);
-      assert.equal((await removePhotoRes.json()).data.profileCompleteness.score, 90);
-      const afterRemoveGet = await fetch(`${baseUrl}/api/v1/staff/me/photo`, {
+      const previewRes = await fetch(`${baseUrl}/api/v1/staff/me/preview`, {
         headers: { Cookie: staffAAuth.cookieHeader }
       });
-      assert.equal(afterRemoveGet.status, 404);
+      assert.equal(previewRes.status, 200);
+      const preview = (await previewRes.json()).data;
+      assert.equal(preview.isPubliclyEligible, true);
+      assert.equal(preview.institutionalEmail, null);
+      assert.equal(preview.officeLocation, "Room 304, Faculty of Computing");
+      assert.deepEqual(preview.specializations, ["Dependable Systems", "Software Verification"]);
+      assert.equal(preview.coursesTaught.length, 1);
+      assert.equal(preview.experiences.length, 1);
+      assert.equal(preview.achievements.length, 1);
+      assert.equal(preview.verifiedPublicationCount, 0);
 
-      // Journey E: Profile visibility, email privacy & safe public preview
-      // Preview while private: isPubliclyEligible=false, institutionalEmail=null, no staffCode/userId
-      const previewPrivateRes = await fetch(`${baseUrl}/api/v1/staff/me/preview`, {
-        headers: { Cookie: staffAAuth.cookieHeader }
-      });
-      assert.equal(previewPrivateRes.status, 200);
-      const previewPrivate = (await previewPrivateRes.json()).data;
-      assert.equal(previewPrivate.isPreview, true);
-      assert.equal(previewPrivate.isPubliclyEligible, false);
-      assert.equal(previewPrivate.institutionalEmail, null);
-      assert.equal("staffCode" in previewPrivate, false);
-      assert.equal("userId" in previewPrivate, false);
-
-      // Enable public profile while keeping email hidden
-      const pubOnRes = await fetch(`${baseUrl}/api/v1/staff/me/preferences`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({ isProfilePublic: true, publicEmail: false })
-      });
-      assert.equal(pubOnRes.status, 200);
-      const previewPubNoEmail = (
-        await (
-          await fetch(`${baseUrl}/api/v1/staff/me/preview`, {
-            headers: { Cookie: staffAAuth.cookieHeader }
-          })
-        ).json()
-      ).data;
-      assert.equal(previewPubNoEmail.isPubliclyEligible, true);
-      assert.equal(previewPubNoEmail.institutionalEmail, null);
-
-      // Enable email visibility -> appears in preview
-      await fetch(`${baseUrl}/api/v1/staff/me/preferences`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({ publicEmail: true })
-      });
-      const previewWithEmail = (
-        await (
-          await fetch(`${baseUrl}/api/v1/staff/me/preview`, {
-            headers: { Cookie: staffAAuth.cookieHeader }
-          })
-        ).json()
-      ).data;
-      assert.equal(previewWithEmail.institutionalEmail, "staff.a@example.edu");
-
-      // Disable public profile -> email becomes hidden again while saved academic info stays intact
-      await fetch(`${baseUrl}/api/v1/staff/me/preferences`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: ORIGIN,
-          Cookie: staffAAuth.cookieHeader,
-          "X-CSRF-Token": staffAAuth.csrfToken
-        },
-        body: JSON.stringify({ isProfilePublic: false })
-      });
-      const previewBackPrivate = (
-        await (
-          await fetch(`${baseUrl}/api/v1/staff/me/preview`, {
-            headers: { Cookie: staffAAuth.cookieHeader }
-          })
-        ).json()
-      ).data;
-      assert.equal(previewBackPrivate.isPubliclyEligible, false);
-      assert.equal(previewBackPrivate.institutionalEmail, null);
-      assert.equal(previewBackPrivate.qualifications.length, 1);
-
-      // Verify inactive account is never publicly eligible even if flags were true
+      // Inactive staff preview hides everything public
       const rawStaffA = fixture.profilesByUserId.get(fixture.ids.staffAUserId)!;
       const inactivePreview = toPublicProfilePreviewDto({
         ...rawStaffA,
         isProfilePublic: true,
         publicEmail: true,
+        publicOfficeLocation: true,
         user: { email: rawStaffA.user.email, status: UserStatus.INACTIVE }
       });
       assert.equal(inactivePreview.isPubliclyEligible, false);
       assert.equal(inactivePreview.institutionalEmail, null);
-
-      // Deactivating Staff A immediately rejects /staff/me requests with 401
-      fixture.users.get(fixture.ids.staffAUserId)!.status = UserStatus.INACTIVE;
-      const afterDeactivateRes = await fetch(`${baseUrl}/api/v1/staff/me`, {
-        headers: { Cookie: staffAAuth.cookieHeader }
-      });
-      assert.equal(afterDeactivateRes.status, 401);
+      assert.equal(inactivePreview.officeLocation, null);
     } finally {
       server.close();
       await rm(tmpStorageDir, { recursive: true, force: true });

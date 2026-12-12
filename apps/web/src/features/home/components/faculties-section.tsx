@@ -1,7 +1,8 @@
-import { ArrowRight, Building2 } from "lucide-react";
+import { ArrowRight, Building2, Layers, Users } from "lucide-react";
 import Link from "next/link";
 import { PublicSection } from "@/components/public/public-section";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { buildPublicStaffFilterHref } from "@/config/navigation";
@@ -16,12 +17,13 @@ export function FacultiesSection({ faculties }: FacultiesSectionProps) {
   return (
     <PublicSection
       id="faculties"
-      title="Explore faculties"
-      description="Discover academic research and expertise across the university's active faculties."
+      title="Browse by faculty and department"
+      description="Navigate the university's organizational structure to locate academic staff across faculties and active departments."
+      muted
       action={
         <Button asChild variant="outline" size="sm">
           <Link href={routes.staffDirectory}>
-            Browse directory
+            Explore directory
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </Button>
@@ -32,61 +34,96 @@ export function FacultiesSection({ faculties }: FacultiesSectionProps) {
           <CardContent className="p-0">
             <EmptyState
               icon={<Building2 aria-hidden="true" className="size-5" />}
-              title="No active faculties available"
-              description="University faculties will appear here once configured by administrators."
+              title="No active faculties available yet"
+              description="Active university faculties and departments will appear here once configured."
             />
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {faculties.map((faculty) => (
-            <Card key={faculty.id} className="flex h-full flex-col justify-between">
-              <CardHeader className="space-y-2 pb-3">
-                <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="wrap-anywhere text-heading-5">
-                    <Link
-                      href={buildPublicStaffFilterHref({ facultyId: faculty.id })}
-                      className="underline-offset-4 hover:text-primary hover:underline"
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {faculties.map((faculty) => {
+            const visibleDepts = faculty.departments.slice(0, 4);
+            const remainingDepts = Math.max(0, faculty.departments.length - visibleDepts.length);
+
+            return (
+              <Card key={faculty.id} className="flex h-full flex-col justify-between">
+                <CardHeader className="space-y-2 pb-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="wrap-anywhere text-heading-5">
+                      <Link
+                        href={buildPublicStaffFilterHref({ facultyId: faculty.id })}
+                        className="underline-offset-4 hover:text-primary hover:underline"
+                      >
+                        {faculty.name}
+                      </Link>
+                    </CardTitle>
+                    <Badge variant="outline" className="shrink-0 font-mono text-caption">
+                      {faculty.code}
+                    </Badge>
+                  </div>
+                  {faculty.description && (
+                    <p className="line-clamp-2 text-body-sm text-muted-foreground">
+                      {faculty.description}
+                    </p>
+                  )}
+                </CardHeader>
+
+                <CardContent className="flex-1 space-y-3 pt-0">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-caption text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Layers aria-hidden="true" className="size-3.5" />
+                      {faculty.activeDepartmentCount}{" "}
+                      {faculty.activeDepartmentCount === 1 ? "department" : "departments"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users aria-hidden="true" className="size-3.5" />
+                      {faculty.discoverableStaffCount} public academic{" "}
+                      {faculty.discoverableStaffCount === 1 ? "profile" : "profiles"}
+                    </span>
+                  </div>
+
+                  {visibleDepts.length > 0 && (
+                    <div
+                      className="flex flex-wrap gap-1.5"
+                      aria-label={`Active departments in ${faculty.name}`}
                     >
-                      {faculty.name}
+                      {visibleDepts.map((dept) => (
+                        <Link
+                          key={dept.id}
+                          href={buildPublicStaffFilterHref({
+                            facultyId: faculty.id,
+                            departmentId: dept.id
+                          })}
+                          className="rounded-md border border-border bg-surface px-2 py-0.5 text-caption text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+                        >
+                          {dept.name}
+                        </Link>
+                      ))}
+                      {remainingDepts > 0 && (
+                        <span className="px-1 py-0.5 text-caption text-muted-foreground">
+                          +{remainingDepts} more
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+
+                <CardFooter className="border-t border-border pt-3">
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="px-0 text-primary hover:bg-transparent"
+                  >
+                    <Link href={buildPublicStaffFilterHref({ facultyId: faculty.id })}>
+                      View academic staff
+                      <ArrowRight aria-hidden="true" className="size-4" />
                     </Link>
-                  </CardTitle>
-                  <span className="shrink-0 text-caption font-medium text-muted-foreground">
-                    {faculty.code}
-                  </span>
-                </div>
-                {faculty.description && (
-                  <p className="line-clamp-3 text-body-sm text-muted-foreground">
-                    {faculty.description}
-                  </p>
-                )}
-              </CardHeader>
-              <CardContent className="pt-0">
-                <dl className="grid grid-cols-2 gap-3 text-body-sm">
-                  <div>
-                    <dt className="text-caption text-muted-foreground">Departments</dt>
-                    <dd className="font-semibold tabular-nums text-foreground">
-                      {faculty.activeDepartmentCount}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-caption text-muted-foreground">Researchers</dt>
-                    <dd className="font-semibold tabular-nums text-foreground">
-                      {faculty.discoverableResearcherCount}
-                    </dd>
-                  </div>
-                </dl>
-              </CardContent>
-              <CardFooter className="border-t border-border pt-3">
-                <Button asChild variant="ghost" size="sm" className="px-0 text-primary hover:bg-transparent">
-                  <Link href={buildPublicStaffFilterHref({ facultyId: faculty.id })}>
-                    Explore researchers
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+                  </Button>
+                </CardFooter>
+              </Card>
+            );
+          })}
         </div>
       )}
     </PublicSection>

@@ -1,10 +1,12 @@
 export type ProfileCompletenessKey =
   | "photo"
   | "biography"
+  | "specializations"
   | "qualifications"
+  | "teaching"
+  | "experience"
   | "researchInterests"
-  | "orcid"
-  | "googleScholarUrl";
+  | "professionalLinks";
 
 export interface ProfileCompletenessSection {
   key: ProfileCompletenessKey;
@@ -29,6 +31,50 @@ export interface QualificationItem {
   updatedAt: string;
 }
 
+export interface CourseTaughtItem {
+  id: string;
+  title: string;
+  code: string | null;
+  level: string | null;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ExperienceCategory = "ACADEMIC" | "PROFESSIONAL";
+
+export interface StaffExperienceItem {
+  id: string;
+  role: string;
+  institution: string;
+  category: ExperienceCategory;
+  startYear: number;
+  endYear: number | null;
+  isCurrent: boolean;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AchievementCategory =
+  | "AWARD"
+  | "RECOGNITION"
+  | "CERTIFICATION"
+  | "MEMBERSHIP"
+  | "HONOR"
+  | "OTHER";
+
+export interface StaffAchievementItem {
+  id: string;
+  title: string;
+  issuer: string;
+  category: AchievementCategory;
+  year: number | null;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ResearchAreaItem {
   id: string;
   name: string;
@@ -48,11 +94,13 @@ export interface StaffResearchInterestItem {
 export interface ProfilePreferences {
   isProfilePublic: boolean;
   publicEmail: boolean;
+  publicOfficeLocation: boolean;
 }
 
 export interface ProfilePublicEligibility {
   isEligibleForPublicDirectory: boolean;
   effectiveEmailVisible: boolean;
+  effectiveOfficeLocationVisible: boolean;
   reason: string | null;
 }
 
@@ -85,11 +133,19 @@ export interface SelfProfile {
     biography: string | null;
     hasPhoto: boolean;
     photoUrl: string | null;
+    specializations: string[];
+    teachingInterests: string[];
+    coursesTaught: CourseTaughtItem[];
+    experiences: StaffExperienceItem[];
+    achievements: StaffAchievementItem[];
     orcid: string | null;
     orcidUrl: string | null;
     googleScholarUrl: string | null;
+    websiteUrl: string | null;
+    officeLocation: string | null;
     qualifications: QualificationItem[];
     researchInterests: StaffResearchInterestItem[];
+    verifiedPublicationCount: number;
   };
   preferences: ProfilePreferences;
   publicEligibility: ProfilePublicEligibility;
@@ -114,6 +170,33 @@ export interface PublicProfilePreview {
   };
   photoUrl: string | null;
   biography: string | null;
+  specializations: string[];
+  teachingInterests: string[];
+  coursesTaught: Array<{
+    id: string;
+    title: string;
+    code: string | null;
+    level: string | null;
+    description: string | null;
+  }>;
+  experiences: Array<{
+    id: string;
+    role: string;
+    institution: string;
+    category: ExperienceCategory;
+    startYear: number;
+    endYear: number | null;
+    isCurrent: boolean;
+    description: string | null;
+  }>;
+  achievements: Array<{
+    id: string;
+    title: string;
+    issuer: string;
+    category: AchievementCategory;
+    year: number | null;
+    description: string | null;
+  }>;
   qualifications: Array<{
     id: string;
     degree: string;
@@ -127,8 +210,11 @@ export interface PublicProfilePreview {
     name: string;
     slug: string;
   }>;
+  verifiedPublicationCount: number;
   orcid: string | null;
   orcidUrl: string | null;
   googleScholarUrl: string | null;
+  websiteUrl: string | null;
   institutionalEmail: string | null;
+  officeLocation: string | null;
 }

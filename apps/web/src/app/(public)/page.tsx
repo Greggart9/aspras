@@ -45,7 +45,10 @@ export default async function PublicHomepage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <HeroSection shortcutAreas={initialData?.researchAreas ?? []} />
+      <HeroSection
+        faculties={initialData?.faculties ?? []}
+        expertiseShortcuts={initialData?.expertiseAreas ?? []}
+      />
       <HomeDynamicSections initialData={initialData} />
       <AboutSection />
       <ResearchDiscoveryCta />
