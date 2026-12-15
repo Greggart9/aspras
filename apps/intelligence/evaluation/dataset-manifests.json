@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-12-15T11:00:57.724805+00:00",
+  "provenancePolicy": "All benchmark datasets listed here are deterministic, synthetic, fictional university academic-domain datasets authored for reproducible Phase 18 methodology validation. Independent human faculty/researcher ground-truth evaluation remains pending.",
+  "datasets": {
+    "smoke": {
+      "origin": "synthetic-fictional-pilot",
+      "files": [
+        {
+          "path": "smoke-cases.json",
+          "sha256": "1afd3038ce6cc7ab8a907622f45ad686ad14eb61ee3a3a29b165b98e36ccb019",
+          "caseCount": 6
+        }
+      ]
+    },
+    "experimentA_classification": {
+      "datasetVersion": "pilot-v1",
+      "origin": "synthetic-fictional-developer-curated",
+      "taxonomyCount": 9,
+      "exampleCount": 12,
+      "splits": {
+        "validation": 4,
+        "held_out": 8
+      },
+      "files": [
+        {
+          "path": "classification/dataset.json",
+          "sha256": "c257c05a3a685eb73a1d9b795e4c99a28aba9f5eba24f8b112bf6639bc2bf1af"
+        }
+      ]
+    },
+    "experimentB_keywords": {
+      "datasetVersion": "pilot-keywords-v1",
+      "origin": "synthetic-fictional-developer-curated",
+      "exampleCount": 4,
+      "splits": {
+        "all": 4
+      },
+      "files": [
+        {
+          "path": "keywords/dataset.json",
+          "sha256": "3140f546e4e2e8cbb08d371f5c709ee618a53d2eeffb994aa8373a78c9c3a2a5"
+        }
+      ]
+    },
+    "experimentC_staffSearch": {
+      "datasetVersion": "phase15-pilot-v1",
+      "origin": "synthetic-fictional-developer-curated",
+      "profileCount": 16,
+      "coldStartProfileCount": 5,
+      "queryCount": 19,
+      "splits": {
+        "dev": 8,
+        "held_out": 11
+      },
+      "relevanceScale": {
+        "3": "Highly relevant \u2014 primary target academic staff member for the query",
+        "2": "Relevant \u2014 strong domain or supporting expertise match",
+        "1": "Marginally relevant \u2014 tangential overlap",
+        "0": "Not relevant"
+      },
+      "files": [
+        {
+          "path": "staff-search/profiles.json",
+          "sha256": "fabab7f2456577cd04d49f240eb695435ac4b8fdedf7eba4f86dfd4dc5f28bf2"
+        },
+        {
+          "path": "staff-search/queries.json",
+          "sha256": "c690c2907e4b52bd55851a1469c680191adb4e240eeda2be8ffe9e46f9e305da"
+        },
+        {
+          "path": "staff-search/relevance-judgments.json",
+          "sha256": "cd633daa98e5542b59006004fd2a5be39cd7f85221a399ea9b36f2ba4762c9d6"
+        }
+      ]
+    },
+    "experimentD_collaborators": {
+      "datasetVersion": "phase16-pilot-v1",
+      "origin": "synthetic-fictional-developer-curated",
+      "candidatePoolCount": 16,
+      "subjectCount": 10,
+      "coldStartSubjectCount": 3,
+      "relevanceScale": {
+        "3": "Strong, specific supporting evidence of shared or closely related academic/research expertise",
+        "2": "Meaningful related academic or interdisciplinary expertise",
+        "1": "Limited tangential academic overlap",
+        "0": "No meaningful academic or research relationship"
+      },
+      "files": [
+        {
+          "path": "collaborators/subjects.json",
+          "sha256": "525885eec4d69e5b9b34dd0ce1b0ebcc81ed5e265298f8ef3a3e5effd00b7f45"
+        },
+        {
+          "path": "collaborators/candidate-relevance.json",
+          "sha256": "8f5fa9e8f4b2d85c0f2f4149effa70a03f8aa5892efe14bec27695d62a2d6a60"
+        }
+      ]
+    }
+  }
+}

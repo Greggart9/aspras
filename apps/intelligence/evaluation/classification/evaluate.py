@@ -8,6 +8,7 @@ recall, F1, exact-match, abstention rate, and records actual local latency.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import csv
 import json
 from pathlib import Path
 import platform
@@ -75,6 +76,37 @@ def compute_metrics(
     abstentions = sum(1 for p in y_pred_labels if len(p) == 0)
     avg_labels = sum(len(p) for p in y_pred_labels) / max(1, len(y_pred_labels))
 
+    per_category: list[dict[str, object]] = []
+    active_p: list[float] = []
+    active_r: list[float] = []
+    active_f1: list[float] = []
+    for idx, cls in enumerate(all_classes):
+        yt = y_true[:, idx]
+        yp = y_pred[:, idx]
+        tp = int(((yt == 1) & (yp == 1)).sum())
+        fp = int(((yt == 0) & (yp == 1)).sum())
+        fn = int(((yt == 1) & (yp == 0)).sum())
+        support = int(yt.sum())
+        p = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        r = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        f1 = (2 * p * r / (p + r)) if (p + r) > 0 else 0.0
+        if support > 0:
+            active_p.append(p)
+            active_r.append(r)
+            active_f1.append(f1)
+        per_category.append(
+            {
+                "category": cls,
+                "support": support,
+                "tp": tp,
+                "fp": fp,
+                "fn": fn,
+                "precision": round(p, 4),
+                "recall": round(r, 4),
+                "f1": round(f1, 4),
+            }
+        )
+
     return {
         "microPrecision": round(float(precision_score(y_true, y_pred, average="micro", zero_division=0)), 4),
         "microRecall": round(float(recall_score(y_true, y_pred, average="micro", zero_division=0)), 4),
@@ -82,9 +114,14 @@ def compute_metrics(
         "macroPrecision": round(float(precision_score(y_true, y_pred, average="macro", zero_division=0)), 4),
         "macroRecall": round(float(recall_score(y_true, y_pred, average="macro", zero_division=0)), 4),
         "macroF1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 4),
+        "macroPrecisionActiveSupport": round(sum(active_p) / max(1, len(active_p)), 4),
+        "macroRecallActiveSupport": round(sum(active_r) / max(1, len(active_r)), 4),
+        "macroF1ActiveSupport": round(sum(active_f1) / max(1, len(active_f1)), 4),
+        "activeSupportClassCount": len(active_f1),
         "exactMatchRatio": round(exact / max(1, len(y_true_labels)), 4),
         "abstentionRate": round(abstentions / max(1, len(y_pred_labels)), 4),
         "avgSuggestedLabels": round(avg_labels, 2),
+        "perCategory": per_category,
     }
 
 
@@ -194,7 +231,7 @@ def main() -> int:
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "datasetVersion": data["datasetVersion"],
-        "scopeNote": "Pilot evaluation on fictional data; formal evaluation belongs to Phase 18.",
+        "scopeNote": "Synthetic/fictional academic-domain benchmark curated for reproducible evaluation (Phase 18); NOT independent human faculty annotation.",
         "environment": {
             "platform": platform.platform(),
             "machine": platform.machine(),
@@ -249,10 +286,30 @@ def main() -> int:
 
     results_dir = Path(__file__).resolve().parent / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    (results_dir / "latest-classification-eval.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
-    print(json.dumps(report, indent=2))
+    payload = json.dumps(report, indent=2) + "\n"
+    (results_dir / "latest-classification-eval.json").write_text(payload, encoding="utf-8")
+    (results_dir / "phase18-classification-results.json").write_text(payload, encoding="utf-8")
+
+    # Export held-out per-category CSV for academic tables
+    held_semantic = {c["category"]: c for c in report["heldOutMetrics"]["semantic"]["perCategory"]}  # type: ignore[index]
+    held_lexical = {c["category"]: c for c in report["heldOutMetrics"]["lexicalBaseline"]["perCategory"]}  # type: ignore[index]
+    with (results_dir / "phase18-classification-per-category.csv").open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow([
+            "category", "support",
+            "semantic_tp", "semantic_fp", "semantic_fn", "semantic_precision", "semantic_recall", "semantic_f1",
+            "lexical_tp", "lexical_fp", "lexical_fn", "lexical_precision", "lexical_recall", "lexical_f1",
+        ])
+        for cls in all_classes:
+            s = held_semantic[cls]
+            l = held_lexical[cls]
+            writer.writerow([
+                cls, s["support"],
+                s["tp"], s["fp"], s["fn"], s["precision"], s["recall"], s["f1"],
+                l["tp"], l["fp"], l["fn"], l["precision"], l["recall"], l["f1"],
+            ])
+
+    print(payload)
     manager.shutdown()
     return 0
 

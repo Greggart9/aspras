@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { PageContainer } from "@/components/layout/page-container";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";

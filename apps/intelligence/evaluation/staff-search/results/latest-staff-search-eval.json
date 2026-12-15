@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-12T20:54:32.219662+00:00",
+  "generatedAt": "2026-12-15T11:01:12.200321+00:00",
   "datasetVersion": "phase15-pilot-v1",
-  "scopeNote": "Pilot evaluation on 16 fictional academic staff profiles (5 cold-start) and 19 queries. Formal evaluation belongs to Phase 18.",
+  "scopeNote": "Synthetic/fictional benchmark over 16 academic staff profiles (5 cold-start 0-pub, 11 published) and 19 queries (8 stratified dev, 11 held_out); Phase 18 formal offline evaluation (not independent faculty annotations).",
   "environment": {
     "platform": "macOS-27.2.1-arm64-arm-64bit",
     "machine": "arm64",
@@ -21,15 +21,151 @@
       "profile": 0.5,
       "research": 0.25,
       "conventional": 0.25
-    }
+    },
+    "devCount": 8,
+    "heldOutCount": 11
   },
   "timings": {
-    "modelLoadMs": 3928.38,
-    "profileBatchEmbedMs": 190.95,
-    "researchBatchEmbedMs": 204.05,
-    "queryEmbedMeanMs": 7.27,
-    "queryEmbedMedianMs": 7.11,
-    "queryEmbedMaxMs": 8.61
+    "modelLoadMs": 2952.57,
+    "profileBatchEmbedMs": 85.31,
+    "researchBatchEmbedMs": 187.02,
+    "queryEmbedMeanMs": 6.82,
+    "queryEmbedMedianMs": 6.73,
+    "queryEmbedMaxMs": 7.71
+  },
+  "devWeightSweep": [
+    {
+      "weights": {
+        "profile": 0.5,
+        "research": 0.25,
+        "conventional": 0.25
+      },
+      "devPositiveCount": 7,
+      "mrr": 1.0,
+      "ndcgAt5": 0.9882
+    },
+    {
+      "weights": {
+        "profile": 0.6,
+        "research": 0.2,
+        "conventional": 0.2
+      },
+      "devPositiveCount": 7,
+      "mrr": 1.0,
+      "ndcgAt5": 0.9882
+    },
+    {
+      "weights": {
+        "profile": 0.4,
+        "research": 0.4,
+        "conventional": 0.2
+      },
+      "devPositiveCount": 7,
+      "mrr": 0.9286,
+      "ndcgAt5": 0.9355
+    },
+    {
+      "weights": {
+        "profile": 0.34,
+        "research": 0.33,
+        "conventional": 0.33
+      },
+      "devPositiveCount": 7,
+      "mrr": 1.0,
+      "ndcgAt5": 0.9882
+    }
+  ],
+  "devMetrics": {
+    "conventional": {
+      "precisionAt5": 0.1429,
+      "precisionAt10": 0.0714,
+      "recallAt5": 0.5,
+      "recallAt10": 0.5,
+      "mrr": 0.5714,
+      "ndcgAt5": 0.541,
+      "ndcgAt10": 0.541,
+      "hitRateAt5": 0.5714,
+      "noMatchAccuracy": 1.0
+    },
+    "profileSemantic": {
+      "precisionAt5": 0.2571,
+      "precisionAt10": 0.1286,
+      "recallAt5": 0.8571,
+      "recallAt10": 0.8571,
+      "mrr": 0.8571,
+      "ndcgAt5": 0.8453,
+      "ndcgAt10": 0.8453,
+      "hitRateAt5": 0.8571,
+      "noMatchAccuracy": 1.0
+    },
+    "researchSemantic": {
+      "precisionAt5": 0.2,
+      "precisionAt10": 0.1,
+      "recallAt5": 0.5714,
+      "recallAt10": 0.5714,
+      "mrr": 0.5714,
+      "ndcgAt5": 0.5596,
+      "ndcgAt10": 0.5596,
+      "hitRateAt5": 0.5714,
+      "noMatchAccuracy": 1.0
+    },
+    "hybrid": {
+      "precisionAt5": 0.2857,
+      "precisionAt10": 0.1429,
+      "recallAt5": 1.0,
+      "recallAt10": 1.0,
+      "mrr": 1.0,
+      "ndcgAt5": 0.9882,
+      "ndcgAt10": 0.9882,
+      "hitRateAt5": 1.0,
+      "noMatchAccuracy": 1.0
+    }
+  },
+  "heldOutMetrics": {
+    "conventional": {
+      "precisionAt5": 0.08,
+      "precisionAt10": 0.04,
+      "recallAt5": 0.4,
+      "recallAt10": 0.4,
+      "mrr": 0.4,
+      "ndcgAt5": 0.4,
+      "ndcgAt10": 0.4,
+      "hitRateAt5": 0.4,
+      "noMatchAccuracy": 1.0
+    },
+    "profileSemantic": {
+      "precisionAt5": 0.2,
+      "precisionAt10": 0.1,
+      "recallAt5": 0.9,
+      "recallAt10": 0.9,
+      "mrr": 0.9,
+      "ndcgAt5": 0.8968,
+      "ndcgAt10": 0.8968,
+      "hitRateAt5": 0.9,
+      "noMatchAccuracy": 1.0
+    },
+    "researchSemantic": {
+      "precisionAt5": 0.16,
+      "precisionAt10": 0.08,
+      "recallAt5": 0.7,
+      "recallAt10": 0.7,
+      "mrr": 0.7,
+      "ndcgAt5": 0.6917,
+      "ndcgAt10": 0.6917,
+      "hitRateAt5": 0.7,
+      "noMatchAccuracy": 1.0
+    },
+    "hybrid": {
+      "precisionAt5": 0.22,
+      "precisionAt10": 0.11,
+      "recallAt5": 1.0,
+      "recallAt10": 1.0,
+      "mrr": 1.0,
+      "ndcgAt5": 0.9968,
+      "ndcgAt10": 0.9968,
+      "hitRateAt5": 1.0,
+      "noMatchAccuracy": 1.0
+    }
   },
   "overallMetrics": {
     "conventional": {
@@ -77,6 +213,100 @@
       "noMatchAccuracy": 1.0
     }
   },
+  "coldStartVsPublished": {
+    "coldStartFocused": {
+      "conventional": {
+        "precisionAt5": 0.08,
+        "precisionAt10": 0.04,
+        "recallAt5": 0.4,
+        "recallAt10": 0.4,
+        "mrr": 0.4,
+        "ndcgAt5": 0.4,
+        "ndcgAt10": 0.4,
+        "hitRateAt5": 0.4,
+        "noMatchAccuracy": 0.0
+      },
+      "profileSemantic": {
+        "precisionAt5": 0.2,
+        "precisionAt10": 0.1,
+        "recallAt5": 1.0,
+        "recallAt10": 1.0,
+        "mrr": 1.0,
+        "ndcgAt5": 1.0,
+        "ndcgAt10": 1.0,
+        "hitRateAt5": 1.0,
+        "noMatchAccuracy": 0.0
+      },
+      "researchSemantic": {
+        "precisionAt5": 0.04,
+        "precisionAt10": 0.02,
+        "recallAt5": 0.2,
+        "recallAt10": 0.2,
+        "mrr": 0.2,
+        "ndcgAt5": 0.2,
+        "ndcgAt10": 0.2,
+        "hitRateAt5": 0.2,
+        "noMatchAccuracy": 0.0
+      },
+      "hybrid": {
+        "precisionAt5": 0.2,
+        "precisionAt10": 0.1,
+        "recallAt5": 1.0,
+        "recallAt10": 1.0,
+        "mrr": 1.0,
+        "ndcgAt5": 1.0,
+        "ndcgAt10": 1.0,
+        "hitRateAt5": 1.0,
+        "noMatchAccuracy": 0.0
+      }
+    },
+    "publishedResearchFocused": {
+      "conventional": {
+        "precisionAt5": 0.04,
+        "precisionAt10": 0.02,
+        "recallAt5": 0.2,
+        "recallAt10": 0.2,
+        "mrr": 0.2,
+        "ndcgAt5": 0.2,
+        "ndcgAt10": 0.2,
+        "hitRateAt5": 0.2,
+        "noMatchAccuracy": 0.0
+      },
+      "profileSemantic": {
+        "precisionAt5": 0.28,
+        "precisionAt10": 0.14,
+        "recallAt5": 1.0,
+        "recallAt10": 1.0,
+        "mrr": 1.0,
+        "ndcgAt5": 0.9835,
+        "ndcgAt10": 0.9835,
+        "hitRateAt5": 1.0,
+        "noMatchAccuracy": 0.0
+      },
+      "researchSemantic": {
+        "precisionAt5": 0.28,
+        "precisionAt10": 0.14,
+        "recallAt5": 1.0,
+        "recallAt10": 1.0,
+        "mrr": 1.0,
+        "ndcgAt5": 0.9835,
+        "ndcgAt10": 0.9835,
+        "hitRateAt5": 1.0,
+        "noMatchAccuracy": 0.0
+      },
+      "hybrid": {
+        "precisionAt5": 0.28,
+        "precisionAt10": 0.14,
+        "recallAt5": 1.0,
+        "recallAt10": 1.0,
+        "mrr": 1.0,
+        "ndcgAt5": 0.9835,
+        "ndcgAt10": 0.9835,
+        "hitRateAt5": 1.0,
+        "noMatchAccuracy": 0.0
+      }
+    }
+  },
   "categoryBreakdownsMrr": {
     "knownPerson": {
       "conventional": 1.0,
@@ -112,13 +342,14 @@
   "queries": [
     {
       "id": "q-01",
+      "split": "dev",
       "category": "known_person",
       "query": "Dr. Amina Bello",
       "filters": {},
       "expected": {
         "staff-01": 3
       },
-      "queryEmbedMs": 7.42,
+      "queryEmbedMs": 6.61,
       "topProfileSimilarity": null,
       "rankings": {
         "conventional": [
@@ -175,13 +406,14 @@
     },
     {
       "id": "q-02",
+      "split": "held_out",
       "category": "known_person",
       "query": "Chukwudi Nnamdi",
       "filters": {},
       "expected": {
         "staff-02": 3
       },
-      "queryEmbedMs": 6.96,
+      "queryEmbedMs": 6.52,
       "topProfileSimilarity": null,
       "rankings": {
         "conventional": [
@@ -238,6 +470,7 @@
     },
     {
       "id": "q-03",
+      "split": "dev",
       "category": "conventional",
       "query": "Cybersecurity",
       "filters": {},
@@ -245,7 +478,7 @@
         "staff-01": 3,
         "staff-14": 2
       },
-      "queryEmbedMs": 6.82,
+      "queryEmbedMs": 6.45,
       "topProfileSimilarity": 0.6142,
       "rankings": {
         "conventional": [
@@ -310,13 +543,14 @@
     },
     {
       "id": "q-04",
+      "split": "held_out",
       "category": "conventional",
       "query": "Agricultural Economics",
       "filters": {},
       "expected": {
         "staff-07": 3
       },
-      "queryEmbedMs": 6.79,
+      "queryEmbedMs": 6.33,
       "topProfileSimilarity": 0.6132,
       "rankings": {
         "conventional": [
@@ -379,6 +613,7 @@
     },
     {
       "id": "q-05",
+      "split": "dev",
       "category": "semantic_paraphrase",
       "query": "protecting hospital computer networks from ransomware and cyber intrusion",
       "filters": {},
@@ -386,7 +621,7 @@
         "staff-01": 3,
         "staff-14": 2
       },
-      "queryEmbedMs": 7.25,
+      "queryEmbedMs": 7.2,
       "topProfileSimilarity": 0.4325,
       "rankings": {
         "conventional": [],
@@ -448,13 +683,14 @@
     },
     {
       "id": "q-06",
+      "split": "held_out",
       "category": "semantic_paraphrase",
       "query": "off-grid solar electricity systems and battery storage for rural villages",
       "filters": {},
       "expected": {
         "staff-02": 3
       },
-      "queryEmbedMs": 7.07,
+      "queryEmbedMs": 7.08,
       "topProfileSimilarity": 0.4967,
       "rankings": {
         "conventional": [],
@@ -513,13 +749,14 @@
     },
     {
       "id": "q-07",
+      "split": "dev",
       "category": "teaching",
       "query": "who teaches undergraduate thermodynamics and fluid mechanics",
       "filters": {},
       "expected": {
         "staff-04": 3
       },
-      "queryEmbedMs": 7.11,
+      "queryEmbedMs": 6.8,
       "topProfileSimilarity": 0.7223,
       "rankings": {
         "conventional": [],
@@ -584,13 +821,14 @@
     },
     {
       "id": "q-08",
+      "split": "held_out",
       "category": "teaching",
       "query": "lecturer teaching database indexing and SQL query optimization",
       "filters": {},
       "expected": {
         "staff-11": 3
       },
-      "queryEmbedMs": 7.02,
+      "queryEmbedMs": 6.87,
       "topProfileSimilarity": 0.6194,
       "rankings": {
         "conventional": [],
@@ -655,6 +893,7 @@
     },
     {
       "id": "q-09",
+      "split": "held_out",
       "category": "qualification",
       "query": "doctoral training in biostatistics and clinical survival modeling",
       "filters": {},
@@ -662,7 +901,7 @@
         "staff-05": 3,
         "staff-16": 1
       },
-      "queryEmbedMs": 7.43,
+      "queryEmbedMs": 6.87,
       "topProfileSimilarity": 0.6056,
       "rankings": {
         "conventional": [],
@@ -730,13 +969,14 @@
     },
     {
       "id": "q-10",
+      "split": "held_out",
       "category": "experience",
       "query": "former hospital clinical pharmacist experienced in antibiotic stewardship",
       "filters": {},
       "expected": {
         "staff-06": 3
       },
-      "queryEmbedMs": 7.06,
+      "queryEmbedMs": 7.71,
       "topProfileSimilarity": 0.7266,
       "rankings": {
         "conventional": [],
@@ -799,13 +1039,14 @@
     },
     {
       "id": "q-11",
+      "split": "held_out",
       "category": "research",
       "query": "deep learning models for chest x-ray pneumonia screening and radiology",
       "filters": {},
       "expected": {
         "staff-03": 3
       },
-      "queryEmbedMs": 7.05,
+      "queryEmbedMs": 6.62,
       "topProfileSimilarity": 0.5496,
       "rankings": {
         "conventional": [
@@ -866,6 +1107,7 @@
     },
     {
       "id": "q-12",
+      "split": "dev",
       "category": "interdisciplinary",
       "query": "machine learning applied to satellite crop yield forecasting and farm economics",
       "filters": {},
@@ -873,7 +1115,7 @@
         "staff-07": 3,
         "staff-03": 1
       },
-      "queryEmbedMs": 7.08,
+      "queryEmbedMs": 6.73,
       "topProfileSimilarity": 0.616,
       "rankings": {
         "conventional": [],
@@ -934,6 +1176,7 @@
     },
     {
       "id": "q-13",
+      "split": "held_out",
       "category": "interdisciplinary",
       "query": "environmental legislation climate resilience and urban water governance",
       "filters": {},
@@ -941,7 +1184,7 @@
         "staff-10": 3,
         "staff-15": 2
       },
-      "queryEmbedMs": 7.24,
+      "queryEmbedMs": 6.69,
       "topProfileSimilarity": 0.6743,
       "rankings": {
         "conventional": [],
@@ -1003,13 +1246,14 @@
     },
     {
       "id": "q-14",
+      "split": "dev",
       "category": "cold_start",
       "query": "constitutional law mediation and alternative dispute resolution lecturer",
       "filters": {},
       "expected": {
         "staff-08": 3
       },
-      "queryEmbedMs": 7.12,
+      "queryEmbedMs": 6.69,
       "topProfileSimilarity": 0.6849,
       "rankings": {
         "conventional": [
@@ -1072,13 +1316,14 @@
     },
     {
       "id": "q-15",
+      "split": "held_out",
       "category": "cold_start",
       "query": "structural steel bridge engineering and geotechnical foundation design",
       "filters": {},
       "expected": {
         "staff-09": 3
       },
-      "queryEmbedMs": 7.17,
+      "queryEmbedMs": 7.04,
       "topProfileSimilarity": 0.6612,
       "rankings": {
         "conventional": [
@@ -1137,11 +1382,12 @@
     },
     {
       "id": "q-16",
+      "split": "dev",
       "category": "no_match",
       "query": "ancient Sumerian cuneiform epigraphy and Mesopotamian pottery",
       "filters": {},
       "expected": {},
-      "queryEmbedMs": 8.61,
+      "queryEmbedMs": 7.49,
       "topProfileSimilarity": null,
       "rankings": {
         "conventional": [],
@@ -1194,11 +1440,12 @@
     },
     {
       "id": "q-17",
+      "split": "held_out",
       "category": "no_match",
       "query": "deep-sea hydrothermal vent marine crustacean taxonomy",
       "filters": {},
       "expected": {},
-      "queryEmbedMs": 8.21,
+      "queryEmbedMs": 6.98,
       "topProfileSimilarity": null,
       "rankings": {
         "conventional": [],
@@ -1251,6 +1498,7 @@
     },
     {
       "id": "q-18",
+      "split": "dev",
       "category": "structured_filter",
       "query": "statistical modeling and quantitative data analytics",
       "filters": {
@@ -1260,7 +1508,7 @@
         "staff-13": 3,
         "staff-05": 2
       },
-      "queryEmbedMs": 7.78,
+      "queryEmbedMs": 6.26,
       "topProfileSimilarity": 0.3961,
       "rankings": {
         "conventional": [
@@ -1326,6 +1574,7 @@
     },
     {
       "id": "q-19",
+      "split": "held_out",
       "category": "structured_filter",
       "query": "network security and intrusion protection",
       "filters": {
@@ -1334,7 +1583,7 @@
       "expected": {
         "staff-01": 3
       },
-      "queryEmbedMs": 6.95,
+      "queryEmbedMs": 6.59,
       "topProfileSimilarity": 0.4033,
       "rankings": {
         "conventional": [],

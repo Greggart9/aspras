@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { DashboardBreadcrumbs } from "@/components/layout/dashboard-breadcrumbs";
 import { DashboardUserMenu, type DashboardUser } from "@/components/layout/dashboard-user-menu";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";

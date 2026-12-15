@@ -1,0 +1,1210 @@
+{
+  "generatedAt": "2026-12-15T11:01:15.894327+00:00",
+  "datasetVersion": "phase16-pilot-v1",
+  "scopeNote": "Synthetic/fictional benchmark across 16 academic profiles (10 evaluation subjects including 3 cold-start 0-pub subjects) comparing 5 recommendation baselines in Phase 18 (not independent human faculty judgments).",
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.9.6"
+  },
+  "model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "dimension": 384,
+    "device": "cpu"
+  },
+  "configuration": {
+    "profileThreshold": 0.25,
+    "researchThreshold": 0.25,
+    "minCombinedScore": 0.22,
+    "minConventionalScore": 0.15,
+    "hybridWeights": {
+      "research": 0.4,
+      "profile": 0.3,
+      "declared": 0.2,
+      "confirmed": 0.1
+    },
+    "conventionalWeights": {
+      "declared": 0.45,
+      "specializations": 0.35,
+      "confirmed": 0.2
+    }
+  },
+  "timings": {
+    "modelLoadMs": 2983.47,
+    "profileBatchEmbedMs": 84.3,
+    "researchBatchEmbedMs": 188.02,
+    "perSubjectRankingMeanMs": 1.301,
+    "perSubjectRankingMedianMs": 1.442,
+    "perSubjectRankingMaxMs": 1.565
+  },
+  "thresholdSweep": [
+    {
+      "minCombinedScore": 0.18,
+      "precisionAt5": 0.44,
+      "mrr": 0.95,
+      "subjectCoverage": 1.0
+    },
+    {
+      "minCombinedScore": 0.22,
+      "precisionAt5": 0.44,
+      "mrr": 0.95,
+      "subjectCoverage": 1.0
+    },
+    {
+      "minCombinedScore": 0.28,
+      "precisionAt5": 0.36,
+      "mrr": 0.95,
+      "subjectCoverage": 1.0
+    },
+    {
+      "minCombinedScore": 0.35,
+      "precisionAt5": 0.2,
+      "mrr": 0.6,
+      "subjectCoverage": 0.6
+    }
+  ],
+  "overallMetrics": {
+    "sameUnitBaseline": {
+      "precisionAt5": 0.28,
+      "precisionAt10": 0.14,
+      "recallAt5": 0.6083,
+      "recallAt10": 0.6083,
+      "mrr": 0.7833,
+      "ndcgAt5": 0.629,
+      "ndcgAt10": 0.629,
+      "hitRateAt5": 0.9,
+      "subjectCoverage": 1.0,
+      "candidateCoverage": 0.9375,
+      "coldStartSubjectCoverage": 1.0,
+      "coldStartMrr": 1.0,
+      "publishedMrr": 0.6905,
+      "crossDepartmentMrr": 0.7833,
+      "crossFacultyMrr": 0.0
+    },
+    "conventional": {
+      "precisionAt5": 0.04,
+      "precisionAt10": 0.02,
+      "recallAt5": 0.075,
+      "recallAt10": 0.075,
+      "mrr": 0.2,
+      "ndcgAt5": 0.128,
+      "ndcgAt10": 0.128,
+      "hitRateAt5": 0.2,
+      "subjectCoverage": 0.2,
+      "candidateCoverage": 0.125,
+      "coldStartSubjectCoverage": 0.0,
+      "coldStartMrr": 0.0,
+      "publishedMrr": 0.2857,
+      "crossDepartmentMrr": 0.1,
+      "crossFacultyMrr": 0.1429
+    },
+    "profileSemantic": {
+      "precisionAt5": 0.42,
+      "precisionAt10": 0.25,
+      "recallAt5": 0.825,
+      "recallAt10": 0.9667,
+      "mrr": 0.95,
+      "ndcgAt5": 0.8037,
+      "ndcgAt10": 0.8583,
+      "hitRateAt5": 1.0,
+      "subjectCoverage": 1.0,
+      "candidateCoverage": 1.0,
+      "coldStartSubjectCoverage": 1.0,
+      "coldStartMrr": 1.0,
+      "publishedMrr": 0.9286,
+      "crossDepartmentMrr": 0.9333,
+      "crossFacultyMrr": 0.881
+    },
+    "researchSemantic": {
+      "precisionAt5": 0.24,
+      "precisionAt10": 0.12,
+      "recallAt5": 0.4083,
+      "recallAt10": 0.4083,
+      "mrr": 0.6,
+      "ndcgAt5": 0.4699,
+      "ndcgAt10": 0.4699,
+      "hitRateAt5": 0.6,
+      "subjectCoverage": 0.7,
+      "candidateCoverage": 0.5625,
+      "coldStartSubjectCoverage": 0.0,
+      "coldStartMrr": 0.0,
+      "publishedMrr": 0.8571,
+      "crossDepartmentMrr": 0.5,
+      "crossFacultyMrr": 0.7143
+    },
+    "hybrid": {
+      "precisionAt5": 0.44,
+      "precisionAt10": 0.23,
+      "recallAt5": 0.85,
+      "recallAt10": 0.8833,
+      "mrr": 0.95,
+      "ndcgAt5": 0.8458,
+      "ndcgAt10": 0.867,
+      "hitRateAt5": 1.0,
+      "subjectCoverage": 1.0,
+      "candidateCoverage": 0.9375,
+      "coldStartSubjectCoverage": 1.0,
+      "coldStartMrr": 1.0,
+      "publishedMrr": 0.9286,
+      "crossDepartmentMrr": 0.85,
+      "crossFacultyMrr": 1.0
+    }
+  },
+  "subjects": [
+    {
+      "staffId": "staff-01",
+      "group": "published",
+      "expected": {
+        "staff-14": 3,
+        "staff-11": 2
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-14",
+          "staff-03",
+          "staff-11",
+          "staff-12"
+        ],
+        "conventional": [
+          "staff-14"
+        ],
+        "profileSemantic": [
+          "staff-14",
+          "staff-12",
+          "staff-05",
+          "staff-11",
+          "staff-03"
+        ],
+        "researchSemantic": [
+          "staff-14"
+        ],
+        "hybrid": [
+          "staff-14",
+          "staff-12",
+          "staff-09",
+          "staff-04",
+          "staff-08"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.9558,
+          "ndcg10": 0.9558,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.5,
+          "r10": 0.5,
+          "mrr": 1.0,
+          "ndcg5": 0.7872,
+          "ndcg10": 0.7872,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.9324,
+          "ndcg10": 0.9324,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.5,
+          "r10": 0.5,
+          "mrr": 1.0,
+          "ndcg5": 0.7872,
+          "ndcg10": 0.7872,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.5,
+          "r10": 0.5,
+          "mrr": 1.0,
+          "ndcg5": 0.7872,
+          "ndcg10": 0.7872,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 1.0,
+        "conventional": 0.0,
+        "profileSemantic": 0.3333,
+        "researchSemantic": 0.0,
+        "hybrid": 0.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": -1.0,
+        "conventional": -1.0,
+        "profileSemantic": -1.0,
+        "researchSemantic": -1.0,
+        "hybrid": -1.0
+      }
+    },
+    {
+      "staffId": "staff-02",
+      "group": "published",
+      "expected": {
+        "staff-04": 3,
+        "staff-09": 2
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-04",
+          "staff-09"
+        ],
+        "conventional": [],
+        "profileSemantic": [
+          "staff-04",
+          "staff-14",
+          "staff-15",
+          "staff-10",
+          "staff-13"
+        ],
+        "researchSemantic": [
+          "staff-15"
+        ],
+        "hybrid": [
+          "staff-04",
+          "staff-09",
+          "staff-15",
+          "staff-12",
+          "staff-10"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.2,
+          "r5": 0.5,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.7872,
+          "ndcg10": 0.8996,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 1.0
+        },
+        "hybrid": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 1.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 0.0,
+        "hybrid": 1.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": -1.0,
+        "conventional": -1.0,
+        "profileSemantic": -1.0,
+        "researchSemantic": -1.0,
+        "hybrid": -1.0
+      }
+    },
+    {
+      "staffId": "staff-03",
+      "group": "interdisciplinary",
+      "expected": {
+        "staff-05": 3,
+        "staff-07": 2,
+        "staff-16": 2,
+        "staff-13": 1
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-14",
+          "staff-01",
+          "staff-11",
+          "staff-12"
+        ],
+        "conventional": [],
+        "profileSemantic": [
+          "staff-01",
+          "staff-05",
+          "staff-14",
+          "staff-13",
+          "staff-11"
+        ],
+        "researchSemantic": [
+          "staff-05",
+          "staff-07",
+          "staff-11"
+        ],
+        "hybrid": [
+          "staff-05",
+          "staff-12",
+          "staff-04",
+          "staff-07",
+          "staff-09"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.2,
+          "r5": 0.3333,
+          "r10": 0.6667,
+          "mrr": 0.5,
+          "ndcg5": 0.4478,
+          "ndcg10": 0.5313,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 0.6667,
+          "r10": 0.6667,
+          "mrr": 1.0,
+          "ndcg5": 0.8216,
+          "ndcg10": 0.8216,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "hybrid": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 0.6667,
+          "r10": 0.6667,
+          "mrr": 1.0,
+          "ndcg5": 0.7661,
+          "ndcg10": 0.7953,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 0.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": 0.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      }
+    },
+    {
+      "staffId": "staff-04",
+      "group": "cold_start_zero_pub",
+      "expected": {
+        "staff-02": 3,
+        "staff-09": 2,
+        "staff-15": 2
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-02",
+          "staff-09"
+        ],
+        "conventional": [],
+        "profileSemantic": [
+          "staff-02",
+          "staff-09",
+          "staff-15",
+          "staff-14",
+          "staff-13"
+        ],
+        "researchSemantic": [],
+        "hybrid": [
+          "staff-02",
+          "staff-09",
+          "staff-15",
+          "staff-14",
+          "staff-13"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 0.6667,
+          "r10": 0.6667,
+          "mrr": 1.0,
+          "ndcg5": 0.8557,
+          "ndcg10": 0.8557,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "hybrid": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 1.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 0.0,
+        "hybrid": 1.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": 0.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 0.0,
+        "hybrid": 1.0
+      }
+    },
+    {
+      "staffId": "staff-05",
+      "group": "interdisciplinary",
+      "expected": {
+        "staff-16": 3,
+        "staff-13": 3,
+        "staff-03": 2,
+        "staff-06": 2
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-15",
+          "staff-07",
+          "staff-13"
+        ],
+        "conventional": [
+          "staff-16"
+        ],
+        "profileSemantic": [
+          "staff-16",
+          "staff-13",
+          "staff-06",
+          "staff-01",
+          "staff-07"
+        ],
+        "researchSemantic": [
+          "staff-13",
+          "staff-16",
+          "staff-03",
+          "staff-10"
+        ],
+        "hybrid": [
+          "staff-16",
+          "staff-13",
+          "staff-06",
+          "staff-12",
+          "staff-03"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.25,
+          "r10": 0.25,
+          "mrr": 0.3333,
+          "ndcg5": 0.2463,
+          "ndcg10": 0.2463,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.25,
+          "r10": 0.25,
+          "mrr": 1.0,
+          "ndcg5": 0.4927,
+          "ndcg10": 0.4927,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "profileSemantic": {
+          "p5": 0.6,
+          "p10": 0.4,
+          "r5": 0.75,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.9091,
+          "ndcg10": 0.9843,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r5": 0.75,
+          "r10": 0.75,
+          "mrr": 1.0,
+          "ndcg5": 0.9091,
+          "ndcg10": 0.9091,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "hybrid": {
+          "p5": 0.8,
+          "p10": 0.4,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.9907,
+          "ndcg10": 0.9907,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 0.3333,
+        "conventional": 1.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": 0.0,
+        "conventional": 1.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      }
+    },
+    {
+      "staffId": "staff-06",
+      "group": "cold_start_zero_pub",
+      "expected": {
+        "staff-16": 3,
+        "staff-05": 2,
+        "staff-03": 2
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-16"
+        ],
+        "conventional": [],
+        "profileSemantic": [
+          "staff-05",
+          "staff-16",
+          "staff-01",
+          "staff-03",
+          "staff-04"
+        ],
+        "researchSemantic": [],
+        "hybrid": [
+          "staff-05",
+          "staff-16",
+          "staff-01",
+          "staff-03",
+          "staff-04"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.3333,
+          "r10": 0.3333,
+          "mrr": 1.0,
+          "ndcg5": 0.6735,
+          "ndcg10": 0.6735,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.8379,
+          "ndcg10": 0.8379,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "hybrid": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.8379,
+          "ndcg10": 0.8379,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 1.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 0.0,
+        "hybrid": 1.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": 0.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 0.0,
+        "hybrid": 1.0
+      }
+    },
+    {
+      "staffId": "staff-07",
+      "group": "interdisciplinary",
+      "expected": {
+        "staff-03": 3,
+        "staff-13": 2,
+        "staff-15": 2,
+        "staff-05": 1
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-15",
+          "staff-05",
+          "staff-13"
+        ],
+        "conventional": [],
+        "profileSemantic": [
+          "staff-13",
+          "staff-05",
+          "staff-14",
+          "staff-02",
+          "staff-15"
+        ],
+        "researchSemantic": [
+          "staff-13",
+          "staff-03",
+          "staff-15",
+          "staff-10"
+        ],
+        "hybrid": [
+          "staff-13",
+          "staff-03",
+          "staff-12",
+          "staff-15",
+          "staff-05"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 0.6667,
+          "r10": 0.6667,
+          "mrr": 1.0,
+          "ndcg5": 0.4741,
+          "ndcg10": 0.4741,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.4,
+          "p10": 0.3,
+          "r5": 0.6667,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.4427,
+          "ndcg10": 0.6374,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.8238,
+          "ndcg10": 0.8238,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "hybrid": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.8403,
+          "ndcg10": 0.8403,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 1.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": 0.0,
+        "conventional": 0.0,
+        "profileSemantic": 0.1667,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      }
+    },
+    {
+      "staffId": "staff-08",
+      "group": "cold_start_zero_pub",
+      "expected": {
+        "staff-10": 3
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-10"
+        ],
+        "conventional": [],
+        "profileSemantic": [
+          "staff-10",
+          "staff-12",
+          "staff-15",
+          "staff-14",
+          "staff-04"
+        ],
+        "researchSemantic": [],
+        "hybrid": [
+          "staff-10",
+          "staff-12",
+          "staff-15",
+          "staff-14",
+          "staff-04"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 1.0,
+          "ndcg10": 1.0,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 1.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 0.0,
+        "hybrid": 1.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": -1.0,
+        "conventional": -1.0,
+        "profileSemantic": -1.0,
+        "researchSemantic": -1.0,
+        "hybrid": -1.0
+      }
+    },
+    {
+      "staffId": "staff-10",
+      "group": "interdisciplinary",
+      "expected": {
+        "staff-15": 3,
+        "staff-08": 3,
+        "staff-07": 1
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-08"
+        ],
+        "conventional": [],
+        "profileSemantic": [
+          "staff-15",
+          "staff-02",
+          "staff-08",
+          "staff-04",
+          "staff-05"
+        ],
+        "researchSemantic": [
+          "staff-15",
+          "staff-07",
+          "staff-05"
+        ],
+        "hybrid": [
+          "staff-15",
+          "staff-08",
+          "staff-04",
+          "staff-09",
+          "staff-02"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.5,
+          "r10": 0.5,
+          "mrr": 1.0,
+          "ndcg5": 0.5874,
+          "ndcg10": 0.5874,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.8811,
+          "ndcg10": 0.9091,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r5": 0.5,
+          "r10": 0.5,
+          "mrr": 1.0,
+          "ndcg5": 0.6404,
+          "ndcg10": 0.6404,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "hybrid": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.958,
+          "ndcg10": 0.9845,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 1.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": 0.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      }
+    },
+    {
+      "staffId": "staff-11",
+      "group": "published",
+      "expected": {
+        "staff-13": 2,
+        "staff-01": 2,
+        "staff-03": 2,
+        "staff-05": 1
+      },
+      "rankingsTop5": {
+        "sameUnitBaseline": [
+          "staff-14",
+          "staff-01",
+          "staff-03",
+          "staff-12"
+        ],
+        "conventional": [],
+        "profileSemantic": [
+          "staff-13",
+          "staff-14",
+          "staff-12",
+          "staff-01",
+          "staff-03"
+        ],
+        "researchSemantic": [
+          "staff-03",
+          "staff-13"
+        ],
+        "hybrid": [
+          "staff-12",
+          "staff-13",
+          "staff-08",
+          "staff-04",
+          "staff-09"
+        ]
+      },
+      "metrics": {
+        "sameUnitBaseline": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 0.6667,
+          "r10": 0.6667,
+          "mrr": 0.5,
+          "ndcg5": 0.4972,
+          "ndcg10": 0.4972,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "conventional": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r5": 0.0,
+          "r10": 0.0,
+          "mrr": 0.0,
+          "ndcg5": 0.0,
+          "ndcg10": 0.0,
+          "hit5": 0.0,
+          "hasRecs": 0.0
+        },
+        "profileSemantic": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r5": 1.0,
+          "r10": 1.0,
+          "mrr": 1.0,
+          "ndcg5": 0.7991,
+          "ndcg10": 0.8513,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "researchSemantic": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r5": 0.6667,
+          "r10": 0.6667,
+          "mrr": 1.0,
+          "ndcg5": 0.7171,
+          "ndcg10": 0.7171,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        },
+        "hybrid": {
+          "p5": 0.2,
+          "p10": 0.2,
+          "r5": 0.3333,
+          "r10": 0.6667,
+          "mrr": 0.5,
+          "ndcg5": 0.2774,
+          "ndcg10": 0.434,
+          "hit5": 1.0,
+          "hasRecs": 1.0
+        }
+      },
+      "crossDepartmentMrr": {
+        "sameUnitBaseline": 0.5,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 0.5
+      },
+      "crossFacultyMrr": {
+        "sameUnitBaseline": 0.0,
+        "conventional": 0.0,
+        "profileSemantic": 1.0,
+        "researchSemantic": 1.0,
+        "hybrid": 1.0
+      }
+    }
+  ]
+}

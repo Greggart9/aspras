@@ -345,6 +345,7 @@ export function CollaboratorRecommendations({
 
           {recommendationsQuery.isLoading || isUpdating ? (
             <div
+              role="status"
               className="grid gap-4 md:grid-cols-2"
               aria-label="Loading collaborator recommendations"
             >

@@ -15,7 +15,7 @@ export function Table({ className, scrollLabel, ...props }: ComponentProps<"tabl
 }
 
 export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
-  return <thead className={cn("border-b border-border bg-muted", className)} {...props} />;
+  return <thead className={cn("border-b border-border bg-muted/60", className)} {...props} />;
 }
 
 export function TableBody({ className, ...props }: ComponentProps<"tbody">) {
@@ -47,7 +47,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "px-3 py-2 text-left align-middle font-medium text-muted-foreground",
+        "h-10 px-3.5 py-2 text-left align-middle text-body-sm font-medium text-muted-foreground",
         className
       )}
       {...props}
@@ -56,7 +56,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
 }
 
 export function TableCell({ className, ...props }: ComponentProps<"td">) {
-  return <td className={cn("p-3 align-middle text-foreground", className)} {...props} />;
+  return <td className={cn("px-3.5 py-3 align-middle text-foreground", className)} {...props} />;
 }
 
 export function TableCaption({ className, ...props }: ComponentProps<"caption">) {

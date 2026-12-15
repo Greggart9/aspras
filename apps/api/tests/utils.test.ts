@@ -16,6 +16,7 @@ import {
   IntelligenceClientError,
   intelligenceHealth
 } from "../src/integrations/intelligence.client";
+import { parseEnv } from "../src/config/env";
 
 describe("Pagination and query utilities", () => {
   it("applies default page and limit when omitted", () => {
@@ -144,6 +145,39 @@ describe("FastAPI intelligence client", () => {
             })
         }),
       (err: unknown) => err instanceof IntelligenceClientError && err.kind === "TIMEOUT"
+    );
+  });
+});
+
+describe("Environment validation (Phase 18.5)", () => {
+  it("enforces production guards for email provider, sender domain, and intelligence secret", () => {
+    const baseProdEnv: NodeJS.ProcessEnv = {
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://user:pass@db.example.com:5432/aspras?sslmode=require",
+      WEB_ORIGIN: "https://aspras.example.edu",
+      EMAIL_PROVIDER: "resend",
+      RESEND_API_KEY: "re_test_live_example_key",
+      EMAIL_FROM: "ASPRAS <no-reply@mail.university.org>",
+      INTELLIGENCE_INTERNAL_SECRET: "a".repeat(32)
+    };
+
+    const valid = parseEnv(baseProdEnv);
+    assert.equal(valid.SESSION_COOKIE_NAME, "__Host-aspras_session");
+    assert.equal(valid.CSRF_COOKIE_NAME, "__Host-aspras_csrf");
+
+    assert.throws(
+      () => parseEnv({ ...baseProdEnv, EMAIL_FROM: "ASPRAS <no-reply@example.edu>" }),
+      /EMAIL_FROM cannot use placeholder @example\.edu/
+    );
+
+    assert.throws(
+      () => parseEnv({ ...baseProdEnv, INTELLIGENCE_INTERNAL_SECRET: "replace-with-local-dev-secret-at-least-16-chars" }),
+      /INTELLIGENCE_INTERNAL_SECRET must be a real/
+    );
+
+    assert.throws(
+      () => parseEnv({ ...baseProdEnv, INTELLIGENCE_INTERNAL_SECRET: "short" }),
+      /INTELLIGENCE_INTERNAL_SECRET must be a real/
     );
   });
 });

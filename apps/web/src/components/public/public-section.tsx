@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PageContainer } from "@/components/layout/page-container";
+import { SectionReveal } from "@/components/motion/page-reveal";
 import { cn } from "@/lib/utils";
 
 export interface PublicSectionProps {
@@ -33,19 +34,21 @@ export function PublicSection({
         className
       )}
     >
-      <PageContainer className="space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0 max-w-2xl space-y-2">
-            <h2 id={headingId} className="text-heading-2 text-foreground">
-              {title}
-            </h2>
-            {description && (
-              <p className="text-body-md text-muted-foreground">{description}</p>
-            )}
+      <PageContainer>
+        <SectionReveal className="space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0 max-w-2xl space-y-1.5">
+              <h2 id={headingId} className="text-heading-2 font-semibold text-foreground">
+                {title}
+              </h2>
+              {description && (
+                <p className="text-body-md text-muted-foreground">{description}</p>
+              )}
+            </div>
+            {action && <div className="shrink-0">{action}</div>}
           </div>
-          {action && <div className="shrink-0">{action}</div>}
-        </div>
-        {children}
+          {children}
+        </SectionReveal>
       </PageContainer>
     </section>
   );

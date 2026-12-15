@@ -7,9 +7,9 @@ import { publicNavigation } from "@/config/public-navigation";
 
 export function PublicNavbar() {
   return (
-    <header className="border-b border-border bg-surface-raised">
-      <PageContainer className="flex min-h-public-navbar-height items-center justify-between gap-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr]">
-        <Logo mark size="lg" className="justify-self-start" />
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-xs">
+      <PageContainer className="flex min-h-public-navbar-height items-center justify-between gap-4 py-2 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <Logo mark size="default" className="justify-self-start" />
         <Navigation items={publicNavigation} label="Public navigation" className="hidden md:flex" />
         <PublicAuthAction className="hidden justify-self-end md:inline-flex" />
         <MobileNavigation

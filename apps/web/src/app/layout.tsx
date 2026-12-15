@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { site } from "@/config/site";
+import { NavigationTransitionProvider } from "@/providers/navigation-transition-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import "./globals.css";
 
@@ -16,7 +17,8 @@ const inter = localFont({
 
 export const metadata: Metadata = {
   title: site.name,
-  description: site.description
+  description: site.description,
+  icons: { icon: "/favicon.ico" }
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -24,8 +26,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={inter.variable}>
       <body>
         <QueryProvider>
-          {children}
-          <Toaster />
+          <NavigationTransitionProvider>
+            {children}
+            <Toaster />
+          </NavigationTransitionProvider>
         </QueryProvider>
       </body>
     </html>

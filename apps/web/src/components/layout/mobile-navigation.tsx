@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import { Navigation } from "@/components/layout/navigation";

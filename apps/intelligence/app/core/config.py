@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -49,6 +50,8 @@ class Settings:
     local_files_only: bool
     eager_load_model: bool
     internal_secret: str
+    runtime: str = "auto"
+    onnx_file: str = "onnx/model.onnx"
     preprocessing_version: str = PREPROCESSING_VERSION
     representation_version: str = REPRESENTATION_VERSION
 
@@ -67,6 +70,16 @@ def load_settings() -> Settings:
     if device not in {"cpu", "auto", "mps"}:
         raise ValueError("INTELLIGENCE_DEVICE must be one of: cpu, auto, mps")
 
+    runtime = (os.getenv("INTELLIGENCE_RUNTIME") or "auto").strip().lower()
+    if runtime not in {"auto", "sentence_transformers", "onnx"}:
+        raise ValueError("INTELLIGENCE_RUNTIME must be one of: auto, sentence_transformers, onnx")
+
+    onnx_file = (os.getenv("INTELLIGENCE_ONNX_FILE") or "onnx/model.onnx").strip()
+    artifact_path = PurePosixPath(onnx_file)
+    if (not artifact_path.name or artifact_path.is_absolute() or
+            ".." in artifact_path.parts or "\\" in onnx_file or "\0" in onnx_file):
+        raise ValueError("INTELLIGENCE_ONNX_FILE must be a non-empty relative path")
+
     chunk_tokens = _parse_int("INTELLIGENCE_CHUNK_TOKENS", 220, minimum=32, maximum=512)
     chunk_overlap = _parse_int("INTELLIGENCE_CHUNK_OVERLAP", 32, minimum=0, maximum=128)
     if chunk_overlap >= chunk_tokens:
@@ -74,8 +87,8 @@ def load_settings() -> Settings:
 
     app_env = (os.getenv("APP_ENV") or "development").strip().lower()
     internal_secret = (os.getenv("INTELLIGENCE_INTERNAL_SECRET") or "").strip()
-    if app_env == "production" and len(internal_secret) < 16:
-        raise ValueError("INTELLIGENCE_INTERNAL_SECRET must be at least 16 characters in production")
+    if app_env == "production" and (len(internal_secret) < 16 or internal_secret.startswith("replace-with-")):
+        raise ValueError("INTELLIGENCE_INTERNAL_SECRET must be a real secret of at least 16 characters in production")
 
     return Settings(
         app_env=app_env,
@@ -96,6 +109,8 @@ def load_settings() -> Settings:
         local_files_only=_parse_bool(os.getenv("INTELLIGENCE_LOCAL_FILES_ONLY"), True),
         eager_load_model=_parse_bool(os.getenv("INTELLIGENCE_EAGER_LOAD"), False),
         internal_secret=internal_secret,
+        runtime=runtime,
+        onnx_file=onnx_file,
     )
 
 

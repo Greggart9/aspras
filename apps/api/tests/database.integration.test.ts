@@ -27,6 +27,7 @@ import {
 import { createPrismaAuthRepository } from "../src/modules/auth/auth.repository";
 import { createPrismaOrganizationRepository } from "../src/modules/departments/department.repository";
 import { createClassificationService } from "../src/modules/intelligence/classification.service";
+import { buildPublicationRepresentation } from "../src/modules/intelligence/intelligence.representations";
 import { createIntelligenceOrchestrator } from "../src/modules/intelligence/intelligence.orchestrator";
 import { computeCosineSimilarity } from "../src/modules/intelligence/vector.repository";
 import { checkPublicationDuplicates } from "../src/modules/publications/publication-duplicates.service";
@@ -41,6 +42,9 @@ import { createLocalProfilePhotoStorage } from "../src/integrations/storage/prof
 import { createVectorRepository } from "../src/modules/intelligence/vector.repository";
 import { createPrismaProfileRepository } from "../src/modules/staff/profile.repository";
 import { createPrismaStaffRepository } from "../src/modules/staff/staff.repository";
+import { createAnalyticsExportService } from "../src/modules/analytics/analytics-export.service";
+import { createPrismaAnalyticsRepository } from "../src/modules/analytics/analytics.repository";
+import { createAnalyticsService } from "../src/modules/analytics/analytics.service";
 import { generateOpaqueToken, hashOpaqueToken } from "../src/utils/crypto";
 import { hashPassword } from "../src/utils/password";
 
@@ -48,10 +52,9 @@ const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 
 function assertIsolatedTestDatabaseUrl(url: string) {
   const parsed = new URL(url);
-  const dbName = parsed.pathname.replace(/^\//, "").toLowerCase();
-  if (!dbName.includes("test")) {
+  if (!/^\/[a-z\d_]+_test$/i.test(parsed.pathname)) {
     throw new Error(
-      `Refusing to run database integration tests against non-test database "${dbName}". Set TEST_DATABASE_URL to a dedicated *_test database.`
+      "Refusing to run database integration tests without a dedicated *_test database in TEST_DATABASE_URL."
     );
   }
 }
@@ -2617,10 +2620,912 @@ describe("Database integration: pgvector, constraints, relationships, and idempo
         where: { publicationId: { in: createdPubIds } }
       });
       await db.publication.deleteMany({
-        where: { id: { in: createdPubIds } }
+        where: {
+          OR: [{ id: { in: createdPubIds } }, { submittedById: { in: createdStaffIds } }]
+        }
       });
       await db.staffResearchInterest.deleteMany({
         where: { staffId: { in: createdStaffIds } }
+      });
+      await db.academicStaff.deleteMany({
+        where: { id: { in: createdStaffIds } }
+      });
+      await db.user.deleteMany({
+        where: { id: { in: createdUserIds } }
+      });
+      await db.researchArea.deleteMany({
+        where: { id: { in: createdAreaIds } }
+      });
+      await db.department.deleteMany({
+        where: { id: { in: createdDeptIds } }
+      });
+      await db.faculty.deleteMany({
+        where: { id: { in: createdFacIds } }
+      });
+    }
+  });
+
+  it("computes Phase 17 individual & institutional analytics, Section 57 fixture, privacy, intelligence coverage, and CSV reconciliation in PostgreSQL", async (t) => {
+    if (skipReason || !prisma) return t.skip(skipReason);
+    const db = prisma;
+
+    const suffix = randomUUID().slice(0, 8);
+    const P17_MODEL = "sentence-transformers/all-MiniLM-L6-v2";
+    const P17_REV = `stub-p17-rev-${suffix}`;
+    const OLD_REV = `stub-p17-old-${suffix}`;
+    const passwordHash = await hashPassword("ValidP17DatabaseTest!2026");
+
+    const vectorLiteral = `[${Array.from({ length: 384 }, (_, idx) =>
+      idx === 0 ? "1" : "0"
+    ).join(",")}]`;
+
+    const createdFacIds: string[] = [];
+    const createdDeptIds: string[] = [];
+    const createdUserIds: string[] = [];
+    const createdStaffIds: string[] = [];
+    const createdAreaIds: string[] = [];
+    const createdPubIds: string[] = [];
+    const createdJobIds: string[] = [];
+
+    try {
+      const baselineAdminDashboard = await createPrismaAnalyticsRepository(db).getAdminDashboard();
+      const baselineCoverage = await createPrismaAnalyticsRepository(
+        db
+      ).getAdminIntelligenceCoverage();
+
+      // 1. Faculties & Departments
+      const facA = await db.faculty.create({
+        data: { name: `P17 Faculty A ${suffix}`, code: `P17FA-${suffix}`, isActive: true }
+      });
+      const facB = await db.faculty.create({
+        data: { name: `P17 Faculty B ${suffix}`, code: `P17FB-${suffix}`, isActive: true }
+      });
+      createdFacIds.push(facA.id, facB.id);
+
+      const deptA1 = await db.department.create({
+        data: {
+          name: `P17 Dept A1 ${suffix}`,
+          code: `P17DA1-${suffix}`,
+          facultyId: facA.id,
+          isActive: true
+        }
+      });
+      const deptA2 = await db.department.create({
+        data: {
+          name: `P17 Dept A2 ${suffix}`,
+          code: `P17DA2-${suffix}`,
+          facultyId: facA.id,
+          isActive: true
+        }
+      });
+      const deptB1 = await db.department.create({
+        data: {
+          name: `P17 Dept B1 ${suffix}`,
+          code: `P17DB1-${suffix}`,
+          facultyId: facB.id,
+          isActive: true
+        }
+      });
+      createdDeptIds.push(deptA1.id, deptA2.id, deptB1.id);
+
+      // 2. Users & Staff (ACTIVE public, ACTIVE private, INVITED private, 0-pub ACTIVE public, ADMIN non-staff)
+      const [uA1, uA2, uB1, uZero, uInvited, uAdmin] = await Promise.all([
+        db.user.create({
+          data: {
+            email: `p17-a1-${suffix}@example.edu`,
+            passwordHash,
+            role: Role.STAFF,
+            status: UserStatus.ACTIVE
+          }
+        }),
+        db.user.create({
+          data: {
+            email: `p17-a2-${suffix}@example.edu`,
+            passwordHash,
+            role: Role.STAFF,
+            status: UserStatus.ACTIVE
+          }
+        }),
+        db.user.create({
+          data: {
+            email: `p17-b1-${suffix}@example.edu`,
+            passwordHash,
+            role: Role.STAFF,
+            status: UserStatus.ACTIVE
+          }
+        }),
+        db.user.create({
+          data: {
+            email: `p17-zero-${suffix}@example.edu`,
+            passwordHash,
+            role: Role.STAFF,
+            status: UserStatus.ACTIVE
+          }
+        }),
+        db.user.create({
+          data: {
+            email: `p17-inv-${suffix}@example.edu`,
+            passwordHash,
+            role: Role.STAFF,
+            status: UserStatus.INVITED
+          }
+        }),
+        db.user.create({
+          data: {
+            email: `p17-adm-${suffix}@example.edu`,
+            passwordHash,
+            role: Role.ADMIN,
+            status: UserStatus.ACTIVE
+          }
+        })
+      ]);
+      createdUserIds.push(uA1.id, uA2.id, uB1.id, uZero.id, uInvited.id, uAdmin.id);
+
+      const sA1 = await db.academicStaff.create({
+        data: {
+          userId: uA1.id,
+          staffCode: `P17-A1-${suffix}`,
+          firstName: "Amina",
+          lastName: "Okonkwo",
+          academicTitle: "Dr.",
+          departmentId: deptA1.id,
+          academicRank: "Associate Professor",
+          biography: "A".repeat(120),
+          specializations: ["Machine Learning", "Distributed Systems"],
+          teachingInterests: ["Algorithms"],
+          orcid: "0000-0002-1825-0097",
+          isProfilePublic: true,
+          qualifications: {
+            create: [
+              {
+                degree: "B.Sc. Computer Science",
+                fieldOfStudy: "Computer Science",
+                institution: "Test University",
+                year: 2012
+              },
+              {
+                degree: "M.Sc. Computer Science",
+                fieldOfStudy: "Computer Science",
+                institution: "Test University",
+                year: 2015
+              },
+              {
+                degree: "Ph.D. Computer Science",
+                fieldOfStudy: "Computer Science",
+                institution: "Test University",
+                year: 2019
+              }
+            ]
+          },
+          coursesTaught: {
+            create: { title: "Distributed Systems", code: "CSC 401", level: "Undergraduate" }
+          },
+          experiences: {
+            create: {
+              role: "Associate Professor",
+              institution: "Test University",
+              startYear: 2021,
+              isCurrent: true
+            }
+          }
+        }
+      });
+
+      const sA2 = await db.academicStaff.create({
+        data: {
+          userId: uA2.id,
+          staffCode: `P17-A2-${suffix}`,
+          firstName: "Bala",
+          lastName: "Musa",
+          academicTitle: "Dr.",
+          departmentId: deptA2.id,
+          academicRank: "Lecturer I",
+          specializations: ["Cybersecurity"],
+          isProfilePublic: false
+        }
+      });
+
+      const sB1 = await db.academicStaff.create({
+        data: {
+          userId: uB1.id,
+          staffCode: `P17-B1-${suffix}`,
+          firstName: "Chidi",
+          lastName: "Nwosu",
+          academicTitle: "Prof.",
+          departmentId: deptB1.id,
+          academicRank: "Professor",
+          specializations: ["Bioinformatics", "Machine Learning"],
+          isProfilePublic: true
+        }
+      });
+
+      const sZero = await db.academicStaff.create({
+        data: {
+          userId: uZero.id,
+          staffCode: `P17-Z0-${suffix}`,
+          firstName: "Zainab",
+          lastName: "Ali",
+          academicTitle: "Ms.",
+          departmentId: deptA1.id,
+          academicRank: "Assistant Lecturer",
+          biography: "B".repeat(120),
+          specializations: ["Data Privacy"],
+          isProfilePublic: true
+        }
+      });
+
+      const sInvited = await db.academicStaff.create({
+        data: {
+          userId: uInvited.id,
+          staffCode: `P17-IV-${suffix}`,
+          firstName: "Ibrahim",
+          lastName: "Sani",
+          academicTitle: "Mr.",
+          departmentId: deptB1.id,
+          academicRank: "Lecturer II",
+          isProfilePublic: false
+        }
+      });
+
+      createdStaffIds.push(sA1.id, sA2.id, sB1.id, sZero.id, sInvited.id);
+
+      // 3. Research Areas (2 active + 1 archived)
+      const [area1, area2, areaArchived] = await Promise.all([
+        db.researchArea.create({
+          data: { name: `P17 Area One ${suffix}`, slug: `p17-area-one-${suffix}`, isActive: true }
+        }),
+        db.researchArea.create({
+          data: { name: `P17 Area Two ${suffix}`, slug: `p17-area-two-${suffix}`, isActive: true }
+        }),
+        db.researchArea.create({
+          data: {
+            name: `P17 Area Archived ${suffix}`,
+            slug: `p17-area-archived-${suffix}`,
+            isActive: false
+          }
+        })
+      ]);
+      createdAreaIds.push(area1.id, area2.id, areaArchived.id);
+
+      await db.staffResearchInterest.create({
+        data: {
+          staffId: sA1.id,
+          areaId: area1.id,
+          source: ClassificationSource.MANUAL,
+          isConfirmed: true
+        }
+      });
+
+      // 4. Exact Section 57 Verified Pub + Unclassified Formula-Check Verified Pub + Excluded Unverified Pubs
+      // Notice: sZero submits pubSec57 WITHOUT appearing in authors (submission-only non-authorship check!)
+      const pubSec57 = await db.publication.create({
+        data: {
+          title: `P17 Section 57 Multi-Faculty Paper ${suffix}`,
+          abstract: "Abstract exceeding fifty characters for live database analytics test verification.",
+          type: PublicationType.JOURNAL_ARTICLE,
+          year: 2025,
+          venue: "Journal of Academic Systems",
+          doi: `10.5555/p17.s57.${suffix}`,
+          status: PublicationStatus.VERIFIED,
+          submittedAt: new Date(),
+          verifiedAt: new Date(),
+          submittedById: sZero.id,
+          authors: {
+            create: [
+              { staffId: sA1.id, name: "Dr. Amina Okonkwo", position: 1, isCorresponding: true },
+              { staffId: sA2.id, name: "Dr. Bala Musa", position: 2 },
+              { staffId: sB1.id, name: "Prof. Chidi Nwosu", position: 3 },
+              {
+                staffId: null,
+                name: "Dr. External Collaborator",
+                affiliation: "Partner Institute",
+                position: 4
+              }
+            ]
+          },
+          researchAreas: {
+            create: [
+              { areaId: area1.id, source: ClassificationSource.MANUAL, isConfirmed: true, primary: true },
+              { areaId: area2.id, source: ClassificationSource.MODEL, isConfirmed: true, primary: false }
+            ]
+          }
+        }
+      });
+      createdPubIds.push(pubSec57.id);
+
+      // Second verified pub in 2024: single author sA1, unclassified, formula-prefixed title
+      const pubFormula = await db.publication.create({
+        data: {
+          title: `=FormulaCheck P17 Paper ${suffix}`,
+          abstract: "Another verified abstract for testing unclassified coverage and CSV formula neutralization.",
+          type: PublicationType.CONFERENCE_PAPER,
+          year: 2024,
+          venue: "ICSE Proceedings",
+          status: PublicationStatus.VERIFIED,
+          submittedAt: new Date(),
+          verifiedAt: new Date(),
+          submittedById: sA1.id,
+          authors: {
+            create: [{ staffId: sA1.id, name: "Dr. Amina Okonkwo", position: 1 }]
+          }
+        }
+      });
+      createdPubIds.push(pubFormula.id);
+
+      // Add unconfirmed classification run + PENDING/REJECTED suggestions on pubFormula (must NOT count!)
+      await db.publicationClassificationRun.create({
+        data: {
+          publicationId: pubFormula.id,
+          sourceContentHash: `hash-${suffix}`,
+          model: P17_MODEL,
+          modelRevision: P17_REV,
+          taxonomyVersion: `tax-${suffix}`,
+          similarityThreshold: 0.35,
+          maxSuggestedLabels: 3,
+          status: ClassificationRunStatus.AWAITING_REVIEW,
+          suggestions: {
+            create: [
+              {
+                areaId: area1.id,
+                similarityScore: 0.65,
+                rank: 1,
+                decision: SuggestionReviewDecision.PENDING
+              },
+              {
+                areaId: areaArchived.id,
+                similarityScore: 0.42,
+                rank: 2,
+                decision: SuggestionReviewDecision.REJECTED
+              }
+            ]
+          }
+        }
+      });
+
+      // Unverified publications authored by sA1/sA2 (MUST NOT appear in verified analytics or co-authorship)
+      const [pubDraft, pubPending, pubRejected] = await Promise.all([
+        db.publication.create({
+          data: {
+            title: `P17 Draft Paper ${suffix}`,
+            type: PublicationType.OTHER,
+            status: PublicationStatus.DRAFT,
+            submittedById: sA1.id,
+            authors: {
+              create: [
+                { staffId: sA1.id, name: "Dr. Amina Okonkwo", position: 1 },
+                { staffId: sB1.id, name: "Prof. Chidi Nwosu", position: 2 }
+              ]
+            }
+          }
+        }),
+        db.publication.create({
+          data: {
+            title: `P17 Pending Paper ${suffix}`,
+            abstract:
+              "Pending abstract exceeding fifty characters for live database analytics test verification.",
+            type: PublicationType.JOURNAL_ARTICLE,
+            year: 2025,
+            venue: "Pending Venue",
+            status: PublicationStatus.PENDING,
+            submittedAt: new Date(),
+            submittedById: sZero.id,
+            authors: {
+              create: [{ staffId: sZero.id, name: "Ms. Zainab Ali", position: 1 }]
+            }
+          }
+        }),
+        db.publication.create({
+          data: {
+            title: `P17 Rejected Paper ${suffix}`,
+            abstract:
+              "Rejected abstract exceeding fifty characters for live database analytics test verification.",
+            type: PublicationType.BOOK,
+            year: 2025,
+            venue: "Rejected Publisher",
+            status: PublicationStatus.REJECTED,
+            submittedAt: new Date(),
+            submittedById: sA1.id,
+            authors: {
+              create: [{ staffId: sA1.id, name: "Dr. Amina Okonkwo", position: 1 }]
+            }
+          }
+        })
+      ]);
+      createdPubIds.push(pubDraft.id, pubPending.id, pubRejected.id);
+
+      // 5. Embeddings & Jobs (with isolated stub model revisions)
+      await db.$executeRaw`
+        INSERT INTO "research_embeddings" (
+          "id", "source_type", "staff_id", "model", "model_revision",
+          "preprocessing_version", "representation_version", "dimensions",
+          "normalized", "status", "content_hash", "vector", "generated_at", "created_at", "updated_at"
+        ) VALUES
+        (
+          ${randomUUID()}, 'ACADEMIC_PROFILE'::"EmbeddingSourceType", ${sA1.id}, ${P17_MODEL}, ${P17_REV},
+          'v1', 'v1', 384, TRUE, 'READY'::"EmbeddingStatus", 'h1', ${vectorLiteral}::vector(384), NOW(), NOW(), NOW()
+        ),
+        (
+          ${randomUUID()}, 'ACADEMIC_PROFILE'::"EmbeddingSourceType", ${sB1.id}, ${P17_MODEL}, ${OLD_REV},
+          'v1', 'v1', 384, TRUE, 'READY'::"EmbeddingStatus", 'h2', ${vectorLiteral}::vector(384), NOW() - INTERVAL '1 day', NOW(), NOW()
+        ),
+        (
+          ${randomUUID()}, 'ACADEMIC_PROFILE'::"EmbeddingSourceType", ${sA2.id}, ${P17_MODEL}, ${P17_REV},
+          'v1', 'v1', 384, TRUE, 'INELIGIBLE'::"EmbeddingStatus", 'h3', NULL, NULL, NOW(), NOW()
+        ),
+        (
+          ${randomUUID()}, 'STAFF_RESEARCH_EXPERTISE'::"EmbeddingSourceType", ${sA1.id}, ${P17_MODEL}, ${P17_REV},
+          'v1', 'v1', 384, TRUE, 'STALE'::"EmbeddingStatus", 'h4', ${vectorLiteral}::vector(384), NOW() - INTERVAL '1 hour', NOW(), NOW()
+        )
+      `;
+      await db.$executeRaw`
+        INSERT INTO "research_embeddings" (
+          "id", "source_type", "publication_id", "model", "model_revision",
+          "preprocessing_version", "representation_version", "dimensions",
+          "normalized", "status", "content_hash", "vector", "generated_at", "created_at", "updated_at"
+        ) VALUES
+        (
+          ${randomUUID()}, 'PUBLICATION'::"EmbeddingSourceType", ${pubSec57.id}, ${P17_MODEL}, ${P17_REV},
+          'v1', 'v1', 384, TRUE, 'READY'::"EmbeddingStatus", 'hp1', ${vectorLiteral}::vector(384), NOW(), NOW(), NOW()
+        )
+      `;
+
+      const [jobPending, jobFailed] = await Promise.all([
+        db.intelligenceJob.create({
+          data: {
+            sourceEntityType: IntelligenceSourceEntityType.ACADEMIC_STAFF,
+            sourceId: sZero.id,
+            representationType: EmbeddingSourceType.ACADEMIC_PROFILE,
+            model: P17_MODEL,
+            modelRevision: P17_REV,
+            status: IntelligenceJobStatus.PENDING
+          }
+        }),
+        db.intelligenceJob.create({
+          data: {
+            sourceEntityType: IntelligenceSourceEntityType.PUBLICATION,
+            sourceId: pubFormula.id,
+            representationType: EmbeddingSourceType.PUBLICATION,
+            model: P17_MODEL,
+            modelRevision: P17_REV,
+            status: IntelligenceJobStatus.FAILED,
+            errorCode: "TEST_FAILURE"
+          }
+        })
+      ]);
+      createdJobIds.push(jobPending.id, jobFailed.id);
+
+      const analyticsRepo = createPrismaAnalyticsRepository(db);
+      const analyticsService = createAnalyticsService(analyticsRepo);
+      const exportService = createAnalyticsExportService(analyticsService);
+
+      // Assert A: Admin Dashboard excludes Role.ADMIN uAdmin (+5 staff, not +6!), counts statuses & pubs
+      const adminDash = await analyticsService.getAdminDashboard();
+      assert.equal(adminDash.population.totalAcademicStaff, baselineAdminDashboard.population.totalAcademicStaff + 5);
+      assert.equal(adminDash.population.activeAcademicStaff, baselineAdminDashboard.population.activeAcademicStaff + 4);
+      assert.equal(adminDash.population.invitedAcademicStaff, baselineAdminDashboard.population.invitedAcademicStaff + 1);
+      assert.equal(
+        adminDash.population.publiclyDiscoverableStaff,
+        baselineAdminDashboard.population.publiclyDiscoverableStaff + 3
+      );
+      assert.equal(
+        adminDash.researchOverview.uniqueVerifiedPublications,
+        baselineAdminDashboard.researchOverview.uniqueVerifiedPublications + 2
+      );
+      assert.equal(
+        adminDash.workflowWorkload.pendingPublicationSubmissions,
+        baselineAdminDashboard.workflowWorkload.pendingPublicationSubmissions + 1
+      );
+      assert.equal(
+        adminDash.workflowWorkload.failedIntelligenceJobs,
+        baselineAdminDashboard.workflowWorkload.failedIntelligenceJobs + 1
+      );
+
+      // Assert B: Staff Analytics for sA1 (2 verified pubs, 2 co-authors with privacy check on sA2)
+      const sA1Analytics = await analyticsService.getStaffAnalytics(uA1.id, {});
+      const earliestRange = await analyticsService.getStaffAnalytics(uA1.id, { startYear: 1900 });
+      assert.equal(earliestRange.scope.startYear, 1900);
+      assert.equal(earliestRange.scope.endYear, 1949);
+      assert.equal(sA1Analytics.summary.verifiedAuthoredPublications, 2);
+      assert.equal(sA1Analytics.summary.classifiedPublications, 1);
+      assert.equal(sA1Analytics.summary.classificationCoverage.coverageRatio, 0.5);
+      assert.equal(sA1Analytics.summary.distinctInternalCoAuthors, 2);
+      assert.equal(sA1Analytics.summary.crossDepartmentPublications, 1);
+      assert.equal(sA1Analytics.summary.crossFacultyPublications, 1);
+      const sA2CoAuthor = sA1Analytics.coAuthors.find((c) => c.staffId === sA2.id);
+      const sB1CoAuthor = sA1Analytics.coAuthors.find((c) => c.staffId === sB1.id);
+      assert.equal(sA2CoAuthor?.publicProfileId, null);
+      assert.equal(sB1CoAuthor?.publicProfileId, sB1.id);
+
+      // Assert C: Zero-pub & submission-only check on sZero
+      const sZeroDash = await analyticsService.getStaffDashboardSummary(uZero.id);
+      assert.equal(sZeroDash.researchSummary.verifiedAuthoredPublications, 0);
+      assert.equal(sZeroDash.researchSummary.classificationCoverage.isApplicable, false);
+      assert.equal(sZeroDash.researchSummary.classificationCoverage.coverageRatio, null);
+      assert.equal(sZeroDash.submissionWorkflow.verifiedCount, 1);
+      assert.equal(sZeroDash.submissionWorkflow.pendingCount, 1);
+
+      // Assert D: Exact Section 57 fixture scoped to year 2025 + faculty A
+      const s57Research = await analyticsService.getAdminResearchAnalytics({
+        startYear: 2025,
+        endYear: 2025,
+        facultyId: facA.id
+      });
+      assert.equal(s57Research.summary.uniqueVerifiedPublications, 1);
+      assert.equal(s57Research.summary.internalAuthorshipContributions, 3);
+      assert.equal(s57Research.summary.classifiedPublications, 1);
+      assert.equal(s57Research.facultyParticipation.length, 2);
+      assert.equal(s57Research.departmentParticipation.length, 3);
+
+      const s57Areas = await analyticsService.getAdminResearchAreasAnalytics({
+        startYear: 2025,
+        endYear: 2025,
+        facultyId: facA.id
+      });
+      assert.equal(s57Areas.summary.classifiedPublications, 1);
+      assert.equal(s57Areas.summary.totalConfirmedAssignments, 2);
+
+      const s57Collab = await analyticsService.getAdminCollaborationAnalytics({
+        startYear: 2025,
+        endYear: 2025,
+        facultyId: facA.id
+      });
+      assert.equal(s57Collab.summary.distinctCoAuthorPairs, 3);
+      assert.equal(s57Collab.summary.crossDepartmentPublications, 1);
+      assert.equal(s57Collab.summary.crossFacultyPublications, 1);
+
+      // Assert E: Same-author filter enforcement (sA1 in Fac A is Associate Prof, sB1 Professor is in Fac B => 0 matches!)
+      const sameAuthorMismatch = await analyticsService.getAdminResearchAnalytics({
+        startYear: 2025,
+        endYear: 2025,
+        facultyId: facA.id,
+        rank: "Professor"
+      });
+      assert.equal(sameAuthorMismatch.summary.uniqueVerifiedPublications, 0);
+
+      // Assert F: Incompatible facultyId + departmentId throws 400 VALIDATION_ERROR
+      await assert.rejects(
+        () =>
+          analyticsService.getAdminStaffAnalytics({
+            facultyId: facA.id,
+            departmentId: deptB1.id,
+            accountStatus: "all"
+          }),
+        (err: { statusCode?: number; code?: string }) =>
+          err.statusCode === 400 && err.code === "VALIDATION_ERROR"
+      );
+
+      // Assert G: Highest qualification deduplication (3 qualifications for sA1 => 1 Doctorate staff)
+      const staffAnalyticsFacA = await analyticsService.getAdminStaffAnalytics({
+        facultyId: facA.id,
+        accountStatus: "all"
+      });
+      assert.equal(staffAnalyticsFacA.summary.totalAcademicStaff, 3);
+      assert.equal(staffAnalyticsFacA.qualifications.totalQualificationRecords, 3);
+      assert.equal(staffAnalyticsFacA.qualifications.staffWithQualificationCount, 1);
+      const docCount = staffAnalyticsFacA.qualifications.distribution.find(
+        (d) => d.category === "DOCTORATE"
+      )?.staffCount;
+      assert.equal(docCount, 1);
+
+      // Assert H: Intelligence coverage picks latest revision P17_REV and counts compatible vs stale/incompatible/ineligible
+      const intelCoverage = await analyticsService.getAdminIntelligenceCoverage();
+      assert.equal(intelCoverage.compatibleTarget.modelRevision, P17_REV);
+      assert.equal(intelCoverage.embeddings.staffWithAcademicProfileEmbedding, 1);
+      assert.equal(intelCoverage.embeddings.publicationsWithCurrentEmbedding, 1);
+      assert.equal(
+        intelCoverage.embeddings.staleRepresentations,
+        baselineCoverage.embeddings.staleRepresentations + 1
+      );
+      assert.equal(
+        intelCoverage.embeddings.ineligibleRepresentations,
+        baselineCoverage.embeddings.ineligibleRepresentations + 1
+      );
+      assert.ok(intelCoverage.embeddings.incompatibleRepresentations >= 1);
+
+      // Assert I: CSV export reconciliation + formula injection neutralization on persisted DB title
+      const adminCsv = await exportService.exportAdminReport({
+        reportType: "verified_publications_summary",
+        accountStatus: "all",
+        startYear: 2024,
+        endYear: 2025,
+        facultyId: facA.id
+      });
+      assert.equal(adminCsv.rowCount, 2);
+      assert.ok(adminCsv.csv.includes(`'=FormulaCheck P17 Paper ${suffix}`));
+
+      const staffCsv = await exportService.exportStaffReport(uA1.id, {
+        reportType: "verified_publications",
+        startYear: 2024,
+        endYear: 2025
+      });
+      assert.equal(staffCsv.rowCount, sA1Analytics.summary.verifiedAuthoredPublications);
+    } finally {
+      await db.intelligenceJob.deleteMany({
+        where: { id: { in: createdJobIds } }
+      });
+      await db.researchEmbedding.deleteMany({
+        where: {
+          OR: [
+            { staffId: { in: createdStaffIds } },
+            { publicationId: { in: createdPubIds } },
+            { modelRevision: { in: [P17_REV, OLD_REV] } }
+          ]
+        }
+      });
+      await db.publicationKeywordSuggestion.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publicationClassificationSuggestion.deleteMany({
+        where: { run: { publicationId: { in: createdPubIds } } }
+      });
+      await db.publicationClassificationRun.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publicationResearchArea.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publicationAuthor.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publication.deleteMany({
+        where: {
+          OR: [{ id: { in: createdPubIds } }, { submittedById: { in: createdStaffIds } }]
+        }
+      });
+      await db.staffResearchInterest.deleteMany({
+        where: { staffId: { in: createdStaffIds } }
+      });
+      await db.academicStaff.deleteMany({
+        where: { id: { in: createdStaffIds } }
+      });
+      await db.user.deleteMany({
+        where: { id: { in: createdUserIds } }
+      });
+      await db.researchArea.deleteMany({
+        where: { id: { in: createdAreaIds } }
+      });
+      await db.department.deleteMany({
+        where: { id: { in: createdDeptIds } }
+      });
+      await db.faculty.deleteMany({
+        where: { id: { in: createdFacIds } }
+      });
+    }
+  });
+
+  it("enforces Phase 18 concurrent race-condition protections in PostgreSQL (staff creation, activation token, publication review, classification review)", async (t) => {
+    if (skipReason || !prisma) return t.skip(skipReason);
+    const db = prisma;
+
+    const suffix = randomUUID().slice(0, 8);
+    const passwordHash = await hashPassword("ValidConcurrencyPassword!2026");
+
+    const createdFacIds: string[] = [];
+    const createdDeptIds: string[] = [];
+    const createdUserIds: string[] = [];
+    const createdStaffIds: string[] = [];
+    const createdAreaIds: string[] = [];
+    const createdPubIds: string[] = [];
+
+    try {
+      const fac = await db.faculty.create({
+        data: { name: `P18 Race Fac ${suffix}`, code: `P18RF-${suffix}`, isActive: true }
+      });
+      createdFacIds.push(fac.id);
+      const dept = await db.department.create({
+        data: {
+          name: `P18 Race Dept ${suffix}`,
+          code: `P18RD-${suffix}`,
+          facultyId: fac.id,
+          isActive: true
+        }
+      });
+      createdDeptIds.push(dept.id);
+
+      const staffRepo = createPrismaStaffRepository(db);
+      const authRepo = createPrismaAuthRepository(db);
+      const pubRepo = createPrismaPublicationRepository(db);
+      const orchestrator = createIntelligenceOrchestrator({ prisma: db });
+
+      // 1. Concurrent duplicate staff creation -> exactly 1 succeeds, 1 conflicts
+      const createInput = {
+        academicTitle: "Dr." as const,
+        firstName: "Concurrent",
+        middleName: null,
+        lastName: "Tester",
+        email: `p18-race-${suffix}@example.edu`,
+        staffCode: `P18-RC-${suffix}`,
+        departmentId: dept.id,
+        academicRank: "Lecturer I" as const
+      };
+      const [c1, c2] = await Promise.allSettled([
+        staffRepo.createStaff(createInput),
+        staffRepo.createStaff(createInput)
+      ]);
+      const successesCreate = [c1, c2].filter((r) => r.status === "fulfilled");
+      const failuresCreate = [c1, c2].filter((r) => r.status === "rejected");
+      assert.equal(successesCreate.length, 1);
+      assert.equal(failuresCreate.length, 1);
+      const provisionedStaff = (successesCreate[0] as PromiseFulfilledResult<{ id: string; userId: string }>).value;
+      createdStaffIds.push(provisionedStaff.id);
+      createdUserIds.push(provisionedStaff.userId);
+
+      // 2. Simultaneous single-use activation token consumption -> 1 ok, 1 already consumed/invalid
+      const rawActToken = generateOpaqueToken();
+      const actHash = hashOpaqueToken(rawActToken);
+      await authRepo.replaceAccountToken({
+        userId: provisionedStaff.userId,
+        purpose: AccountTokenPurpose.ACCOUNT_ACTIVATION,
+        tokenHash: actHash,
+        expiresAt: new Date(Date.now() + 3_600_000),
+        now: new Date()
+      });
+      const [a1, a2] = await Promise.all([
+        authRepo.consumeActivationTokenAndActivateUser({
+          tokenHash: actHash,
+          passwordHash,
+          now: new Date()
+        }),
+        authRepo.consumeActivationTokenAndActivateUser({
+          tokenHash: actHash,
+          passwordHash,
+          now: new Date()
+        })
+      ]);
+      const okActs = [a1, a2].filter((r) => r.ok);
+      assert.equal(okActs.length, 1);
+
+      // 3. Concurrent conflicting publication review (VERIFY vs REJECT) on same submissionRevision
+      const adminUser = await db.user.create({
+        data: {
+          email: `p18-adm-${suffix}@example.edu`,
+          passwordHash,
+          role: Role.ADMIN,
+          status: UserStatus.ACTIVE
+        }
+      });
+      createdUserIds.push(adminUser.id);
+
+      const pub = await db.publication.create({
+        data: {
+          title: `P18 Concurrent Review Paper ${suffix}`,
+          abstract: "Abstract exceeding fifty characters for concurrent publication review test.",
+          type: PublicationType.JOURNAL_ARTICLE,
+          year: 2025,
+          venue: "Journal of Concurrency",
+          status: PublicationStatus.PENDING,
+          submissionRevision: 1,
+          submittedAt: new Date(),
+          submittedById: provisionedStaff.id,
+          authors: {
+            create: [{ staffId: provisionedStaff.id, name: "Dr. Concurrent Tester", position: 1 }]
+          }
+        }
+      });
+      createdPubIds.push(pub.id);
+
+      const [r1, r2] = await Promise.allSettled([
+        pubRepo.reviewPublication({
+          publicationId: pub.id,
+          reviewerUserId: adminUser.id,
+          decision: ReviewDecision.VERIFIED,
+          expectedRevision: 1,
+          notes: "Approved first",
+          reason: null,
+          now: new Date()
+        }),
+        pubRepo.reviewPublication({
+          publicationId: pub.id,
+          reviewerUserId: adminUser.id,
+          decision: ReviewDecision.REJECTED,
+          expectedRevision: 1,
+          notes: null,
+          reason: "Concurrent rejection conflict",
+          now: new Date()
+        })
+      ]);
+      const revFulfilled = [r1, r2].filter((r) => r.status === "fulfilled");
+      const revRejected = [r1, r2].filter((r) => r.status === "rejected");
+      assert.equal(revFulfilled.length, 1);
+      assert.equal(revRejected.length, 1);
+
+      // Ensure publication is in VERIFIED state for classification race test if REJECTED won
+      await db.publication.update({
+        where: { id: pub.id },
+        data: { status: PublicationStatus.VERIFIED, verifiedAt: new Date() }
+      });
+
+      // 4. Concurrent classification review on the same run & reviewRevision
+      const area = await db.researchArea.create({
+        data: { name: `P18 Area ${suffix}`, slug: `p18-area-${suffix}`, isActive: true }
+      });
+      createdAreaIds.push(area.id);
+
+      const liveContentHash = buildPublicationRepresentation({
+        publicationId: pub.id,
+        title: pub.title,
+        abstract: pub.abstract,
+        keywords: pub.keywords
+      }).contentHash;
+      const liveTaxonomyVersion = await orchestrator.classificationService.getCurrentTaxonomyVersion();
+
+      const clsRun = await db.publicationClassificationRun.create({
+        data: {
+          publicationId: pub.id,
+          sourceContentHash: liveContentHash,
+          model: "sentence-transformers/all-MiniLM-L6-v2",
+          modelRevision: "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          taxonomyVersion: liveTaxonomyVersion,
+          similarityThreshold: 0.35,
+          maxSuggestedLabels: 3,
+          status: ClassificationRunStatus.AWAITING_REVIEW,
+          reviewRevision: 0
+        }
+      });
+
+      const [cr1, cr2] = await Promise.allSettled([
+        orchestrator.classificationService.reviewPublicationClassification(
+          pub.id,
+          adminUser.id,
+          {
+            runId: clsRun.id,
+            expectedReviewRevision: 0,
+            acceptedSuggestionIds: [],
+            rejectedSuggestionIds: [],
+            additionalAreaIds: [area.id],
+            removeAreaIds: [],
+            acceptedKeywordIds: [],
+            rejectedKeywordIds: [],
+            reviewNote: "Concurrent cls review A"
+          }
+        ),
+        orchestrator.classificationService.reviewPublicationClassification(
+          pub.id,
+          adminUser.id,
+          {
+            runId: clsRun.id,
+            expectedReviewRevision: 0,
+            acceptedSuggestionIds: [],
+            rejectedSuggestionIds: [],
+            additionalAreaIds: [area.id],
+            removeAreaIds: [],
+            acceptedKeywordIds: [],
+            rejectedKeywordIds: [],
+            reviewNote: "Concurrent cls review B"
+          }
+        )
+      ]);
+      const clsFulfilled = [cr1, cr2].filter((r) => r.status === "fulfilled");
+      const clsRejected = [cr1, cr2].filter((r) => r.status === "rejected");
+      assert.equal(clsFulfilled.length, 1);
+      assert.equal(clsRejected.length, 1);
+    } finally {
+      await db.publicationKeywordSuggestion.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publicationClassificationSuggestion.deleteMany({
+        where: { run: { publicationId: { in: createdPubIds } } }
+      });
+      await db.publicationClassificationRun.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publicationResearchArea.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publicationReview.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publicationAuthor.deleteMany({
+        where: { publicationId: { in: createdPubIds } }
+      });
+      await db.publication.deleteMany({
+        where: { OR: [{ id: { in: createdPubIds } }, { submittedById: { in: createdStaffIds } }] }
+      });
+      await db.accountToken.deleteMany({
+        where: { userId: { in: createdUserIds } }
+      });
+      await db.session.deleteMany({
+        where: { userId: { in: createdUserIds } }
       });
       await db.academicStaff.deleteMany({
         where: { id: { in: createdStaffIds } }

@@ -5,6 +5,7 @@ import type {
   PublicPublicationDirectoryResponse,
   PublicPublicationFilterOptions
 } from "@/features/publications/public-types";
+import { getServerApiBaseUrl } from "@/lib/server-api-url";
 import { apiClient } from "./api-client";
 
 export function buildPublicPublicationApiQueryString(
@@ -47,7 +48,7 @@ export async function fetchPublicPublicationFilters(): Promise<PublicPublication
 }
 
 function getInternalApiBase(): string {
-  return (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000").replace(/\/+$/, "");
+  return getServerApiBaseUrl();
 }
 
 async function serverPublicGet<T>(

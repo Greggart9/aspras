@@ -298,6 +298,24 @@ Public endpoints do **not** require authentication and return the exact same pri
 | `GET` | `/api/v1/public/staff` | Public academic staff directory supporting `mode=standard\|intelligent` (`q` up to 300 chars), structured filters (`facultyId`, `departmentId`, `rank`, `specialization`, `researchArea`, `publicationResearchAreaId`), Weighted RRF hybrid ranking + exact-name priority, evidence-grounded `matchEvidence`, graceful fallback metadata (`search`), targeted intelligent-search rate limiting, and `Cache-Control: no-store` |
 | `GET` | `/api/v1/public/staff/:id/photo` | Stream publicly eligible staff photograph (`image/webp`, `Cache-Control: no-cache, max-age=0`); returns `404 PHOTO_NOT_FOUND` for private, inactive, invited, or missing staff |
 
+### Individual & Institutional Analytics Endpoints (Phase 17)
+
+Authenticated analytics endpoints compute all statistics directly from PostgreSQL inside `RepeatableRead` transactions (never invoking Python FastAPI) and return `Cache-Control: private, no-store`. See [analytics-metric-dictionary.md](analytics-metric-dictionary.md) and [individual-and-institutional-analytics.md](individual-and-institutional-analytics.md).
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/staff/me/dashboard` | `STAFF` | Session-scoped identity, affiliation, 8-section completeness, verified authored vs. owned submission metrics, recent submissions, and 5-year trend |
+| `GET` | `/api/v1/staff/me/analytics` | `STAFF` | Year-filtered (`startYear`, `endYear`) individual verified trends, types, overlapping confirmed research areas, classification coverage, separate declared interests, and privacy-safe co-authors |
+| `GET` | `/api/v1/staff/me/analytics/export` | `STAFF` | Formula-safe RFC 4180 CSV export (`reportType=verified_publications\|research_areas\|coauthors`) |
+| `GET` | `/api/v1/admin/dashboard` | `ADMIN` | Institutional academic staff population by status/visibility, active units, completeness buckets, actionable review queues, and verified research overview |
+| `GET` | `/api/v1/admin/analytics/filters` | `ADMIN` | Filter metadata (year bounds, faculties, departments, ranks, publication types, research areas) |
+| `GET` | `/api/v1/admin/analytics/staff` | `ADMIN` | Scoped staff counts by status, faculty, department, rank, highest qualification tier, overlapping specializations, and completeness gaps |
+| `GET` | `/api/v1/admin/analytics/research` | `ADMIN` | Scoped unique verified publications, internal authorship credits, trend, types, and overlapping faculty/department participation (same-author matching) |
+| `GET` | `/api/v1/admin/analytics/research-areas` | `ADMIN` | Overlapping confirmed research area distribution, classification coverage, top-5 annual area trend, and faculty breakdown |
+| `GET` | `/api/v1/admin/analytics/collaboration` | `ADMIN` | Verified undirected internal co-author pairs, cross-department/cross-faculty counts, and cross-unit pairs (Phase 16 recommendations excluded) |
+| `GET` | `/api/v1/admin/analytics/intelligence` | `ADMIN` | Compatible stored vector readiness, durable `IntelligenceJob` statuses, and classification run review coverage |
+| `GET` | `/api/v1/admin/analytics/export` | `ADMIN` | Formula-safe institutional CSV export (`reportType=academic_staff_summary\|verified_publications_summary\|research_area_distribution\|faculty_participation\|department_participation\|coauthorship_summary`) |
+
 ---
 
 ## 9. FastAPI integration boundaries
@@ -339,5 +357,5 @@ Validated at startup by [apps/api/src/config/env.ts](../apps/api/src/config/env.
 | `/api/v1/research` | Phases 08, 13, 14 | **Implemented** (taxonomy listing `/areas` & admin `/admin/research-areas*`) |
 | `/api/v1/public/staff?mode=intelligent` | Phase 15 | **Implemented** (hybrid semantic + conventional staff search with fallback) |
 | `/api/v1/staff/me/collaborators*` | Phase 16 | **Implemented** (`STAFF`-only hybrid collaborator recommendations & filters, `Cache-Control: private, no-store`) |
-| `/api/v1/analytics` | Phase 17 | Not implemented |
-| `/api/v1/settings` | Phases 05, 08 | Not implemented |
+| `/api/v1/staff/me/dashboard`, `/api/v1/staff/me/analytics*`, `/api/v1/admin/dashboard`, `/api/v1/admin/analytics/*` | Phase 17 | **Implemented** (individual & institutional descriptive analytics + formula-safe CSV exports, `Cache-Control: private, no-store`) |
+| `/api/v1/settings` | Phases 05, 08 | **Implemented** under `/api/v1/auth/password` & `/api/v1/staff/me/preferences` |

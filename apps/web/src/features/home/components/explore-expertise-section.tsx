@@ -1,5 +1,5 @@
 import { ArrowRight, Compass, FlaskConical } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { PublicSection } from "@/components/public/public-section";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";

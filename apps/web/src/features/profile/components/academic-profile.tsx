@@ -86,7 +86,7 @@ export function AcademicProfile() {
       />
 
       {profileQuery.isLoading ? (
-        <div className="space-y-dashboard-gap" aria-label="Loading academic profile">
+        <div role="status" className="space-y-dashboard-gap" aria-label="Loading academic profile">
           <Skeleton className="h-32 w-full rounded-lg" />
           <Skeleton className="h-44 w-full rounded-lg" />
           <Skeleton className="h-10 w-full max-w-2xl rounded-md" />

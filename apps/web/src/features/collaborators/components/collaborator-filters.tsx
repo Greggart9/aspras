@@ -132,7 +132,7 @@ export function CollaboratorFilters({
 
   if (isLoadingOptions && !options) {
     return (
-      <div className="space-y-4" aria-label="Loading collaborator filters">
+      <div role="status" className="space-y-4" aria-label="Loading collaborator filters">
         <Skeleton className="h-14 w-full rounded-md" />
         <Skeleton className="h-14 w-full rounded-md" />
         <Skeleton className="h-14 w-full rounded-md" />

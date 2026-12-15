@@ -55,7 +55,7 @@ export function ProfileVisibilitySettings() {
 
   if (profileQuery.isLoading) {
     return (
-      <div className="space-y-4" aria-label="Loading profile visibility settings">
+      <div role="status" className="space-y-4" aria-label="Loading profile visibility settings">
         <Skeleton className="h-36 w-full rounded-lg" />
         <Skeleton className="h-44 w-full rounded-lg" />
       </div>

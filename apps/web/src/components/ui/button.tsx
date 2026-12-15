@@ -7,22 +7,22 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 
 export const buttonVariants = cva(
-  "relative inline-flex min-h-minimum-control-height items-center justify-center gap-2 rounded-md text-center text-body-md font-medium no-underline transition-surface duration-fast disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:border-border aria-disabled:bg-disabled aria-disabled:text-disabled-foreground aria-busy:disabled:bg-loading-background aria-busy:disabled:text-loading-foreground",
+  "relative inline-flex items-center justify-center gap-2 rounded-md text-center text-body-md font-medium no-underline transition-interactive duration-fast not-disabled:active:scale-[0.985] disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:border-border aria-disabled:bg-disabled aria-disabled:text-disabled-foreground aria-busy:disabled:bg-loading-background aria-busy:disabled:text-loading-foreground",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground not-disabled:hover:bg-primary-hover not-disabled:active:bg-primary-active",
+        default: "bg-primary text-primary-foreground shadow-xs not-disabled:hover:bg-primary-hover not-disabled:active:bg-primary-active",
         secondary: "bg-secondary text-secondary-foreground not-disabled:hover:bg-secondary-hover not-disabled:active:bg-selected-background",
-        outline: "border border-input bg-background text-foreground not-disabled:hover:bg-hover-background not-disabled:active:bg-active-background",
+        outline: "border border-border-strong/80 bg-background text-foreground shadow-xs not-disabled:hover:border-border-strong not-disabled:hover:bg-hover-background not-disabled:active:bg-active-background",
         ghost: "text-foreground not-disabled:hover:bg-hover-background not-disabled:active:bg-active-background",
-        destructive: "bg-destructive text-destructive-solid-foreground not-disabled:hover:bg-destructive-hover not-disabled:active:bg-destructive-hover",
-        link: "text-link not-disabled:hover:text-link-hover not-disabled:hover:underline"
+        destructive: "bg-destructive text-destructive-solid-foreground shadow-xs not-disabled:hover:bg-destructive-hover not-disabled:active:bg-destructive-hover",
+        link: "min-h-0 px-0 py-0 text-link not-disabled:hover:text-link-hover not-disabled:hover:underline"
       },
       size: {
-        default: "px-4 py-2",
-        sm: "px-3 py-1 text-body-sm",
-        lg: "min-h-comfortable-control-height px-6 py-2",
-        icon: "min-w-minimum-control-height p-2"
+        default: "min-h-10 px-4 py-2",
+        sm: "min-h-9 px-3.5 py-1.5 text-body-sm",
+        lg: "min-h-11 px-5 py-2.5",
+        icon: "size-9 p-0"
       }
     },
     defaultVariants: {

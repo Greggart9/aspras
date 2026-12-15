@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { BookOpen, Filter, Search, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { useRouter } from "next/navigation";
 import { SelectField, type SelectOption } from "@/components/forms/select-field";
 import { PageContainer } from "@/components/layout/page-container";
@@ -487,7 +487,7 @@ export function PublicPublicationDirectory({
             </div>
 
             {directoryQuery.isLoading || isUpdating ? (
-              <div className="space-y-4" aria-label="Loading publications">
+              <div role="status" className="space-y-4" aria-label="Loading publications">
                 {Array.from({ length: 4 }).map((_, idx) => (
                   <Skeleton key={idx} className="h-52 w-full rounded-lg" />
                 ))}

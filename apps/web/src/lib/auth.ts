@@ -1,10 +1,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { routes } from "@/config/routes";
+import { getServerApiBaseUrl } from "@/lib/server-api-url";
 import type { AuthRole, AuthUser } from "@/features/auth/types";
 import type { ApiSuccessResponse } from "@/types/api";
 
-const API_INTERNAL_URL = (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000").replace(/\/+$/, "");
+const API_INTERNAL_URL = getServerApiBaseUrl();
 
 export function getDashboardHomeForRole(role: AuthRole): string {
   return role === "ADMIN" ? routes.admin.overview : routes.dashboard.overview;

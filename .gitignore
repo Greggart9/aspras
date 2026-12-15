@@ -4,6 +4,7 @@ node_modules/
 
 # Build outputs
 .next/
+.next-dev/
 dist/
 build/
 out/
@@ -37,6 +38,8 @@ apps/intelligence/evaluation/keywords/results/
 # Testing & coverage
 coverage/
 .nyc_output/
+playwright-report/
+test-results/
 
 # Logs
 *.log

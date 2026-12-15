@@ -4,6 +4,7 @@ import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import type { DashboardUser } from "@/components/layout/dashboard-user-menu";
 import { PageContainer, type PageContainerProps } from "@/components/layout/page-container";
 import { mainContentId, SkipNavigation } from "@/components/layout/skip-navigation";
+import { DashboardContentTransition } from "@/components/motion/page-reveal";
 import type { DashboardNavItem } from "@/config/navigation.types";
 import type { PortalContext } from "@/config/roles";
 
@@ -37,7 +38,7 @@ export function DashboardLayout({
         />
         <main id={mainContentId} tabIndex={-1} className="min-w-0 -outline-offset-2">
           <PageContainer width={contentWidth} padding="dashboard" spacing="dashboard" className="py-dashboard-padding">
-            {children}
+            <DashboardContentTransition>{children}</DashboardContentTransition>
           </PageContainer>
         </main>
       </div>

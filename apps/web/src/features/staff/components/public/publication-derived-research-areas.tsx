@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpenCheck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buildPublicPublicationFilterHref } from "@/config/navigation";

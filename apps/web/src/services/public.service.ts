@@ -1,5 +1,6 @@
 import type { ApiSuccessResponse } from "@/types/api";
 import type { PublicHomepageData } from "@/features/home/types";
+import { getServerApiBaseUrl } from "@/lib/server-api-url";
 import { apiClient } from "./api-client";
 
 export async function fetchPublicHomepage(): Promise<PublicHomepageData> {
@@ -14,7 +15,7 @@ export async function fetchPublicHomepage(): Promise<PublicHomepageData> {
 export async function fetchServerPublicHomepage(): Promise<
   { ok: true; data: PublicHomepageData } | { ok: false }
 > {
-  const internalBase = (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000").replace(/\/+$/, "");
+  const internalBase = getServerApiBaseUrl();
 
   try {
     const response = await fetch(`${internalBase}/api/v1/public/home`, {

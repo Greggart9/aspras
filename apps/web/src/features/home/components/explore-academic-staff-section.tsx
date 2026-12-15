@@ -1,5 +1,5 @@
 import { ArrowRight, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { AcademicStaffCard } from "@/components/public/academic-staff-card";
 import { PublicSection } from "@/components/public/public-section";
 import { EmptyState } from "@/components/shared/empty-state";

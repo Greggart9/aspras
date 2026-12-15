@@ -1,5 +1,4 @@
 import { Router, type RequestHandler } from "express";
-import path from "node:path";
 import { env } from "../config/env";
 import { checkDatabaseConnection, prisma } from "../config/database";
 import {
@@ -9,7 +8,7 @@ import {
 } from "../integrations/intelligence.client";
 import { emailService, type EmailService } from "../integrations/email/email.client";
 import {
-  createLocalProfilePhotoStorage,
+  createProfilePhotoStorageFromEnv,
   type ProfilePhotoStorage
 } from "../integrations/storage/profile-photo.storage";
 import { createAuthenticateMiddleware } from "../middleware/authenticate";
@@ -66,6 +65,11 @@ import { createPrismaStaffRepository } from "../modules/staff/staff.repository";
 import { createStaffRouter } from "../modules/staff/staff.routes";
 import { createStaffService } from "../modules/staff/staff.service";
 import type { StaffRepository } from "../modules/staff/staff.types";
+import { createAnalyticsExportService } from "../modules/analytics/analytics-export.service";
+import { createPrismaAnalyticsRepository } from "../modules/analytics/analytics.repository";
+import { createAdminAnalyticsRouter } from "../modules/analytics/analytics.routes";
+import { createAnalyticsService } from "../modules/analytics/analytics.service";
+import type { AnalyticsRepository } from "../modules/analytics/analytics.types";
 import type { HealthPayload, ReadinessPayload } from "../types/api";
 import { sendError, sendSuccess } from "../utils/api-response";
 
@@ -93,6 +97,7 @@ export interface ApiRouterDependencies {
   collaboratorRepository?: CollaboratorRepository;
   collaboratorConfig?: Partial<CollaboratorRecommendationConfig>;
   collaboratorRateLimitOptions?: CollaboratorRateLimitOptions;
+  analyticsRepository?: AnalyticsRepository;
 }
 
 export interface ApiRouterBundle {
@@ -193,12 +198,7 @@ export function createApiRouterBundle(deps: ApiRouterDependencies = {}): ApiRout
   const profileRepo = deps.profileRepository ?? createPrismaProfileRepository(prisma);
   const photoMaxBytes = deps.profilePhotoMaxBytes ?? env.PROFILE_IMAGE_MAX_BYTES;
   const photoStorage =
-    deps.profilePhotoStorage ??
-    createLocalProfilePhotoStorage(
-      path.isAbsolute(env.PROFILE_IMAGE_STORAGE_PATH)
-        ? env.PROFILE_IMAGE_STORAGE_PATH
-        : path.resolve(process.cwd(), env.PROFILE_IMAGE_STORAGE_PATH)
-    );
+    deps.profilePhotoStorage ?? createProfilePhotoStorageFromEnv(env);
   const hasRealRepositories =
     !deps.profileRepository && !deps.staffRepository && !deps.publicationRepository;
   const intelligenceOrchestrator = hasRealRepositories
@@ -243,6 +243,10 @@ export function createApiRouterBundle(deps: ApiRouterDependencies = {}): ApiRout
     config: deps.collaboratorConfig
   });
 
+  const analyticsRepo = deps.analyticsRepository ?? createPrismaAnalyticsRepository(prisma);
+  const analyticsService = createAnalyticsService(analyticsRepo);
+  const analyticsExportService = createAnalyticsExportService(analyticsService, clock);
+
   apiRouter.use(
     "/staff",
     createStaffRouter({
@@ -250,6 +254,8 @@ export function createApiRouterBundle(deps: ApiRouterDependencies = {}): ApiRout
       profileService,
       collaboratorService,
       collaboratorRateLimitOptions: deps.collaboratorRateLimitOptions,
+      analyticsService,
+      analyticsExportService,
       photoMaxBytes,
       authenticate: authenticateMiddleware
     })
@@ -283,6 +289,15 @@ export function createApiRouterBundle(deps: ApiRouterDependencies = {}): ApiRout
     "/publications",
     createPublicationRouter({
       service: publicationService,
+      authenticate: authenticateMiddleware
+    })
+  );
+
+  apiRouter.use(
+    "/admin",
+    createAdminAnalyticsRouter({
+      analyticsService,
+      exportService: analyticsExportService,
       authenticate: authenticateMiddleware
     })
   );

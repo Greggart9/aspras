@@ -1,10 +1,19 @@
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
+import type { Metadata } from "next";
+import { PageContainer } from "@/components/layout/page-container";
+import { site } from "@/config/site";
+import { AdminDashboard } from "@/features/dashboard/components/admin-dashboard";
 
-export default function Page() {
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `Administrator Dashboard | ${site.name}`,
+  robots: { index: false, follow: false }
+};
+
+export default function AdminDashboardPage() {
   return (
-    <PagePlaceholder
-      title="Administrator dashboard"
-      description="Institutional academic staff statistics, faculty distribution, and research analytics overview will appear here in Phase 17."
-    />
+    <PageContainer className="py-6">
+      <AdminDashboard />
+    </PageContainer>
   );
 }

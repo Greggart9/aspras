@@ -71,8 +71,8 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().trim().min(3).default("ASPRAS <no-reply@example.edu>"),
   DEV_MAIL_DIR: z.string().trim().min(1).optional(),
 
-  // Profile photograph storage configuration (local development adapter)
-  PROFILE_IMAGE_STORAGE_PROVIDER: z.enum(["local"]).default("local"),
+  // Profile photograph storage configuration ("local" for dev/volume, "cloudinary" for stateless hosting)
+  PROFILE_IMAGE_STORAGE_PROVIDER: z.enum(["local", "cloudinary"]).default("local"),
   PROFILE_IMAGE_STORAGE_PATH: z
     .string()
     .trim()
@@ -84,10 +84,19 @@ const envSchema = z.object({
     .int()
     .min(65_536)
     .max(10 * 1024 * 1024)
-    .default(2 * 1024 * 1024)
+    .default(2 * 1024 * 1024),
+  CLOUDINARY_CLOUD_NAME: z.string().trim().min(1).optional(),
+  CLOUDINARY_API_KEY: z.string().trim().min(1).optional(),
+  CLOUDINARY_API_SECRET: z.string().trim().min(1).optional(),
+  CLOUDINARY_FOLDER: z
+    .string()
+    .trim()
+    .min(1)
+    .regex(/^[A-Za-z0-9/_-]+$/, "CLOUDINARY_FOLDER contains invalid characters")
+    .default("aspras/profile-photos")
 });
 
-function parseEnv(raw: NodeJS.ProcessEnv) {
+export function parseEnv(raw: NodeJS.ProcessEnv) {
   const result = envSchema.safeParse(raw);
   if (!result.success) {
     const fields = result.error.issues
@@ -131,10 +140,33 @@ function parseEnv(raw: NodeJS.ProcessEnv) {
     );
   }
 
-  if (parsed.NODE_ENV === "production" && parsed.EMAIL_PROVIDER === "development") {
-    throw new Error(
-      "Invalid API environment configuration (EMAIL_PROVIDER=development is not allowed in production)"
-    );
+  if (parsed.NODE_ENV === "production") {
+    if (parsed.EMAIL_PROVIDER === "development") {
+      throw new Error(
+        "Invalid API environment configuration (EMAIL_PROVIDER=development is not allowed in production)"
+      );
+    }
+
+    if (parsed.EMAIL_PROVIDER === "resend" && /@example\.edu>?$/i.test(parsed.EMAIL_FROM.trim())) {
+      throw new Error(
+        "Invalid API environment configuration (EMAIL_FROM cannot use placeholder @example.edu in production; configure a Resend-verified sender domain)"
+      );
+    }
+
+    const secret = parsed.INTELLIGENCE_INTERNAL_SECRET?.trim() ?? "";
+    if (secret.length < 16 || secret.startsWith("replace-with-")) {
+      throw new Error(
+        "Invalid API environment configuration (INTELLIGENCE_INTERNAL_SECRET must be a real >= 16 character secret in production)"
+      );
+    }
+  }
+
+  if (parsed.PROFILE_IMAGE_STORAGE_PROVIDER === "cloudinary") {
+    if (!parsed.CLOUDINARY_CLOUD_NAME || !parsed.CLOUDINARY_API_KEY || !parsed.CLOUDINARY_API_SECRET) {
+      throw new Error(
+        "Invalid API environment configuration (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET are required when PROFILE_IMAGE_STORAGE_PROVIDER=cloudinary)"
+      );
+    }
   }
 
   const sessionCookieName =

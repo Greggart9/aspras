@@ -11,14 +11,14 @@ export const DropdownMenuTrigger = MenuPrimitive.Trigger;
 export const DropdownMenuGroup = MenuPrimitive.Group;
 
 const itemVariants = cva(
-  "relative flex min-h-minimum-control-height select-none items-center rounded-md px-2 py-1 text-body-md data-[highlighted]:bg-hover-background data-[disabled]:cursor-not-allowed data-[disabled]:text-disabled-foreground -outline-offset-2",
+  "relative flex min-h-9 select-none items-center rounded-md px-2.5 py-1.5 text-body-md transition-colors duration-fast data-[highlighted]:bg-hover-background data-[disabled]:cursor-not-allowed data-[disabled]:text-disabled-foreground -outline-offset-2",
   {
     variants: { variant: { default: "text-popover-foreground", destructive: "text-destructive" } },
     defaultVariants: { variant: "default" }
   }
 );
 
-export function DropdownMenuContent({ className, align = "start", sideOffset = 8, ...props }:
+export function DropdownMenuContent({ className, align = "start", sideOffset = 6, ...props }:
   ComponentProps<typeof MenuPrimitive.Content>) {
   return (
     <MenuPrimitive.Portal>
@@ -27,7 +27,7 @@ export function DropdownMenuContent({ className, align = "start", sideOffset = 8
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-32 max-w-(--radix-dropdown-menu-content-available-width) max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
+          "z-50 min-w-36 max-w-(--radix-dropdown-menu-content-available-width) max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md duration-fast data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:ease-enter data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:ease-exit",
           className
         )}
       />

@@ -2,7 +2,7 @@
 
 ASPRAS (**Development of an Intelligent-based University Academic Staff Profiling and Research Analytics System**) is a single-university academic platform designed around three pillars: **(1) Academic Staff Profiling** (primary foundation), **(2) Research and Research Analytics** (enriching scholarly contributions), and **(3) Intelligence** (planned natural-language staff discovery, semantic expertise search, classification, and collaborator recommendations).
 
-> **Current status — Phase 16: Intelligent Research Collaborator Recommendations (complete; hybrid content-based collaborator recommendations on `/api/v1/staff/me/collaborators*` with exact stored `pgvector` retrieval, Jaccard overlap, verified co-authorship integrity, cold-start & private-subject fallback, `/dashboard/collaborators` + `/dashboard` 3-card preview, pilot eval Hybrid Precision@5 `0.4400` / Recall@5 `0.8500` / MRR `0.9500` / nDCG@5 `0.8458` / Cross-Faculty MRR `1.0000` vs Conventional MRR `0.2000`, 19/19 Python `pytest`, 73/73 API tests, 16/16 live PostgreSQL `test:db`, live FastAPI+MiniLM E2E Journeys A–J, 8/8 web tests, and production builds passing; interactive Chrome E2E pending).** The monorepo delivers the staff-first public portal (`/`, `/staff` with Standard & Intelligent search, `/staff/[id]` with publication-derived research areas, `/publications`, `/publications/[id]` with confirmed research areas & extracted keywords), authenticated staff/admin workspaces including `/dashboard/collaborators`, `/dashboard` collaborator preview, `/admin/settings` Research Taxonomy management, and `/admin/publications/[id]` human-in-the-loop classification review, plus the Python FastAPI + PostgreSQL `pgvector` intelligence engine. [Intelligent collaborator recommendations](docs/intelligent-collaborator-recommendations.md) · [Intelligent academic staff search](docs/intelligent-academic-staff-search.md) · [Intelligent research classification](docs/intelligent-research-classification.md) · [Intelligent research engine](docs/intelligent-research-engine.md) · [Public research publication directory](docs/public-research-publication-directory.md) · [Public academic staff directory](docs/public-academic-staff-directory.md) · [Product definition](docs/product-definition.md) · [Product alignment audit](docs/product-alignment-audit.md) · [Development progress](docs/development-progress.md) · [Public homepage](docs/public-homepage.md) · [Academic profile](docs/academic-profile.md) · [Publication management](docs/publication-management.md) · [Academic staff management](docs/academic-staff-management.md) · [Organization management](docs/organization-management.md) · [Authentication](docs/authentication.md) · [Database schema](docs/database-schema.md) · [API reference](docs/api-reference.md) · [Roadmap](docs/roadmap.md)
+> **Current status — Phase 18.** Academic staff profiling remains the foundation of ASPRAS. Individual and institutional research analytics, automated verification, and synthetic intelligence evaluations are implemented. Human usability sessions and independent faculty annotation are pending. [Development progress](docs/development-progress.md) · [Test plan](docs/testing/test-plan.md) · [Evaluation methodology](docs/evaluation/evaluation-methodology.md) · [Analytics metric dictionary](docs/analytics-metric-dictionary.md) · [Roadmap](docs/roadmap.md)
 
 ---
 
@@ -87,7 +87,7 @@ aspras/
 ## Prerequisites (macOS)
 
 - **Node.js**: 22 LTS (`>= 22.12`)
-- **pnpm**: 10+
+- **pnpm**: 12.25.1 (matches the API container)
 - **Python**: 3.11 or 3.12 recommended (for full ML dependency compatibility)
 - **Docker Desktop**: with Docker Compose v2 (`docker compose`)
 - **Git**: 2.x
@@ -144,10 +144,10 @@ Verify the database container is healthy:
 docker compose ps
 ```
 
-Apply the baseline Prisma migration (creates all 12 core tables and enables `pgvector`):
+Apply the committed Prisma migrations, including the `pgvector` foundations:
 
 ```bash
-pnpm db:migrate
+pnpm db:deploy
 ```
 
 Additional database commands:
@@ -190,13 +190,29 @@ pnpm dev:all
 ## Testing & Quality Checks
 
 ```bash
-pnpm typecheck     # TypeScript strict checks across web and api
-pnpm lint          # ESLint across web and api
-pnpm build         # Production builds for web and api
-pnpm test          # Web navigation, Express API, and FastAPI tests
+pnpm typecheck          # TypeScript strict checks across web and api
+pnpm lint               # ESLint across web and api
+pnpm build              # Production builds for web and api
+pnpm test               # Web unit/security, Express API, and FastAPI pytest suites
+pnpm test:security      # Role-matrix, CSRF, mass-assignment & open-redirect tests
+pnpm test:coverage      # Node V8 code coverage across @aspras/api unit/security suites
+pnpm test:e2e           # Real Chrome E2E, WCAG 2.2 AA axe-core & 375–1440px responsive checks
+pnpm evaluate:all       # Smoke check + Experiments A–D with SHA-256 manifests
+pnpm benchmark          # FastAPI timings, 10-rep API latencies, load test & EXPLAIN plans
+pnpm audit --prod       # Production runtime dependency audit
 ```
 
-For PostgreSQL integration tests, apply the migrations to a dedicated `*_test` database and set `TEST_DATABASE_URL` when running `pnpm test`. The API's `test:db` command runs the database suite by itself and requires that URL.
+Use a dedicated `*_test` PostgreSQL database with pgvector for integration tests, browser tests, and the benchmark. Export `TEST_DATABASE_URL` in your shell before running these commands. Leave regular development database credentials in their service environment files.
+
+```bash
+DATABASE_URL="$TEST_DATABASE_URL" pnpm db:deploy
+pnpm test:integration
+API_INTERNAL_URL=http://127.0.0.1:4400 NEXT_PUBLIC_API_URL=/api/v1 pnpm build
+pnpm test:e2e
+pnpm benchmark
+```
+
+Browser tests use the production Next.js build and separate loopback ports (3300 for web, 4400 for API, and 8800 for intelligence). Set `E2E_WEB_PORT`, `E2E_API_PORT`, or `E2E_INTELLIGENCE_PORT` to choose other free ports. Rebuild with the corresponding `API_INTERNAL_URL` after changing the API port. The browser test uses installed Google Chrome on macOS, the executable at `E2E_CHROME_PATH`, or Playwright-managed Chromium. The browser and benchmark reports are written to the ignored `apps/intelligence/evaluation/results/` directory.
 
 Verify live endpoints:
 
@@ -238,5 +254,6 @@ curl http://127.0.0.1:8000/health
 
 - Preserved the provisional blue/slate palette in `apps/web/src/app/globals.css` and expanded semantic tokens (state foregrounds, shadows, monospace font) ahead of Phase 01 visual design.
 - Added foundational shadcn/ui primitives (`Button`, `Input`, `Textarea`, `Select`, `Card`, `Badge`, `Label`, `Avatar`, `Skeleton`, `Dialog`, `Table`, `Tabs`, `Tooltip`) and Sonner `<Toaster />`.
-- Preserved the 12-entity Prisma schema (`User`, `AcademicStaff`, `Faculty`, `Department`, `Qualification`, `Publication`, `PublicationAuthor`, `ResearchArea`, `PublicationResearchArea`, `StaffResearchInterest`, `ResearchEmbedding`, `PublicationReview`) with many-to-many staff authorship and `vector(384)`.
+- Added expressive dashboards and analytics across `/dashboard`, `/dashboard/analytics`, `/admin`, and `/admin/analytics` backed by PostgreSQL `RepeatableRead` aggregations, a centralized [analytics metric dictionary](docs/analytics-metric-dictionary.md), and formula-safe RFC 4180 CSV exports (Phase 17).
+- Preserved the 16-migration PostgreSQL + `pgvector` schema and Express 5 / Next.js App Router / FastAPI three-tier architecture.
 - Added Express foundational middleware (request logging, Zod request validation, centralized error handling, standardized responses, multi-origin CORS) and ESLint configs for both `@aspras/web` and `@aspras/api`.

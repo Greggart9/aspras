@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { PublicSection } from "@/components/public/public-section";
 import { PublicationCard } from "@/components/public/publication-card";
 import { EmptyState } from "@/components/shared/empty-state";

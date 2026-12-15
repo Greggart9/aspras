@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ export function AcademicStaffCard({ staff }: AcademicStaffCardProps) {
   const hasInterests = staff.researchInterests.length > 0;
 
   return (
-    <Card className="flex h-full min-w-0 flex-col justify-between">
+    <Card className="group flex h-full min-w-0 flex-col justify-between transition-interactive duration-normal hover:border-border-strong/50 hover:shadow-sm">
       <CardHeader className="space-y-3 pb-3">
         <div className="flex items-start gap-3">
           <UserAvatar
@@ -115,9 +115,9 @@ export function AcademicStaffCard({ staff }: AcademicStaffCardProps) {
           size="sm"
           className="px-0 text-primary hover:bg-transparent"
         >
-          <Link href={`/staff/${staff.id}`}>
+          <Link href={`/staff/${staff.id}`} className="group/link">
             View academic profile
-            <ArrowRight aria-hidden="true" className="size-4" />
+            <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-fast group-hover/link:translate-x-0.5" />
           </Link>
         </Button>
       </CardFooter>

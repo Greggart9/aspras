@@ -130,23 +130,23 @@
   --dashboard-gap: 1.5rem;
   --container-padding: var(--page-padding);
 
-  /* Border radii (shadcn/ui base radius) */
-  --radius: 0.75rem;
+  /* Border radii (refinement: sharper academic corner geometry) */
+  --radius: 0.625rem;
 
   /* Elevation */
   --shadow-ink: var(--neutral-900);
   --elevation-none: 0 0 #0000;
-  --elevation-xs: 0 1px 2px 0 color-mix(in srgb, var(--shadow-ink) 6%, transparent);
-  --elevation-sm: 0 2px 4px -1px color-mix(in srgb, var(--shadow-ink) 8%, transparent);
-  --elevation-md: 0 4px 8px -2px color-mix(in srgb, var(--shadow-ink) 12%, transparent);
-  --elevation-lg: 0 8px 20px -4px color-mix(in srgb, var(--shadow-ink) 16%, transparent);
-  --elevation-xl: 0 16px 32px -8px color-mix(in srgb, var(--shadow-ink) 20%, transparent);
+  --elevation-xs: 0 1px 2px 0 color-mix(in srgb, var(--shadow-ink) 5%, transparent);
+  --elevation-sm: 0 2px 6px -1px color-mix(in srgb, var(--shadow-ink) 7%, transparent);
+  --elevation-md: 0 6px 14px -3px color-mix(in srgb, var(--shadow-ink) 10%, transparent);
+  --elevation-lg: 0 10px 24px -5px color-mix(in srgb, var(--shadow-ink) 14%, transparent);
+  --elevation-xl: 0 18px 36px -8px color-mix(in srgb, var(--shadow-ink) 18%, transparent);
 
   /* Layout dimensions */
   --sidebar-width: 16rem;
   --sidebar-collapsed-width: 4.5rem;
   --dashboard-header-height: 4rem;
-  --public-navbar-height: 4.5rem;
+  --public-navbar-height: 4rem;
   --content-max-width: 80rem;
   --reading-max-width: 48rem;
   --auth-form-max-width: 26.25rem;
@@ -172,14 +172,15 @@
   --focus-ring-offset: 2px;
 
   /* Motion */
-  --duration-instant: 0ms;
-  --duration-fast: 100ms;
-  --duration-normal: 150ms;
-  --duration-medium: 200ms;
-  --duration-slow: 300ms;
+  --duration-instant: 80ms;
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-medium: 250ms;
+  --duration-slow: 350ms;
+  --duration-curtain: 480ms;
   --motion-standard: cubic-bezier(0.2, 0, 0, 1);
-  --motion-enter: cubic-bezier(0, 0, 0.2, 1);
-  --motion-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-exit: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @media (width >= theme(--breakpoint-md)) {
@@ -386,6 +387,7 @@
   --transition-duration-normal: var(--duration-normal);
   --transition-duration-medium: var(--duration-medium);
   --transition-duration-slow: var(--duration-slow);
+  --transition-duration-curtain: var(--duration-curtain);
   --ease-standard: var(--motion-standard);
   --ease-enter: var(--motion-enter);
   --ease-exit: var(--motion-exit);
@@ -432,8 +434,10 @@
 }
 
 @utility field-control {
-  @apply w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-body-md text-foreground
-    transition-surface duration-fast placeholder:text-muted-foreground
+  @apply w-full min-w-0 rounded-md border border-border-strong/75 bg-background px-3 py-2 text-body-md text-foreground
+    transition-interactive duration-fast placeholder:text-muted-foreground
+    hover:border-border-strong
+    focus-visible:border-primary
     [&[readonly]]:bg-readonly-background
     aria-invalid:border-destructive-border
     disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled disabled:text-disabled-foreground
@@ -443,6 +447,18 @@
 @utility transition-surface {
   transition-property: background-color, border-color, color;
   transition-duration: var(--tw-duration, var(--duration-normal));
+  transition-timing-function: var(--tw-ease, var(--motion-standard));
+}
+
+@utility transition-interactive {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: var(--tw-duration, var(--duration-normal));
+  transition-timing-function: var(--tw-ease, var(--motion-standard));
+}
+
+@utility transition-colors-smooth {
+  transition-property: color, opacity;
+  transition-duration: var(--tw-duration, var(--duration-fast));
   transition-timing-function: var(--tw-ease, var(--motion-standard));
 }
 

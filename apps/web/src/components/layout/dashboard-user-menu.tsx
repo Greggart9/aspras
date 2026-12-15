@@ -25,10 +25,12 @@ export function DashboardUserMenu({ user, portal, onSignOut }: DashboardUserMenu
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="max-w-full gap-2 px-2" aria-label={"Account menu for " + user.name}>
+        <Button variant="ghost" size="sm" className="group max-w-full gap-2 px-2">
           <UserAvatar name={user.name} src={user.avatarUrl} size="sm" decorative />
           <span className="hidden max-w-36 truncate sm:inline">{user.name}</span>
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <span className="sr-only sm:hidden">{user.name} account menu</span>
+          <span className="sr-only hidden sm:inline"> account menu</span>
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-fast group-data-[state=open]:rotate-180" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { routes } from "@/config/routes";
 import type { AuthRole, AuthUser } from "@/features/auth/types";
+import { getSafeReturnPath } from "@/lib/redirect-safety";
 import { fetchCurrentUser, logoutRequest } from "@/services/auth.service";
 
 export const AUTH_ME_QUERY_KEY = ["auth", "me"] as const;
@@ -12,22 +13,7 @@ export function getPortalHomeForRole(role: AuthRole): string {
   return role === "ADMIN" ? routes.admin.overview : routes.dashboard.overview;
 }
 
-export function getSafeReturnPath(nextParam: string | null | undefined, role: AuthRole): string {
-  const fallback = getPortalHomeForRole(role);
-  if (!nextParam || !nextParam.startsWith("/") || nextParam.startsWith("//") || nextParam.includes("\\")) {
-    return fallback;
-  }
-  if (nextParam.startsWith("/login") || nextParam.startsWith("/activate-account") || nextParam.startsWith("/reset-password")) {
-    return fallback;
-  }
-  if (role === "STAFF" && nextParam.startsWith("/admin")) {
-    return fallback;
-  }
-  if (role === "ADMIN" && nextParam.startsWith("/dashboard")) {
-    return fallback;
-  }
-  return nextParam;
-}
+export { getSafeReturnPath };
 
 export function useAuth(options?: { initialUser?: AuthUser }) {
   const query = useQuery({

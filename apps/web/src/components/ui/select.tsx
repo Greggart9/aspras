@@ -17,14 +17,14 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "field-control flex min-h-minimum-control-height items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground",
+        "field-control group flex min-h-10 items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground",
         className
       )}
       {...props}
     >
       {children}
       <SelectPrimitive.Icon asChild aria-hidden="true">
-        <ChevronDown className="size-4 text-muted-foreground" />
+        <ChevronDown className="size-4 text-muted-foreground transition-transform duration-fast group-data-[state=open]:rotate-180" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -41,7 +41,7 @@ export function SelectContent({
       <SelectPrimitive.Content
         position={position}
         className={cn(
-          "relative z-50 max-h-96 min-w-32 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-md",
+          "relative z-50 max-h-96 min-w-32 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-md duration-fast data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:ease-enter data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:ease-exit",
           position === "popper" && "translate-y-1",
           className
         )}

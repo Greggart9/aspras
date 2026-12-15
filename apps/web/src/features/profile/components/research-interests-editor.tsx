@@ -178,7 +178,7 @@ export function ResearchInterestsEditor({
           />
 
           {areasQuery.isLoading ? (
-            <div className="space-y-2" aria-label="Loading research areas">
+            <div role="status" className="space-y-2" aria-label="Loading research areas">
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />

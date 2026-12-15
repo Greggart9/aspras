@@ -15,7 +15,7 @@ import {
   Mail,
   MapPin
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { PageContainer } from "@/components/layout/page-container";
 import { PublicationCard } from "@/components/public/publication-card";
 import { EmptyState } from "@/components/shared/empty-state";

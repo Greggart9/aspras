@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Explicit local model preparation script for ASPRAS Intelligence.
 
-Downloads the configured Sentence Transformer model (default:
+Downloads the configured Sentence Transformer or ONNX model (default:
 sentence-transformers/all-MiniLM-L6-v2) with trust_remote_code=False,
 records the actual resolved Hugging Face commit revision and metadata,
 verifies output dimension and normalization, and runs a quick inference smoke test.
@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import sys
 import time
+from typing import Any
 
 import numpy as np
 
@@ -21,28 +22,38 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.core.config import load_settings
-from app.core.model_manager import resolve_device, resolve_model_snapshot
+from app.core.model_manager import resolve_device, resolve_model_snapshot, resolve_runtime
+from app.core.onnx_backend import OnnxSentenceModel
 
 
 def main() -> int:
     settings = load_settings()
-    resolved_device = resolve_device(settings.device)
+    resolved_runtime = resolve_runtime(settings.runtime)
+    resolved_device = resolve_device(settings.device, runtime=resolved_runtime)
     started = time.perf_counter()
 
-    print(f"Preparing model: {settings.model_id} (device={resolved_device})")
+    print(f"Preparing model: {settings.model_id} (runtime={resolved_runtime}, device={resolved_device})")
 
-    from sentence_transformers import SentenceTransformer  # type: ignore
-
-    snapshot_path = resolve_model_snapshot(settings, local_files_only=False)
+    snapshot_path = resolve_model_snapshot(
+        settings,
+        local_files_only=False,
+        runtime=resolved_runtime,
+    )
     resolved_revision = snapshot_path.name
 
-    model = SentenceTransformer(
-        str(snapshot_path),
-        device=resolved_device,
-        local_files_only=True,
-        trust_remote_code=False,
-        model_kwargs={"use_safetensors": True},
-    )
+    model: Any
+    if resolved_runtime == "onnx":
+        model = OnnxSentenceModel(snapshot_path, onnx_file=settings.onnx_file)
+    else:
+        from sentence_transformers import SentenceTransformer  # type: ignore
+
+        model = SentenceTransformer(
+            str(snapshot_path),
+            device=resolved_device,
+            local_files_only=True,
+            trust_remote_code=False,
+            model_kwargs={"use_safetensors": True},
+        )
 
     actual_dimension = int(model.get_sentence_embedding_dimension())
     actual_max_seq = int(getattr(model, "max_seq_length", 256) or 256)
@@ -68,6 +79,7 @@ def main() -> int:
     metadata_payload = {
         "modelId": settings.model_id,
         "revision": resolved_revision,
+        "runtime": resolved_runtime,
         "dimension": actual_dimension,
         "maxSeqLength": actual_max_seq,
         "device": resolved_device,

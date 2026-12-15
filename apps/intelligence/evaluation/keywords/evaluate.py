@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import csv
 import json
 from pathlib import Path
 import platform
@@ -44,6 +45,25 @@ def score_keywords(predicted: list[str], reference: list[str], source_text: str)
     prec = hits / max(1, len(pred_set))
     rec = hits / max(1, len(ref_norm))
     f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+
+    # Soft token-level F1 captures valid partial paraphrases vs exact phrase matching
+    pred_tokens = {tok for p in pred_norm for tok in p.split() if len(tok) > 2}
+    ref_tokens = {tok for r in ref_norm for tok in r.split() if len(tok) > 2}
+    tok_hits = len(pred_tokens & ref_tokens)
+    tok_prec = tok_hits / max(1, len(pred_tokens))
+    tok_rec = tok_hits / max(1, len(ref_tokens))
+    token_f1 = (2 * tok_prec * tok_rec / (tok_prec + tok_rec)) if (tok_prec + tok_rec) > 0 else 0.0
+
+    # Pairwise Jaccard redundancy among predicted keyword token sets (lower = more diverse)
+    pair_jaccards: list[float] = []
+    token_sets = [set(p.split()) for p in pred_norm]
+    for i in range(len(token_sets)):
+        for j in range(i + 1, len(token_sets)):
+            union = token_sets[i] | token_sets[j]
+            pair_jaccards.append((len(token_sets[i] & token_sets[j]) / len(union)) if union else 0.0)
+    lexical_redundancy = sum(pair_jaccards) / len(pair_jaccards) if pair_jaccards else 0.0
+    lexical_diversity = 1.0 - lexical_redundancy
+
     source_lower = " ".join(source_text.lower().split())
     grounded = sum(1 for p in pred_norm if p in source_lower) / max(1, len(pred_norm))
     dup_rate = 1.0 - (len(pred_set) / max(1, len(pred_norm)))
@@ -51,6 +71,11 @@ def score_keywords(predicted: list[str], reference: list[str], source_text: str)
         "precision": round(prec, 4),
         "recall": round(rec, 4),
         "f1": round(f1, 4),
+        "tokenPrecision": round(tok_prec, 4),
+        "tokenRecall": round(tok_rec, 4),
+        "tokenSoftF1": round(token_f1, 4),
+        "lexicalRedundancy": round(lexical_redundancy, 4),
+        "lexicalDiversity": round(lexical_diversity, 4),
         "sourceGroundedRate": round(grounded, 4),
         "duplicateRate": round(dup_rate, 4),
     }
@@ -128,6 +153,7 @@ def main() -> int:
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "datasetVersion": data["datasetVersion"],
+        "scopeNote": "Synthetic/fictional keyword extraction benchmark (Phase 18). Candidate filtering normalizes NFKC whitespace and deduplicates exact normalized strings; MMR reduces near-duplicate n-grams but prepositional boundary fragments can still surface in small n-gram windows.",
         "environment": {
             "platform": platform.platform(),
             "machine": platform.machine(),
@@ -149,10 +175,27 @@ def main() -> int:
 
     results_dir = Path(__file__).resolve().parent / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    (results_dir / "latest-keywords-eval.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
-    print(json.dumps(report, indent=2))
+    payload = json.dumps(report, indent=2) + "\n"
+    (results_dir / "latest-keywords-eval.json").write_text(payload, encoding="utf-8")
+    (results_dir / "phase18-keywords-results.json").write_text(payload, encoding="utf-8")
+
+    with (results_dir / "phase18-keywords-summary.csv").open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow([
+            "method", "precision", "recall", "f1",
+            "tokenPrecision", "tokenRecall", "tokenSoftF1",
+            "lexicalRedundancy", "lexicalDiversity", "sourceGroundedRate", "duplicateRate",
+        ])
+        for m_name in ("tfidf", "embeddingOnly", "embeddingMmr"):
+            row = report["summary"][m_name]
+            writer.writerow([
+                m_name, row["precision"], row["recall"], row["f1"],
+                row["tokenPrecision"], row["tokenRecall"], row["tokenSoftF1"],
+                row["lexicalRedundancy"], row["lexicalDiversity"],
+                row["sourceGroundedRate"], row["duplicateRate"],
+            ])
+
+    print(payload)
     manager.shutdown()
     return 0
 

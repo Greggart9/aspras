@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Sparkles, UserPlus, Users } from "lucide-react";
+import { ArrowRight, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -19,9 +19,8 @@ export function DashboardCollaboratorPreview() {
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2 text-heading-4">
-            <Sparkles aria-hidden="true" className="size-4 text-primary" />
-            <span>Potential research collaborators</span>
+          <CardTitle className="text-heading-4">
+            Potential research collaborators
           </CardTitle>
           <CardDescription>
             Academic colleagues with related profile expertise, shared research interests, or
@@ -39,7 +38,7 @@ export function DashboardCollaboratorPreview() {
 
       <CardContent>
         {previewQuery.isLoading ? (
-          <div className="grid gap-4 md:grid-cols-3" aria-label="Loading collaborator preview">
+          <div role="status" className="grid gap-4 md:grid-cols-3" aria-label="Loading collaborator preview">
             {Array.from({ length: 3 }).map((_, idx) => (
               <Skeleton key={idx} className="h-60 w-full rounded-lg" />
             ))}
@@ -73,7 +72,7 @@ export function DashboardCollaboratorPreview() {
             }
           />
         ) : (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
             {data.items.slice(0, 3).map((candidate) => (
               <CollaboratorRecommendationCard
                 key={candidate.id}

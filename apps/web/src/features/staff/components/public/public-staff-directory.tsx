@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Filter, Search, Sparkles, Users, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { useRouter } from "next/navigation";
 import { SelectField, type SelectOption } from "@/components/forms/select-field";
 import { PageContainer } from "@/components/layout/page-container";
@@ -535,6 +535,7 @@ export function PublicStaffDirectory({
 
             {directoryQuery.isLoading || isUpdating ? (
               <div
+                role="status"
                 className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
                 aria-label="Loading academic staff cards"
               >

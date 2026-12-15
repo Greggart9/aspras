@@ -17,6 +17,7 @@ Note: Pilot evaluation on fictional profiles. Formal institutional evaluation be
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import csv
 import json
 import math
 from pathlib import Path
@@ -149,6 +150,8 @@ def score_hybrid(
     prof_vecs: dict[str, list[float]],
     res_vecs: dict[str, list[float]],
     confirmed_by_staff: dict[str, list[str]],
+    *,
+    min_combined_score: float = MIN_COMBINED_SCORE,
 ) -> tuple[bool, float, int, float, float]:
     sid, cid = subj["id"], cand["id"]
     p_sim = (
@@ -202,7 +205,7 @@ def score_hybrid(
 
     combined = sem_component + struct_component
     best_sim = max([x for x in [p_sim, r_sim] if x is not None], default=-2.0)
-    eligible = avail_w > 0 and pos >= 1 and combined >= MIN_COMBINED_SCORE
+    eligible = avail_w > 0 and pos >= 1 and combined >= min_combined_score
     return eligible, combined, pos, avail_w, best_sim
 
 
@@ -310,8 +313,8 @@ def main() -> int:
             res_vecs[p["id"]] = int_vec
     research_embed_ms = round((time.perf_counter() - t_res) * 1000.0, 2)
 
-    # 3. Evaluate all 4 strategies for each subject
-    methods = ["conventional", "profileSemantic", "researchSemantic", "hybrid"]
+    # 3. Evaluate all 5 strategies for each subject (same-unit, conventional, profile, research, hybrid)
+    methods = ["sameUnitBaseline", "conventional", "profileSemantic", "researchSemantic", "hybrid"]
     per_subject: list[dict[str, Any]] = []
     ranking_latencies_ms: list[float] = []
     top5_candidates_seen: dict[str, set[str]] = {m: set() for m in methods}
@@ -325,6 +328,7 @@ def main() -> int:
         other_profiles = [p for p in profiles if p["id"] != sid]
 
         t0 = time.perf_counter()
+        unit_ranked = []
         conv_ranked = []
         prof_ranked = []
         res_ranked = []
@@ -332,6 +336,10 @@ def main() -> int:
 
         for cand in other_profiles:
             cid = cand["id"]
+            unit_score = 2 if cand["department"] == subj["department"] else (1 if cand["faculty"] == subj["faculty"] else 0)
+            if unit_score > 0:
+                unit_ranked.append((unit_score, cand["lastName"], cid))
+
             c_elig, c_score, c_pos = score_conventional(subj, cand, confirmed_by_staff)
             if c_elig:
                 conv_ranked.append((c_score, c_pos, cand["lastName"], cid))
@@ -352,6 +360,7 @@ def main() -> int:
             if h_elig:
                 hyb_ranked.append((h_score, h_pos, h_w, h_sim, cand["lastName"], cid))
 
+        unit_ranked.sort(key=lambda x: (-x[0], x[1], x[2]))
         conv_ranked.sort(key=lambda x: (-round(x[0], 12), -x[1], x[2], x[3]))
         prof_ranked.sort(key=lambda x: (-round(x[0], 12), x[1], x[2]))
         res_ranked.sort(key=lambda x: (-round(x[0], 12), x[1], x[2]))
@@ -359,6 +368,7 @@ def main() -> int:
         ranking_latencies_ms.append((time.perf_counter() - t0) * 1000.0)
 
         rankings = {
+            "sameUnitBaseline": [x[-1] for x in unit_ranked],
             "conventional": [x[-1] for x in conv_ranked],
             "profileSemantic": [x[-1] for x in prof_ranked],
             "researchSemantic": [x[-1] for x in res_ranked],
@@ -404,6 +414,41 @@ def main() -> int:
 
     n = len(per_subject)
     cold_subjects = [s for s in per_subject if s["group"] == "cold_start_zero_pub"]
+    published_subjects = [s for s in per_subject if s["group"] != "cold_start_zero_pub"]
+
+    # Threshold sensitivity sweep on hybrid minCombinedScore
+    threshold_sweep: list[dict[str, Any]] = []
+    for cand_min in (0.18, 0.22, 0.28, 0.35):
+        mrrs = []
+        p5s = []
+        cov = 0
+        for subj_entry in subjects:
+            sid = subj_entry["staffId"]
+            subj = profiles_by_id[sid]
+            rel_g = {cid: int(info["grade"]) for cid, info in judgments.get(sid, {}).items()}
+            ranked = []
+            for cand in profiles:
+                if cand["id"] == sid:
+                    continue
+                ok, sc, ps, w, bsim = score_hybrid(
+                    subj, cand, prof_vecs, res_vecs, confirmed_by_staff, min_combined_score=cand_min
+                )
+                if ok:
+                    ranked.append((sc, ps, w, bsim, cand["lastName"], cand["id"]))
+            ranked.sort(key=lambda x: (-round(x[0], 12), -x[1], -round(x[2], 12), -round(x[3], 12), x[4], x[5]))
+            ids = [x[-1] for x in ranked]
+            if ids:
+                cov += 1
+            mrrs.append(reciprocal_rank(ids, rel_g))
+            p5s.append(precision_at_k(ids, rel_g, 5))
+        threshold_sweep.append(
+            {
+                "minCombinedScore": cand_min,
+                "precisionAt5": round(sum(p5s) / len(subjects), 4),
+                "mrr": round(sum(mrrs) / len(subjects), 4),
+                "subjectCoverage": round(cov / len(subjects), 4),
+            }
+        )
 
     overall: dict[str, dict[str, float]] = {}
     for m in methods:
@@ -428,6 +473,10 @@ def main() -> int:
                 sum(s["metrics"][m]["mrr"] for s in cold_subjects) / max(1, len(cold_subjects)),
                 4,
             ),
+            "publishedMrr": round(
+                sum(s["metrics"][m]["mrr"] for s in published_subjects) / max(1, len(published_subjects)),
+                4,
+            ),
             "crossDepartmentMrr": round(sum(cd_vals) / max(1, len(cd_vals)), 4),
             "crossFacultyMrr": round(sum(cf_vals) / max(1, len(cf_vals)), 4),
         }
@@ -436,7 +485,7 @@ def main() -> int:
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "datasetVersion": subjects_data["datasetVersion"],
-        "scopeNote": "Pilot collaborator recommendation evaluation on 16 fictional academic profiles (10 subjects, 3 cold-start zero-pub subjects). Formal evaluation belongs to Phase 18.",
+        "scopeNote": "Synthetic/fictional benchmark across 16 academic profiles (10 evaluation subjects including 3 cold-start 0-pub subjects) comparing 5 recommendation baselines in Phase 18 (not independent human faculty judgments).",
         "environment": {
             "platform": platform.platform(),
             "machine": platform.machine(),
@@ -464,16 +513,36 @@ def main() -> int:
             "perSubjectRankingMedianMs": round(sorted_lat[len(sorted_lat) // 2], 3),
             "perSubjectRankingMaxMs": round(sorted_lat[-1], 3),
         },
+        "thresholdSweep": threshold_sweep,
         "overallMetrics": overall,
         "subjects": per_subject,
     }
 
     results_dir = base_dir / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    (results_dir / "latest-collaborator-eval.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
-    print(json.dumps(report, indent=2))
+    payload = json.dumps(report, indent=2) + "\n"
+    (results_dir / "latest-collaborator-eval.json").write_text(payload, encoding="utf-8")
+    (results_dir / "phase18-collaborators-results.json").write_text(payload, encoding="utf-8")
+
+    with (results_dir / "phase18-collaborators-ablation.csv").open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow([
+            "method", "precisionAt5", "precisionAt10", "recallAt5", "recallAt10",
+            "mrr", "ndcgAt5", "ndcgAt10", "hitRateAt5",
+            "subjectCoverage", "candidateCoverage", "coldStartSubjectCoverage", "coldStartMrr",
+            "publishedMrr", "crossDepartmentMrr", "crossFacultyMrr",
+        ])
+        for m_key in methods:
+            row = overall[m_key]
+            writer.writerow([
+                m_key, row["precisionAt5"], row["precisionAt10"], row["recallAt5"], row["recallAt10"],
+                row["mrr"], row["ndcgAt5"], row["ndcgAt10"], row["hitRateAt5"],
+                row["subjectCoverage"], row["candidateCoverage"],
+                row["coldStartSubjectCoverage"], row["coldStartMrr"], row["publishedMrr"],
+                row["crossDepartmentMrr"], row["crossFacultyMrr"],
+            ])
+
+    print(payload)
     manager.shutdown()
     return 0
 

@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { PageContainer } from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";

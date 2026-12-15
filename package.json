@@ -20,6 +20,17 @@
     "intelligence:classification-status": "pnpm --filter @aspras/api intelligence:classification-status",
     "intelligence:eval:staff-search": "bash -c 'cd apps/intelligence && .venv/bin/python evaluation/staff-search/evaluate.py'",
     "intelligence:eval:collaborators": "bash -c 'cd apps/intelligence && .venv/bin/python evaluation/collaborators/evaluate.py'",
+    "evaluate:classification": "bash -c 'cd apps/intelligence && .venv/bin/python evaluation/classification/evaluate.py'",
+    "evaluate:keywords": "bash -c 'cd apps/intelligence && .venv/bin/python evaluation/keywords/evaluate.py'",
+    "evaluate:staff-search": "bash -c 'cd apps/intelligence && .venv/bin/python evaluation/staff-search/evaluate.py'",
+    "evaluate:collaborators": "bash -c 'cd apps/intelligence && .venv/bin/python evaluation/collaborators/evaluate.py'",
+    "evaluate:all": "bash -c 'cd apps/intelligence && .venv/bin/python evaluation/run_all.py'",
+    "benchmark": "pnpm --filter @aspras/api exec tsx ../../scripts/benchmark-phase18.ts",
+    "test:unit": "pnpm --filter @aspras/api test && pnpm --filter @aspras/web test && pnpm test:intelligence",
+    "test:integration": "pnpm --filter @aspras/api test:db",
+    "test:security": "pnpm --filter @aspras/api exec env NODE_ENV=test node --import tsx --test tests/security-and-authz.test.ts && pnpm --filter @aspras/web exec node --experimental-strip-types --test tests/security.test.mjs",
+    "test:coverage": "bash -c 'cd apps/api && NODE_ENV=test node --experimental-test-coverage --import tsx --test tests/*.unit.test.ts tests/api.test.ts tests/auth.test.ts tests/health.test.ts tests/organization.test.ts tests/profile.test.ts tests/public-*.test.ts tests/publications.test.ts tests/security-and-authz.test.ts tests/staff.test.ts tests/utils.test.ts'",
+    "test:e2e": "node tests/e2e/phase18-browser.mjs",
     "test:intelligence": "bash -c 'cd apps/intelligence && .venv/bin/python -m pytest -v'",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
@@ -37,5 +48,9 @@
     "admin:create": "pnpm --filter @aspras/api admin:create",
     "dev:invite-staff": "pnpm --filter @aspras/api dev:invite-staff",
     "auth:cleanup": "pnpm --filter @aspras/api auth:cleanup"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.0"
   }
 }

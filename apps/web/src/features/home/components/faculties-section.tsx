@@ -1,5 +1,5 @@
 import { ArrowRight, Building2, Layers, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { PublicSection } from "@/components/public/public-section";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +46,7 @@ export function FacultiesSection({ faculties }: FacultiesSectionProps) {
             const remainingDepts = Math.max(0, faculty.departments.length - visibleDepts.length);
 
             return (
-              <Card key={faculty.id} className="flex h-full flex-col justify-between">
+              <Card key={faculty.id} className="group flex h-full flex-col justify-between transition-interactive duration-normal hover:border-border-strong/50 hover:shadow-sm">
                 <CardHeader className="space-y-2 pb-3">
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="wrap-anywhere text-heading-5">
@@ -115,9 +115,9 @@ export function FacultiesSection({ faculties }: FacultiesSectionProps) {
                     size="sm"
                     className="px-0 text-primary hover:bg-transparent"
                   >
-                    <Link href={buildPublicStaffFilterHref({ facultyId: faculty.id })}>
+                    <Link href={buildPublicStaffFilterHref({ facultyId: faculty.id })} className="group/link">
                       View academic staff
-                      <ArrowRight aria-hidden="true" className="size-4" />
+                      <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-fast group-hover/link:translate-x-0.5" />
                     </Link>
                   </Button>
                 </CardFooter>

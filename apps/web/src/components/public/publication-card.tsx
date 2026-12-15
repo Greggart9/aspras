@@ -1,5 +1,5 @@
 import { ArrowRight, ExternalLink } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ export function PublicationCard({ publication }: PublicationCardProps) {
   const additionalAuthorCount = Math.max(0, publication.authors.length - visibleAuthors.length);
 
   return (
-    <Card className="flex h-full flex-col justify-between">
+    <Card className="group flex h-full flex-col justify-between transition-interactive duration-normal hover:border-border-strong/50 hover:shadow-sm">
       <CardHeader className="space-y-2 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">
@@ -93,9 +93,9 @@ export function PublicationCard({ publication }: PublicationCardProps) {
 
       <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <Button asChild variant="ghost" size="sm" className="px-0 text-primary hover:bg-transparent">
-          <Link href={`/publications/${publication.id}`}>
+          <Link href={`/publications/${publication.id}`} className="group/link">
             View publication
-            <ArrowRight aria-hidden="true" className="size-4" />
+            <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-fast group-hover/link:translate-x-0.5" />
           </Link>
         </Button>
 

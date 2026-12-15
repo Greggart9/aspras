@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, Search } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { useRouter } from "next/navigation";
 import { SelectField, type SelectOption } from "@/components/forms/select-field";
 import { Button } from "@/components/ui/button";

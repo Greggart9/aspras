@@ -21,9 +21,9 @@ export function CollaboratorRecommendationCard({
   const hasInterests = candidate.researchInterests.length > 0;
 
   return (
-    <Card className="flex h-full flex-col justify-between">
-      <CardHeader className="space-y-3 pb-3">
-        <div className="flex items-start gap-3">
+    <Card className="group flex h-full min-w-0 flex-col justify-between transition-interactive duration-normal hover:border-border-strong/50 hover:shadow-sm">
+      <CardHeader className="min-w-0 space-y-3 pb-3">
+        <div className="flex min-w-0 items-start gap-3">
           <UserAvatar
             name={candidate.displayName}
             src={candidate.photoUrl}
@@ -146,9 +146,9 @@ export function CollaboratorRecommendationCard({
           size="sm"
           className="px-0 text-primary hover:bg-transparent"
         >
-          <Link href={`/staff/${candidate.id}`}>
+          <Link href={`/staff/${candidate.id}`} className="group/link">
             View academic profile
-            <ArrowRight aria-hidden="true" className="size-4" />
+            <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-fast group-hover/link:translate-x-0.5" />
           </Link>
         </Button>
       </CardFooter>

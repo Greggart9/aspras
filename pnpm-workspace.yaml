@@ -4,6 +4,8 @@ packages:
 
 overrides:
   "@hookform/resolvers>effect": "^3.22.6"
+  "@prisma/config>effect": "^3.22.6"
+  "@prisma/config>deepmerge-ts": "^8.0.2"
   "next>postcss": "8.5.34"
 
 allowBuilds:

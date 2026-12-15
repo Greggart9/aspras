@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Building2, ChartNoAxesCombined, LayoutDashboard, Settings, UserRound, UsersRound } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -43,10 +43,12 @@ export function Navigation({
   const primary = items.filter((item) => !("section" in item) || item.section !== "footer");
   const footer = items.filter((item) => "section" in item && item.section === "footer");
 
+  const isPublicHorizontal = !isSidebar && !isVertical;
+
   function renderItem(item: Item) {
     const isActive = item.id === active?.item.id;
     const Icon = "icon" in item ? icons[item.icon] : undefined;
-    const link = (
+    const link = isPublicHorizontal ? (
       <Link
         href={item.href}
         onClick={(event) => {
@@ -56,17 +58,43 @@ export function Navigation({
         }}
         aria-current={isActive ? active.current : undefined}
         className={cn(
-          "inline-flex min-h-comfortable-control-height min-w-0 items-center gap-3 rounded-md px-3 py-2 text-body-md no-underline transition-surface duration-fast",
+          "inline-flex items-center rounded-xs py-1 text-body-md no-underline transition-colors duration-fast focus-visible:outline-offset-4",
+          isActive
+            ? "font-semibold text-primary hover:text-primary"
+            : "font-normal text-muted-foreground hover:font-medium hover:text-primary"
+        )}
+      >
+        <span className="inline-flex flex-col items-center">
+          <span aria-hidden="true" className="invisible h-0 overflow-hidden font-semibold select-none">
+            {item.label}
+          </span>
+          <span>{item.label}</span>
+        </span>
+      </Link>
+    ) : (
+      <Link
+        href={item.href}
+        onClick={(event) => {
+          if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+            onNavigate?.();
+          }
+        }}
+        aria-current={isActive ? active.current : undefined}
+        className={cn(
+          "inline-flex min-h-10 min-w-0 items-center gap-3 rounded-md px-3 py-2 text-body-md no-underline transition-surface duration-fast",
           isVertical && "w-full",
           collapsed && "w-comfortable-control-height justify-center px-0",
-          isActive
-            ? isSidebar ? "bg-sidebar-active font-semibold text-sidebar-active-foreground underline" : "bg-selected-background font-semibold text-link underline"
-            : isSidebar ? "text-sidebar-foreground hover:bg-sidebar-hover active:bg-sidebar-accent active:text-sidebar-accent-foreground"
-              : "text-foreground hover:bg-hover-background active:bg-active-background",
+          isSidebar
+            ? isActive
+              ? "bg-sidebar-active font-medium text-sidebar-active-foreground"
+              : "text-sidebar-foreground hover:bg-sidebar-hover active:bg-sidebar-accent active:text-sidebar-accent-foreground"
+            : isActive
+              ? "font-semibold text-primary"
+              : "text-muted-foreground hover:text-primary",
           isActive && collapsed && "ring-1 ring-inset ring-sidebar-active-foreground/70"
         )}
       >
-        {Icon && <Icon aria-hidden="true" className="size-5 shrink-0" />}
+        {Icon && <Icon aria-hidden="true" className="size-4.5 shrink-0" />}
         <span className={collapsed ? "sr-only" : "min-w-0 wrap-anywhere"}>{item.label}</span>
       </Link>
     );
@@ -93,7 +121,12 @@ export function Navigation({
         className
       )}
     >
-      <ul className={cn("flex gap-1", isVertical ? "flex-col" : "flex-wrap items-center")}>
+      <ul
+        className={cn(
+          "flex",
+          isVertical ? "flex-col gap-1" : isPublicHorizontal ? "flex-wrap items-center gap-7" : "flex-wrap items-center gap-2"
+        )}
+      >
         {primary.map(renderItem)}
       </ul>
       {footer.length > 0 && (

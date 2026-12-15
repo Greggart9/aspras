@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { SearchX } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
 import { EmptyState } from "@/components/shared/empty-state";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PageContainer } from "@/components/layout/page-container";

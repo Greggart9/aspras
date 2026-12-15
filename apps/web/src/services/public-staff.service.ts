@@ -6,6 +6,7 @@ import type {
   PublicStaffProfile,
   PublicStaffPublicationsResponse
 } from "@/features/staff/public-types";
+import { getServerApiBaseUrl } from "@/lib/server-api-url";
 import { apiClient } from "./api-client";
 
 export function buildPublicStaffApiQueryString(params: PublicStaffDirectoryParams): string {
@@ -62,7 +63,7 @@ export async function fetchPublicStaffPublications(
 }
 
 function getInternalApiBase(): string {
-  return (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000").replace(/\/+$/, "");
+  return getServerApiBaseUrl();
 }
 
 async function serverPublicGet<T>(

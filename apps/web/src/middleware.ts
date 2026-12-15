@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { buildLoginRedirectUrl } from "@/lib/redirect-safety";
+import { getServerApiBaseUrl } from "@/lib/server-api-url";
 
-const API_INTERNAL_URL = (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000").replace(/\/+$/, "");
+const API_INTERNAL_URL = getServerApiBaseUrl();
 
 const SESSION_COOKIE_CANDIDATES = [
   "__Host-aspras_session",
@@ -18,12 +20,9 @@ interface AuthMeEnvelope {
 }
 
 function redirectToLogin(request: NextRequest) {
-  const loginUrl = new URL("/login", request.url);
-  const requestedPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
-  if (requestedPath.startsWith("/") && !requestedPath.startsWith("//")) {
-    loginUrl.searchParams.set("next", requestedPath);
-  }
-  return NextResponse.redirect(loginUrl);
+  return NextResponse.redirect(
+    buildLoginRedirectUrl(request.url, request.nextUrl.pathname, request.nextUrl.search)
+  );
 }
 
 /**

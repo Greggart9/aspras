@@ -1,0 +1,100 @@
+# Render Blueprint for ASPRAS ($0 Free Tier deployment)
+# Deploy from GitHub -> Blueprints -> New Blueprint Instance.
+# Then paste secret values (sync: false) inside each service's Environment tab in Render.
+
+services:
+  - type: web
+    name: aspras-intelligence
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/intelligence/Dockerfile
+    dockerContext: ./apps/intelligence
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "8000"
+      - key: INTELLIGENCE_RUNTIME
+        value: onnx
+      - key: INTELLIGENCE_ONNX_FILE
+        value: onnx/model.onnx
+      - key: INTELLIGENCE_MODEL_ID
+        value: sentence-transformers/all-MiniLM-L6-v2
+      - key: INTELLIGENCE_MODEL_REVISION
+        value: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+      - key: INTELLIGENCE_DEVICE
+        value: cpu
+      - key: INTELLIGENCE_LOCAL_FILES_ONLY
+        value: "true"
+      - key: INTELLIGENCE_EAGER_LOAD
+        value: "true"
+      - key: INTELLIGENCE_BATCH_SIZE
+        value: "8"
+      - key: INTELLIGENCE_MAX_CONCURRENT_INFERENCES
+        value: "1"
+      - key: INTELLIGENCE_INTERNAL_SECRET
+        sync: false
+
+  - type: web
+    name: aspras-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "4000"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DB_HEALTH_TIMEOUT_MS
+        value: "5000"
+      - key: INTELLIGENCE_TIMEOUT_MS
+        value: "15000"
+      - key: INTELLIGENCE_REQUEST_TIMEOUT_MS
+        value: "60000"
+      - key: INTELLIGENCE_SEARCH_TIMEOUT_MS
+        value: "15000"
+      - key: INTELLIGENCE_MODEL_ID
+        value: sentence-transformers/all-MiniLM-L6-v2
+      - key: INTELLIGENCE_MODEL_REVISION
+        value: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+      - key: INTELLIGENCE_WORKER_ENABLED
+        value: "true"
+      - key: INTELLIGENCE_WORKER_CONCURRENCY
+        value: "1"
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: PROFILE_IMAGE_STORAGE_PROVIDER
+        value: cloudinary
+      - key: CLOUDINARY_FOLDER
+        value: aspras/profile-photos
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: INTELLIGENCE_URL
+        sync: false
+      - key: INTELLIGENCE_INTERNAL_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

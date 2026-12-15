@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, ExternalLink, FlaskConical, Tag } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/motion/curtain-link";
 import { PageContainer } from "@/components/layout/page-container";
 import { PublicationCard } from "@/components/public/publication-card";
 import { StatusBadge } from "@/components/shared/status-badge";

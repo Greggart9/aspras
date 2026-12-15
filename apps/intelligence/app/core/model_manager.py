@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from importlib import metadata as importlib_metadata
+from importlib import util as importlib_util
 from pathlib import Path
 import threading
 import time
@@ -10,6 +11,7 @@ from typing import Any, Sequence
 import numpy as np
 
 from app.core.config import Settings
+from app.core.onnx_backend import OnnxSentenceModel
 from app.utils.errors import IntelligenceError
 from app.utils.logging import get_logger, log_event
 
@@ -31,7 +33,16 @@ class ModelMetadata:
 
 def _installed_package_versions() -> dict[str, str]:
     versions: dict[str, str] = {}
-    for pkg in ("sentence-transformers", "torch", "transformers", "numpy", "scikit-learn", "fastapi"):
+    for pkg in (
+        "sentence-transformers",
+        "torch",
+        "transformers",
+        "onnxruntime",
+        "tokenizers",
+        "numpy",
+        "scikit-learn",
+        "fastapi",
+    ):
         try:
             versions[pkg] = importlib_metadata.version(pkg)
         except importlib_metadata.PackageNotFoundError:
@@ -39,7 +50,29 @@ def _installed_package_versions() -> dict[str, str]:
     return versions
 
 
-def resolve_device(configured_device: str) -> str:
+def resolve_runtime(configured_runtime: str) -> str:
+    requested = configured_runtime.strip().lower()
+    if requested in {"sentence_transformers", "onnx"}:
+        return requested
+
+    has_sbert = importlib_util.find_spec("sentence_transformers") is not None
+    if has_sbert:
+        return "sentence_transformers"
+
+    has_onnx = (
+        importlib_util.find_spec("onnxruntime") is not None
+        and importlib_util.find_spec("tokenizers") is not None
+    )
+    if has_onnx:
+        return "onnx"
+
+    return "sentence_transformers"
+
+
+def resolve_device(configured_device: str, *, runtime: str = "sentence_transformers") -> str:
+    if runtime == "onnx":
+        return "cpu"
+
     requested = configured_device.strip().lower()
     if requested == "cpu":
         return "cpu"
@@ -62,19 +95,45 @@ def resolve_device(configured_device: str) -> str:
     return "cpu"
 
 
-def resolve_model_snapshot(settings: Settings, *, local_files_only: bool) -> Path:
+def resolve_model_snapshot(
+    settings: Settings,
+    *,
+    local_files_only: bool,
+    runtime: str | None = None,
+) -> Path:
     from huggingface_hub import snapshot_download
 
-    return Path(snapshot_download(
-        repo_id=settings.model_id,
-        revision=settings.model_revision,
-        local_files_only=local_files_only,
-        ignore_patterns=["onnx/*", "openvino/*", "*.bin", "*.h5", "*.ot", "*.msgpack"],
-    ))
+    effective_runtime = resolve_runtime(runtime or settings.runtime)
+    if effective_runtime == "onnx":
+        return Path(
+            snapshot_download(
+                repo_id=settings.model_id,
+                revision=settings.model_revision,
+                local_files_only=local_files_only,
+                allow_patterns=[
+                    "config.json",
+                    "sentence_bert_config.json",
+                    "tokenizer.json",
+                    "tokenizer_config.json",
+                    "special_tokens_map.json",
+                    "vocab.txt",
+                    settings.onnx_file,
+                ],
+            )
+        )
+
+    return Path(
+        snapshot_download(
+            repo_id=settings.model_id,
+            revision=settings.model_revision,
+            local_files_only=local_files_only,
+            ignore_patterns=["onnx/*", "openvino/*", "*.bin", "*.h5", "*.ot", "*.msgpack"],
+        )
+    )
 
 
 class ModelManager:
-    """Thread-safe, bounded-concurrency Sentence Transformer lifecycle manager."""
+    """Thread-safe, bounded-concurrency Sentence Transformer / ONNX lifecycle manager."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -107,17 +166,28 @@ class ModelManager:
                 return self._metadata
 
             started = time.perf_counter()
-            resolved_device = resolve_device(self._settings.device)
+            resolved_runtime = resolve_runtime(self._settings.runtime)
+            resolved_device = resolve_device(self._settings.device, runtime=resolved_runtime)
             try:
-                from sentence_transformers import SentenceTransformer  # type: ignore
-
                 snapshot = resolve_model_snapshot(
-                    self._settings, local_files_only=self._settings.local_files_only
+                    self._settings,
+                    local_files_only=self._settings.local_files_only,
+                    runtime=resolved_runtime,
                 )
-                model = SentenceTransformer(
-                    str(snapshot), device=resolved_device, local_files_only=True,
-                    trust_remote_code=False, model_kwargs={"use_safetensors": True},
-                )
+
+                if resolved_runtime == "onnx":
+                    model: Any = OnnxSentenceModel(snapshot, onnx_file=self._settings.onnx_file)
+                else:
+                    from sentence_transformers import SentenceTransformer  # type: ignore
+
+                    model = SentenceTransformer(
+                        str(snapshot),
+                        device=resolved_device,
+                        local_files_only=True,
+                        trust_remote_code=False,
+                        model_kwargs={"use_safetensors": True},
+                    )
+
                 actual_dim = int(model.get_sentence_embedding_dimension())
                 if actual_dim != self._settings.embedding_dimension:
                     raise IntelligenceError(
@@ -148,6 +218,7 @@ class ModelManager:
                 log_event(
                     logger,
                     "model_loaded",
+                    runtime=resolved_runtime,
                     modelId=self._metadata.id,
                     modelRevision=self._metadata.revision,
                     dimension=self._metadata.dimension,
@@ -164,6 +235,7 @@ class ModelManager:
                 log_event(
                     logger,
                     "model_load_failed",
+                    runtime=resolved_runtime,
                     modelId=self._settings.model_id,
                     errorType=type(exc).__name__,
                 )

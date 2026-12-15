@@ -7,6 +7,9 @@ import {
   type CollaboratorRateLimitOptions
 } from "../collaborators/collaborators.routes";
 import type { CollaboratorService } from "../collaborators/collaborators.service";
+import type { AnalyticsExportService } from "../analytics/analytics-export.service";
+import { createStaffAnalyticsRouter } from "../analytics/analytics.routes";
+import type { AnalyticsService } from "../analytics/analytics.service";
 import { createSelfProfileRouter } from "./profile.routes";
 import type { ProfileService } from "./profile.service";
 import { createStaffController } from "./staff.controller";
@@ -23,6 +26,8 @@ export function createStaffRouter(deps: {
   profileService: ProfileService;
   collaboratorService?: CollaboratorService;
   collaboratorRateLimitOptions?: CollaboratorRateLimitOptions;
+  analyticsService?: AnalyticsService;
+  analyticsExportService?: AnalyticsExportService;
   photoMaxBytes: number;
   authenticate: RequestHandler;
 }) {
@@ -32,13 +37,22 @@ export function createStaffRouter(deps: {
 
   router.use(deps.authenticate);
 
-  // Static self-service collaborator & profile routes (/staff/me*) registered BEFORE admin-only /:id routes
+  // Static self-service collaborator, analytics & profile routes (/staff/me*) registered BEFORE admin-only /:id routes
   if (deps.collaboratorService) {
     router.use(
       "/me/collaborators",
       createCollaboratorRouter({
         service: deps.collaboratorService,
         rateLimitOptions: deps.collaboratorRateLimitOptions
+      })
+    );
+  }
+  if (deps.analyticsService && deps.analyticsExportService) {
+    router.use(
+      "/me",
+      createStaffAnalyticsRouter({
+        analyticsService: deps.analyticsService,
+        exportService: deps.analyticsExportService
       })
     );
   }

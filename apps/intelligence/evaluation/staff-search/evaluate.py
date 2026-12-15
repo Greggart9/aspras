@@ -14,6 +14,7 @@ evaluation with expanded queries belongs to Phase 18.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import csv
 import json
 import math
 from pathlib import Path
@@ -41,6 +42,13 @@ WEIGHTS = {
     "research": 0.25,
     "conventional": 0.25,
 }
+DEV_QUERY_IDS = {"q-01", "q-03", "q-05", "q-07", "q-12", "q-14", "q-16", "q-18"}
+DEV_WEIGHT_CANDIDATES = [
+    {"profile": 0.50, "research": 0.25, "conventional": 0.25},
+    {"profile": 0.60, "research": 0.20, "conventional": 0.20},
+    {"profile": 0.40, "research": 0.40, "conventional": 0.20},
+    {"profile": 0.34, "research": 0.33, "conventional": 0.33},
+]
 TITLE_PREFIX_RE = re.compile(
     r"^(?:prof\.?|professor|dr\.?|doctor|mr\.?|mrs\.?|ms\.?|engr\.?|assoc\.?\s+prof\.?)\s+",
     re.IGNORECASE,
@@ -264,7 +272,9 @@ def hybrid_rrf_fuse(
     conv_hits: list[dict[str, Any]],
     profile_hits: list[dict[str, Any]],
     research_hits: list[dict[str, Any]],
+    weights: dict[str, float] | None = None,
 ) -> list[dict[str, Any]]:
+    w = weights or WEIGHTS
     by_id: dict[str, dict[str, Any]] = {}
 
     def ensure(sid: str) -> dict[str, Any]:
@@ -280,19 +290,19 @@ def hybrid_rrf_fuse(
 
     for h in conv_hits:
         e = ensure(h["staffId"])
-        e["rrfScore"] += WEIGHTS["conventional"] / (RRF_K + h["rank"])
+        e["rrfScore"] += w["conventional"] / (RRF_K + h["rank"])
         e["convScore"] = h["score"]
         if h["isExactName"]:
             e["priorityTier"] = 0
 
     for h in profile_hits:
         e = ensure(h["staffId"])
-        e["rrfScore"] += WEIGHTS["profile"] / (RRF_K + h["rank"])
+        e["rrfScore"] += w["profile"] / (RRF_K + h["rank"])
         e["bestSim"] = max(e["bestSim"], h["similarity"])
 
     for h in research_hits:
         e = ensure(h["staffId"])
-        e["rrfScore"] += WEIGHTS["research"] / (RRF_K + h["rank"])
+        e["rrfScore"] += w["research"] / (RRF_K + h["rank"])
         e["bestSim"] = max(e["bestSim"], h["similarity"])
 
     items = list(by_id.values())
@@ -420,15 +430,17 @@ def main() -> int:
             research_vectors[p["id"]] = interest_vec
     research_embed_ms = round((time.perf_counter() - t_res) * 1000.0, 2)
 
-    # 3. Evaluate every query across all 4 methods
+    # 3. Evaluate every query across all 4 methods (tracking dev vs held_out cleanly)
     query_latencies_ms: list[float] = []
     per_query_results: list[dict[str, Any]] = []
+    cached_hits_by_query: dict[str, tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, int]]] = {}
 
     for q in queries:
         qid = q["id"]
         q_text = q["query"]
         q_filters = q.get("filters") or {}
         rel_grades = {sid: int(info["grade"]) for sid, info in judgments.get(qid, {}).items()}
+        split = "dev" if qid in DEV_QUERY_IDS else "held_out"
 
         tq = time.perf_counter()
         q_vec = embedding_service.generate_embeddings([EmbeddingInputItem(id=qid, text=q_text)]).items[0].embedding
@@ -439,6 +451,7 @@ def main() -> int:
         prof_hits = semantic_search(q_vec, profile_vectors, profiles, q_filters, PROFILE_THRESHOLD)
         res_hits = semantic_search(q_vec, research_vectors, profiles, q_filters, RESEARCH_THRESHOLD)
         hyb_hits = hybrid_rrf_fuse(conv_hits, prof_hits, res_hits)
+        cached_hits_by_query[qid] = (conv_hits, prof_hits, res_hits, rel_grades)
 
         rankings = {
             "conventional": [h["staffId"] for h in conv_hits],
@@ -463,6 +476,7 @@ def main() -> int:
         per_query_results.append(
             {
                 "id": qid,
+                "split": split,
                 "category": q["category"],
                 "query": q_text,
                 "filters": q_filters,
@@ -476,6 +490,31 @@ def main() -> int:
 
     methods = ["conventional", "profileSemantic", "researchSemantic", "hybrid"]
     overall = {m: summarize_metrics(per_query_results, m) for m in methods}
+    dev_queries = [q for q in per_query_results if q["split"] == "dev"]
+    held_out_queries = [q for q in per_query_results if q["split"] == "held_out"]
+    dev_summary = {m: summarize_metrics(dev_queries, m) for m in methods}
+    held_out_summary = {m: summarize_metrics(held_out_queries, m) for m in methods}
+
+    # Dev-only RRF weight ablation (held-out remains untouched)
+    dev_weight_sweep: list[dict[str, Any]] = []
+    for cand_w in DEV_WEIGHT_CANDIDATES:
+        pos_dev = [q for q in dev_queries if q["category"] != "no_match"]
+        mrr_sum = 0.0
+        ndcg5_sum = 0.0
+        for q in pos_dev:
+            ch, ph, rh, rel_g = cached_hits_by_query[q["id"]]
+            fused = [h["staffId"] for h in hybrid_rrf_fuse(ch, ph, rh, weights=cand_w)]
+            mrr_sum += reciprocal_rank(fused, rel_g)
+            ndcg5_sum += ndcg_at_k(fused, rel_g, 5)
+        n_pos = max(1, len(pos_dev))
+        dev_weight_sweep.append(
+            {
+                "weights": cand_w,
+                "devPositiveCount": len(pos_dev),
+                "mrr": round(mrr_sum / n_pos, 4),
+                "ndcgAt5": round(ndcg5_sum / n_pos, 4),
+            }
+        )
 
     def subset_mrr(cats: set[str]) -> dict[str, float]:
         sub = [q for q in per_query_results if q["category"] in cats]
@@ -484,11 +523,15 @@ def main() -> int:
             for m in methods
         }
 
+    # Cold-start vs published retrieval slice
+    cold_start_queries = [q for q in per_query_results if q["category"] in {"cold_start", "teaching", "experience"}]
+    published_queries = [q for q in per_query_results if q["category"] in {"research", "interdisciplinary", "semantic_paraphrase"}]
+
     sorted_lat = sorted(query_latencies_ms)
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "datasetVersion": profiles_data["datasetVersion"],
-        "scopeNote": "Pilot evaluation on 16 fictional academic staff profiles (5 cold-start) and 19 queries. Formal evaluation belongs to Phase 18.",
+        "scopeNote": "Synthetic/fictional benchmark over 16 academic staff profiles (5 cold-start 0-pub, 11 published) and 19 queries (8 stratified dev, 11 held_out); Phase 18 formal offline evaluation (not independent faculty annotations).",
         "environment": {
             "platform": platform.platform(),
             "machine": platform.machine(),
@@ -505,6 +548,8 @@ def main() -> int:
             "researchThreshold": RESEARCH_THRESHOLD,
             "rrfK": RRF_K,
             "weights": WEIGHTS,
+            "devCount": len(dev_queries),
+            "heldOutCount": len(held_out_queries),
         },
         "timings": {
             "modelLoadMs": model_load_ms,
@@ -514,7 +559,14 @@ def main() -> int:
             "queryEmbedMedianMs": round(sorted_lat[len(sorted_lat) // 2], 2),
             "queryEmbedMaxMs": round(sorted_lat[-1], 2),
         },
+        "devWeightSweep": dev_weight_sweep,
+        "devMetrics": dev_summary,
+        "heldOutMetrics": held_out_summary,
         "overallMetrics": overall,
+        "coldStartVsPublished": {
+            "coldStartFocused": {m: summarize_metrics(cold_start_queries, m) for m in methods},
+            "publishedResearchFocused": {m: summarize_metrics(published_queries, m) for m in methods},
+        },
         "categoryBreakdownsMrr": {
             "knownPerson": subset_mrr({"known_person"}),
             "conventional": subset_mrr({"conventional"}),
@@ -527,10 +579,26 @@ def main() -> int:
 
     results_dir = base_dir / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    (results_dir / "latest-staff-search-eval.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
-    print(json.dumps(report, indent=2))
+    payload = json.dumps(report, indent=2) + "\n"
+    (results_dir / "latest-staff-search-eval.json").write_text(payload, encoding="utf-8")
+    (results_dir / "phase18-staff-search-results.json").write_text(payload, encoding="utf-8")
+
+    with (results_dir / "phase18-staff-search-ablation.csv").open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow([
+            "split", "method", "precisionAt5", "precisionAt10",
+            "recallAt5", "recallAt10", "mrr", "ndcgAt5", "ndcgAt10", "hitRateAt5", "noMatchAccuracy",
+        ])
+        for split_label, summary_map in [("held_out", held_out_summary), ("dev", dev_summary), ("overall", overall)]:
+            for m_key in methods:
+                s = summary_map[m_key]
+                writer.writerow([
+                    split_label, m_key, s["precisionAt5"], s["precisionAt10"],
+                    s["recallAt5"], s["recallAt10"], s["mrr"], s["ndcgAt5"], s["ndcgAt10"],
+                    s["hitRateAt5"], s["noMatchAccuracy"],
+                ])
+
+    print(payload)
     manager.shutdown()
     return 0
 
