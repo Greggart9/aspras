@@ -10,7 +10,7 @@ export function AuthBrandPanel() {
       <PageContainer width="form" padding="none" spacing="section">
         <span
           aria-hidden="true"
-          className="inline-flex size-12 items-center justify-center rounded-lg border border-accent-editorial/40 bg-accent-editorial/10 text-accent-editorial"
+          className="inline-flex size-12 items-center justify-center rounded-lg border border-cta-border bg-cta-foreground/10 text-cta-foreground"
         >
           <GraduationCap className="size-6" />
         </span>
