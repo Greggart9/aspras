@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export interface PaginationProps {
   page: number;
@@ -36,7 +35,6 @@ export function Pagination({
               variant={number === current ? "default" : "ghost"}
               aria-label={`Page ${number}`}
               aria-current={number === current ? "page" : undefined}
-              className={cn(number === current && "underline")}
               disabled={disabled}
               onClick={number === current ? undefined : () => onPageChange(number)}
             >

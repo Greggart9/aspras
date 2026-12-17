@@ -140,11 +140,11 @@ export function NavigationTransitionProvider({ children }: { children: ReactNode
             ease: phase === "revealing" ? MOTION_EASE.enter : MOTION_EASE.exit
           }}
           style={{ transformOrigin: phase === "revealing" ? "top" : "bottom" }}
-          className="pointer-events-none fixed inset-0 z-100 bg-primary will-change-transform motion-reduce:hidden"
+          className="pointer-events-none fixed inset-0 z-100 bg-cta-surface will-change-transform motion-reduce:hidden"
         >
           {phase === "holding" && (
-            <div className="absolute inset-x-0 top-0 h-0.5 bg-primary-foreground/20 opacity-100 transition-opacity delay-300 starting:opacity-0">
-              <div className="h-full w-1/3 animate-pulse bg-primary-foreground/80" />
+            <div className="absolute inset-x-0 top-0 h-0.5 bg-cta-foreground/20 opacity-100 transition-opacity delay-300 starting:opacity-0">
+              <div className="h-full w-1/3 animate-pulse bg-cta-foreground/80" />
             </div>
           )}
         </motion.div>

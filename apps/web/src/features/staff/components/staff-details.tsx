@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import {
   AlertTriangle,
   ArrowLeft,
+  Camera,
   Mail,
   Pencil,
   UserCheck,
@@ -25,12 +26,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { routes } from "@/config/routes";
+import { ProfilePhotoEditor } from "@/features/profile/components/profile-photo-editor";
 import { StaffEditDialog } from "@/features/staff/components/staff-edit-dialog";
 import {
   useDeactivateStaff,
   useReactivateStaff,
+  useRemoveStaffPhoto,
   useSendStaffInvitation,
-  useStaffDetail
+  useStaffDetail,
+  useUploadStaffPhoto
 } from "@/features/staff/hooks/use-staff";
 import type { InvitationDeliveryStatus, StaffAccountStatus } from "@/features/staff/types";
 import { ApiError } from "@/services/api-client";
@@ -64,8 +68,11 @@ export function StaffDetails({ staffId }: { staffId: string }) {
   const inviteMutation = useSendStaffInvitation();
   const deactivateMutation = useDeactivateStaff();
   const reactivateMutation = useReactivateStaff();
+  const uploadPhotoMutation = useUploadStaffPhoto();
+  const removePhotoMutation = useRemoveStaffPhoto();
 
   const [editOpen, setEditOpen] = useState(false);
+  const [photoEditorOpen, setPhotoEditorOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"deactivate" | "reactivate" | null>(null);
   const [confirmError, setConfirmError] = useState<string | undefined>(undefined);
 
@@ -149,13 +156,22 @@ export function StaffDetails({ staffId }: { staffId: string }) {
         }
         description={`${staff.academicRank} · ${staff.department.name} · ${staff.staffCode}`}
         secondaryAction={
-          <Button
-            variant="outline"
-            onClick={() => setEditOpen(true)}
-            leadingIcon={<Pencil aria-hidden="true" className="size-4" />}
-          >
-            Edit information
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setPhotoEditorOpen(true)}
+              leadingIcon={<Camera aria-hidden="true" className="size-4" />}
+            >
+              {staff.avatarUrl ? "Update photo" : "Upload photo"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setEditOpen(true)}
+              leadingIcon={<Pencil aria-hidden="true" className="size-4" />}
+            >
+              Edit information
+            </Button>
+          </div>
         }
         primaryAction={
           staff.eligibility.canResendInvitation ? (
@@ -353,6 +369,20 @@ export function StaffDetails({ staffId }: { staffId: string }) {
       </Card>
 
       <StaffEditDialog open={editOpen} onOpenChange={setEditOpen} staff={staff} />
+
+      <ProfilePhotoEditor
+        open={photoEditorOpen}
+        onOpenChange={setPhotoEditorOpen}
+        displayName={staff.displayName}
+        currentPhotoUrl={staff.avatarUrl}
+        hasPhoto={Boolean(staff.avatarUrl)}
+        onUploadFile={async (file) => {
+          await uploadPhotoMutation.mutateAsync({ id: staff.id, file });
+        }}
+        onRemoveFile={async () => {
+          await removePhotoMutation.mutateAsync(staff.id);
+        }}
+      />
 
       <ConfirmationDialog
         open={Boolean(confirmAction)}

@@ -21,24 +21,24 @@ export function CollaboratorRecommendationCard({
   const hasInterests = candidate.researchInterests.length > 0;
 
   return (
-    <Card className="group flex h-full min-w-0 flex-col justify-between transition-interactive duration-normal hover:border-border-strong/50 hover:shadow-sm">
+    <Card className="group flex h-full min-w-0 flex-col justify-between transition-interactive duration-normal hover:-translate-y-0.5 hover:border-border-strong/50 hover:shadow-sm">
       <CardHeader className="min-w-0 space-y-3 pb-3">
         <div className="flex min-w-0 items-start gap-3">
           <UserAvatar
             name={candidate.displayName}
             src={candidate.photoUrl}
-            className="size-12 shrink-0"
+            className="size-12 shrink-0 ring-1 ring-border"
           />
           <div className="min-w-0 space-y-0.5">
-            <h3 className="wrap-anywhere text-heading-5 text-foreground">
+            <h3 className="wrap-anywhere font-serif text-heading-5 font-medium tracking-tight text-foreground">
               <Link
                 href={`/staff/${candidate.id}`}
-                className="underline-offset-4 hover:text-primary hover:underline"
+                className="transition-colors duration-fast hover:text-accent-editorial-ink"
               >
                 {candidate.displayName}
               </Link>
             </h3>
-            <p className="text-body-sm font-medium text-foreground">{candidate.academicRank}</p>
+            <p className="text-body-sm font-medium text-foreground/85">{candidate.academicRank}</p>
             <p className="truncate text-caption text-muted-foreground">
               {candidate.department.name} · {candidate.faculty.name}
             </p>
@@ -59,12 +59,11 @@ export function CollaboratorRecommendationCard({
 
           {relationship.sharedVerifiedPublicationCount > 0 ? (
             <Badge variant="secondary" className="font-normal">
-              Previous co-author · {relationship.sharedVerifiedPublicationCount} shared verified{" "}
-              {relationship.sharedVerifiedPublicationCount === 1 ? "publication" : "publications"}
+              Co-author · {relationship.sharedVerifiedPublicationCount} shared
             </Badge>
           ) : (
             <Badge variant="outline" className="font-normal text-muted-foreground">
-              No recorded co-authorship
+              New collaborator
             </Badge>
           )}
         </div>

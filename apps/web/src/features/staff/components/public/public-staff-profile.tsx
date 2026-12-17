@@ -120,7 +120,7 @@ export function PublicStaffProfileView({ profile }: PublicStaffProfileViewProps)
 
             <div className="min-w-0 flex-1 space-y-3">
               <div className="space-y-1">
-                <h1 className="wrap-anywhere text-heading-1 font-semibold tracking-tight text-foreground">
+                <h1 className="wrap-anywhere font-serif text-heading-1 font-medium tracking-tight text-foreground md:text-display-sm">
                   {profile.displayName}
                 </h1>
                 <p className="text-body-lg font-medium text-foreground">{profile.academicRank}</p>
@@ -151,7 +151,7 @@ export function PublicStaffProfileView({ profile }: PublicStaffProfileViewProps)
                     <Link
                       key={item}
                       href={buildPublicStaffFilterHref({ specialization: item })}
-                      className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-caption text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+                      className="whitespace-nowrap rounded-full border border-border bg-surface px-2.5 py-0.5 text-caption text-foreground transition-interactive duration-fast hover:border-border-strong hover:bg-hover-background"
                     >
                       {item}
                     </Link>

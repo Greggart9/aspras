@@ -24,7 +24,7 @@ import {
 } from "./profile.schema";
 import type { ProfileService } from "./profile.service";
 
-function createSinglePhotoUploadMiddleware(maxBytes: number): RequestHandler {
+export function createSinglePhotoUploadMiddleware(maxBytes: number): RequestHandler {
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Compass } from "lucide-react";
 
 export const INTELLIGENT_STAFF_SEARCH_EXAMPLES = [
   "who teaches power systems and renewable microgrids",
@@ -23,8 +23,8 @@ export function SearchExampleQueries({
       className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground"
       aria-label="Example natural-language academic expertise queries"
     >
-      <span className="inline-flex items-center gap-1 font-medium text-foreground">
-        <Sparkles aria-hidden="true" className="size-3.5 text-primary" />
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-foreground">
+        <Compass aria-hidden="true" className="size-3.5 text-accent-editorial-ink" />
         Try natural-language search:
       </span>
       {examples.map((example) => (
@@ -32,7 +32,7 @@ export function SearchExampleQueries({
           key={example}
           type="button"
           onClick={() => onSelect(example)}
-          className="rounded-full border border-border bg-surface px-3 py-1 text-left text-caption text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="max-w-full truncate whitespace-nowrap rounded-full border border-border bg-surface-raised px-3 py-1 text-left text-caption text-foreground transition-colors duration-fast hover:border-border-strong hover:bg-hover-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           &ldquo;{example}&rdquo;
         </button>

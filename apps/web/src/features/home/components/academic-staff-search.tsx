@@ -84,19 +84,19 @@ export function AcademicStaffSearch({
         role="search"
         aria-label="Search university academic staff"
         onSubmit={handleSubmit}
-        className="space-y-3 rounded-lg border border-border bg-surface-raised p-4 shadow-xs"
+        className="space-y-4 rounded-lg border border-border bg-surface-raised p-4 shadow-sm sm:p-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <StaffSearchMode value={searchMode} onChange={setSearchMode} compact />
           <span className="text-caption text-muted-foreground">
             {searchMode === "intelligent"
-              ? "Describe expertise, teaching, or research in natural language."
-              : "Match exact names, departments, specializations, or keywords."}
+              ? "Natural-language discovery across profiles and research."
+              : "Exact matching by name, department, or keyword."}
           </span>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_auto] md:items-end">
-          <div className="space-y-1.5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto] lg:items-end">
+          <div className="min-w-0 space-y-1.5 sm:col-span-2 lg:col-span-1">
             <Label htmlFor="public-staff-search-input" className="text-caption font-medium">
               Search academic staff
             </Label>
@@ -113,10 +113,10 @@ export function AcademicStaffSearch({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   searchMode === "intelligent"
-                    ? "e.g. who teaches renewable energy systems or machine learning..."
-                    : "Search by name, department, or expertise..."
+                    ? "e.g. renewable energy systems or machine learning..."
+                    : "Name, department, or specialization..."
                 }
-                className="h-10 pl-9"
+                className="pl-9"
               />
             </div>
           </div>
@@ -137,18 +137,18 @@ export function AcademicStaffSearch({
             placeholder="All departments"
           />
 
-          <Button type="submit" className="h-10 shrink-0 px-5">
+          <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto lg:px-5">
             Find staff
           </Button>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-caption text-muted-foreground">
-          <span>Filter directly into the university academic staff directory.</span>
+          <span>Filter directly into the academic staff directory.</span>
           <Link
             href={routes.publicPublications}
-            className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-foreground transition-colors duration-fast hover:text-accent-editorial-ink"
           >
-            Browse verified research publications
+            Browse verified publications
             <ArrowRight aria-hidden="true" className="size-3.5" />
           </Link>
         </div>
@@ -159,16 +159,23 @@ export function AcademicStaffSearch({
           className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground"
           aria-label="Quick expertise shortcuts"
         >
-          <span className="font-medium text-foreground">Explore expertise:</span>
-          {expertiseShortcuts.slice(0, 4).map((area) => (
+          <span className="font-medium text-foreground">Expertise:</span>
+          {expertiseShortcuts.slice(0, 3).map((area) => (
             <Link
               key={area.name}
               href={buildPublicStaffFilterHref({ specialization: area.name })}
-              className="rounded-full border border-border bg-surface px-3 py-1 text-caption text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+              className="max-w-full truncate whitespace-nowrap rounded-full border border-border bg-surface-raised px-3 py-1 text-caption text-foreground transition-interactive duration-fast hover:border-border-strong hover:bg-hover-background"
             >
               {area.name}
             </Link>
           ))}
+          <Link
+            href={routes.staffDirectory}
+            className="inline-flex items-center gap-1 whitespace-nowrap px-1.5 py-1 text-caption font-medium text-muted-foreground transition-colors duration-fast hover:text-foreground"
+          >
+            View all
+            <ArrowRight aria-hidden="true" className="size-3" />
+          </Link>
         </div>
       )}
     </div>

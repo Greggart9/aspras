@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Sparkles } from "lucide-react";
+import { Compass, Search } from "lucide-react";
 import type { PublicStaffSearchMode } from "@/features/staff/public-types";
 import { cn } from "@/lib/utils";
 
@@ -42,11 +42,11 @@ export function StaffSearchMode({
       <div
         role="radiogroup"
         aria-label="Academic staff search mode"
-        className="inline-flex flex-wrap items-center gap-1 rounded-md border border-border bg-surface p-1"
+        className="inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-border bg-surface p-1"
       >
         {MODE_OPTIONS.map((option) => {
           const isSelected = option.value === value;
-          const Icon = option.value === "intelligent" ? Sparkles : Search;
+          const Icon = option.value === "intelligent" ? Compass : Search;
           return (
             <button
               key={option.value}
@@ -55,10 +55,10 @@ export function StaffSearchMode({
               aria-checked={isSelected}
               onClick={() => onChange(option.value)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-caption font-medium transition-interactive duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isSelected
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  : "text-muted-foreground hover:bg-hover-background hover:text-foreground"
               )}
             >
               <Icon aria-hidden="true" className="size-3.5 shrink-0" />

@@ -76,3 +76,17 @@ export async function reactivateStaff(id: string): Promise<StaffDetail> {
   const res = await apiClient.post<ApiSuccessResponse<StaffDetail>>(`/staff/${id}/reactivate`);
   return res.data;
 }
+
+export async function uploadStaffPhoto(id: string, file: File): Promise<StaffDetail> {
+  const formData = new FormData();
+  formData.append("photo", file);
+  const res = await apiClient.put<ApiSuccessResponse<StaffDetail>>(`/staff/${id}/photo`, formData, {
+    timeoutMs: 20_000
+  });
+  return res.data;
+}
+
+export async function removeStaffPhoto(id: string): Promise<StaffDetail> {
+  const res = await apiClient.delete<ApiSuccessResponse<StaffDetail>>(`/staff/${id}/photo`);
+  return res.data;
+}

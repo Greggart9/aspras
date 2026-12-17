@@ -7,22 +7,22 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 
 export const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 rounded-md text-center text-body-md font-medium no-underline transition-interactive duration-fast not-disabled:active:scale-[0.985] disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:border-border aria-disabled:bg-disabled aria-disabled:text-disabled-foreground aria-busy:disabled:bg-loading-background aria-busy:disabled:text-loading-foreground",
+  "relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-center font-medium no-underline transition-interactive duration-fast not-disabled:active:scale-[0.985] disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:border-border aria-disabled:bg-disabled aria-disabled:text-disabled-foreground aria-busy:disabled:bg-loading-background aria-busy:disabled:text-loading-foreground",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground shadow-xs not-disabled:hover:bg-primary-hover not-disabled:active:bg-primary-active",
         secondary: "bg-secondary text-secondary-foreground not-disabled:hover:bg-secondary-hover not-disabled:active:bg-selected-background",
-        outline: "border border-border-strong/80 bg-background text-foreground shadow-xs not-disabled:hover:border-border-strong not-disabled:hover:bg-hover-background not-disabled:active:bg-active-background",
+        outline: "border border-border-strong/80 bg-surface-raised text-foreground shadow-xs not-disabled:hover:border-border-strong not-disabled:hover:bg-hover-background not-disabled:active:bg-active-background",
         ghost: "text-foreground not-disabled:hover:bg-hover-background not-disabled:active:bg-active-background",
         destructive: "bg-destructive text-destructive-solid-foreground shadow-xs not-disabled:hover:bg-destructive-hover not-disabled:active:bg-destructive-hover",
         link: "min-h-0 px-0 py-0 text-link not-disabled:hover:text-link-hover not-disabled:hover:underline"
       },
       size: {
-        default: "min-h-10 px-4 py-2",
-        sm: "min-h-9 px-3.5 py-1.5 text-body-sm",
-        lg: "min-h-11 px-5 py-2.5",
-        icon: "size-9 p-0"
+        default: "min-h-11 px-3.5 py-2 text-[0.8125rem] sm:min-h-10 sm:px-4 sm:text-body-md",
+        sm: "min-h-10 px-3 py-1.5 text-caption sm:min-h-9 sm:px-3.5 sm:text-body-sm",
+        lg: "min-h-11 px-4 py-2.5 text-body-sm sm:px-5 sm:text-body-md",
+        icon: "size-11 p-0 sm:size-9"
       }
     },
     defaultVariants: {
@@ -66,7 +66,7 @@ export function Button({
   function content(label: React.ReactNode) {
     return (
       <>
-        <span className={cn("inline-flex min-w-0 items-center justify-center gap-2", isLoading && "opacity-0")}>
+        <span className={cn("inline-flex min-w-0 items-center justify-center gap-2 whitespace-nowrap", isLoading && "opacity-0")}>
           {leadingIcon && <span aria-hidden="true" className="shrink-0">{leadingIcon}</span>}
           {label}
           {trailingIcon && <span aria-hidden="true" className="shrink-0">{trailingIcon}</span>}

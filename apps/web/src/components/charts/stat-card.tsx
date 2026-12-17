@@ -19,17 +19,17 @@ export function StatCard({ label, value, icon, description, comparisonPeriod, lo
   return (
     <Card {...props}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-body-sm font-medium text-muted-foreground">{label}</p>
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground">{label}</p>
         {icon && <span aria-hidden="true" className="text-muted-foreground/80">{icon}</span>}
       </div>
       {loading ? (
         <>
           <p role="status" className="sr-only">Loading {label}…</p>
-          <Skeleton aria-hidden="true" className="my-2 h-8 w-24" />
+          <Skeleton aria-hidden="true" className="my-2.5 h-9 w-24" />
         </>
       ) : (
         <>
-          <p className="my-1.5 wrap-anywhere text-heading-2 font-semibold tabular-nums text-foreground">{value}</p>
+          <p className="my-2 wrap-anywhere font-serif text-[2rem] leading-none font-normal tabular-nums text-foreground">{value}</p>
           {(trend || comparisonPeriod) && (
             <div className="flex flex-wrap items-center gap-2">
               {trend && (
@@ -42,7 +42,7 @@ export function StatCard({ label, value, icon, description, comparisonPeriod, lo
           )}
         </>
       )}
-      {description && <p className="mt-1.5 text-body-sm text-muted-foreground">{description}</p>}
+      {description && <p className="mt-2 text-body-sm text-muted-foreground">{description}</p>}
     </Card>
   );
 }

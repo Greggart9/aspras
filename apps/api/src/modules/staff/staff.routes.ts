@@ -1,7 +1,9 @@
-import { Router, type RequestHandler } from "express";
+import { Router, type Request, type RequestHandler, type Response } from "express";
 import { Role } from "@prisma/client";
 import { authorize } from "../../middleware/authorize";
-import { validateRequest } from "../../middleware/validate";
+import { getValidated, validateRequest } from "../../middleware/validate";
+import { sendSuccess } from "../../utils/api-response";
+import { AppError } from "../../utils/api-error";
 import {
   createCollaboratorRouter,
   type CollaboratorRateLimitOptions
@@ -10,7 +12,7 @@ import type { CollaboratorService } from "../collaborators/collaborators.service
 import type { AnalyticsExportService } from "../analytics/analytics-export.service";
 import { createStaffAnalyticsRouter } from "../analytics/analytics.routes";
 import type { AnalyticsService } from "../analytics/analytics.service";
-import { createSelfProfileRouter } from "./profile.routes";
+import { createSelfProfileRouter, createSinglePhotoUploadMiddleware } from "./profile.routes";
 import type { ProfileService } from "./profile.service";
 import { createStaffController } from "./staff.controller";
 import {
@@ -64,6 +66,8 @@ export function createStaffRouter(deps: {
     })
   );
 
+  const uploadSinglePhoto = createSinglePhotoUploadMiddleware(deps.photoMaxBytes);
+
   // All remaining routes under /staff require ADMIN authorization
   router.use(requireAdmin);
 
@@ -71,6 +75,53 @@ export function createStaffRouter(deps: {
   router.get("/summary", controller.getSummary);
   router.get("/", validateRequest({ query: staffListQuerySchema }), controller.list);
   router.get("/:id", validateRequest({ params: staffIdParamSchema }), controller.getById);
+  router.get(
+    "/:id/photo",
+    validateRequest({ params: staffIdParamSchema }),
+    async (req: Request, res: Response) => {
+      const { params } = getValidated<unknown, unknown, { id: string }>(res);
+      const staff = await deps.service.getById(params!.id);
+      const { buffer, mimeType } = await deps.profileService.getOwnPhoto(staff.userId);
+      res.status(200);
+      res.setHeader("Content-Type", mimeType);
+      res.setHeader("Content-Length", String(buffer.length));
+      res.setHeader("Cache-Control", "private, max-age=300");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+      res.setHeader("Content-Disposition", "inline");
+      res.send(buffer);
+    }
+  );
+  router.put(
+    "/:id/photo",
+    validateRequest({ params: staffIdParamSchema }),
+    uploadSinglePhoto,
+    async (req: Request, res: Response) => {
+      const { params } = getValidated<unknown, unknown, { id: string }>(res);
+      if (!req.file || !req.file.buffer) {
+        throw new AppError(
+          400,
+          "INVALID_IMAGE",
+          "Select a JPG, PNG, or WebP photograph to upload."
+        );
+      }
+      const staff = await deps.service.getById(params!.id);
+      await deps.profileService.uploadOwnPhoto(staff.userId, req.file.buffer);
+      const updated = await deps.service.getById(params!.id);
+      sendSuccess(res, updated, 200);
+    }
+  );
+  router.delete(
+    "/:id/photo",
+    validateRequest({ params: staffIdParamSchema }),
+    async (req: Request, res: Response) => {
+      const { params } = getValidated<unknown, unknown, { id: string }>(res);
+      const staff = await deps.service.getById(params!.id);
+      await deps.profileService.removeOwnPhoto(staff.userId);
+      const updated = await deps.service.getById(params!.id);
+      sendSuccess(res, updated, 200);
+    }
+  );
   router.post("/", validateRequest({ body: createStaffSchema }), controller.create);
   router.patch(
     "/:id",

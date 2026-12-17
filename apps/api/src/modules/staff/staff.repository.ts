@@ -8,6 +8,7 @@ import {
 } from "@prisma/client";
 import { AppError } from "../../utils/api-error";
 import { calculatePagination } from "../../utils/pagination";
+import { isValidProfilePhotoKey } from "../../integrations/storage/profile-photo.storage";
 import { assertActiveDepartmentLocked } from "../departments/department.repository";
 import {
   buildStaffDisplayName,
@@ -102,7 +103,10 @@ function toStaffListItemDto(row: StaffRow): StaffListItemDto {
     status: row.user.status,
     invitationStatus: row.user.invitationStatus,
     // Private profile photographs are served only via controlled media endpoints (never raw storage keys)
-    avatarUrl: null,
+    avatarUrl:
+      row.photoUrl && isValidProfilePhotoKey(row.photoUrl)
+        ? `/api/v1/staff/${row.id}/photo?v=${row.photoUrl.replace(/[^A-Za-z0-9]/g, "").slice(0, 12)}`
+        : null,
     eligibility,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString()

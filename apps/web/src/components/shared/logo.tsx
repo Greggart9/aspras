@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import { routes } from "@/config/routes";
 import { site } from "@/config/site";
 
-const logoVariants = cva("font-semibold no-underline", {
-  variants: { size: { sm: "text-body-sm", default: "text-body-md", lg: "text-heading-4" } },
+const logoVariants = cva("whitespace-nowrap font-serif font-medium tracking-tight no-underline", {
+  variants: { size: { sm: "text-body-md", default: "text-heading-5", lg: "text-heading-3" } },
   defaultVariants: { size: "default" }
 });
 
@@ -25,7 +25,7 @@ export function Logo({
       className={cn(logoVariants({ size }), (mark || compact) && "inline-flex items-center gap-2", className)}
     >
       {(mark || compact) && (
-        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-heading-6 text-primary-foreground">
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-md bg-primary font-serif text-heading-6 font-medium text-primary-foreground">
           A
         </span>
       )}

@@ -1,6 +1,4 @@
-import { BookOpen, Building2, Layers, Users } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
-import { Card, CardContent } from "@/components/ui/card";
 import type { PublicStatistics } from "@/features/home/types";
 
 export interface InstitutionalStatisticsProps {
@@ -12,57 +10,53 @@ const numberFormatter = new Intl.NumberFormat("en-US");
 export function InstitutionalStatistics({ statistics }: InstitutionalStatisticsProps) {
   const items = [
     {
-      label: "Public academic staff profiles",
+      label: "Public profiles",
       value: statistics.publicAcademicStaff,
-      description: "Active staff discoverable in the directory",
-      icon: Users
+      caption: "Discoverable academic staff"
     },
     {
       label: "Active faculties",
       value: statistics.activeFaculties,
-      description: "Academic faculties across the university",
-      icon: Building2
+      caption: "Colleges and faculties"
     },
     {
-      label: "Academic departments",
+      label: "Departments",
       value: statistics.activeDepartments,
-      description: "Active departments within university faculties",
-      icon: Layers
+      caption: "Accredited academic units"
     },
     {
-      label: "Verified research publications",
+      label: "Verified works",
       value: statistics.verifiedPublications,
-      description: "Administratively verified scholarly contributions",
-      icon: BookOpen
+      caption: "Peer-verified scholarship"
     }
   ] as const;
 
   return (
     <section
       aria-label="Institutional academic overview"
-      className="border-t border-border bg-surface py-10"
+      className="border-t border-border bg-surface py-10 md:py-12"
     >
       <PageContainer>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="list">
-          {items.map(({ label, value, description, icon: Icon }) => (
-            <li key={label} className="min-w-0">
-              <Card className="h-full bg-surface-raised">
-                <CardContent className="flex items-start justify-between gap-3 p-5">
-                  <div className="min-w-0 space-y-1">
-                    <p className="text-body-sm font-medium text-muted-foreground">{label}</p>
-                    <p className="text-heading-2 font-semibold tabular-nums text-foreground">
-                      {numberFormatter.format(value)}
-                    </p>
-                    <p className="text-caption text-muted-foreground">{description}</p>
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"
-                  >
-                    <Icon className="size-5" />
-                  </span>
-                </CardContent>
-              </Card>
+        <ul
+          className="grid grid-cols-2 divide-y divide-border sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+          role="list"
+        >
+          {items.map(({ label, value, caption }, idx) => (
+            <li
+              key={label}
+              className={`min-w-0 py-4 sm:py-3 ${
+                idx > 0 ? "lg:pl-8" : ""
+              } ${idx < items.length - 1 ? "lg:pr-8" : ""} ${
+                idx % 2 === 0 ? "pr-4 sm:pr-6" : "pl-4 sm:pl-6 lg:pl-8"
+              }`}
+            >
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+                {label}
+              </p>
+              <p className="mt-2 font-serif text-[2.25rem] leading-none font-normal tabular-nums tracking-tight text-foreground sm:text-[2.75rem]">
+                {numberFormatter.format(value)}
+              </p>
+              <p className="mt-1.5 text-caption text-muted-foreground">{caption}</p>
             </li>
           ))}
         </ul>

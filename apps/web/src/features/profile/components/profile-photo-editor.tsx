@@ -25,6 +25,8 @@ export interface ProfilePhotoEditorProps {
   displayName: string;
   currentPhotoUrl: string | null;
   hasPhoto: boolean;
+  onUploadFile?: (file: File) => Promise<void>;
+  onRemoveFile?: () => Promise<void>;
 }
 
 export function ProfilePhotoEditor({
@@ -32,15 +34,22 @@ export function ProfilePhotoEditor({
   onOpenChange,
   displayName,
   currentPhotoUrl,
-  hasPhoto
+  hasPhoto,
+  onUploadFile,
+  onRemoveFile
 }: ProfilePhotoEditorProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
+  const [customUploading, setCustomUploading] = useState(false);
+  const [customRemoving, setCustomRemoving] = useState(false);
 
   const uploadMutation = useUploadProfilePhoto();
   const removeMutation = useRemoveProfilePhoto();
+  const isUploading = uploadMutation.isPending || customUploading;
+  const isRemoving = removeMutation.isPending || customRemoving;
+  const isBusy = isUploading || isRemoving;
 
   const selectedFile = files[0] ?? null;
 
@@ -62,7 +71,7 @@ export function ProfilePhotoEditor({
   }
 
   function handleOpenChange(nextOpen: boolean) {
-    if (uploadMutation.isPending || removeMutation.isPending) return;
+    if (isBusy) return;
     if (!nextOpen) resetState();
     onOpenChange(nextOpen);
   }
@@ -71,7 +80,12 @@ export function ProfilePhotoEditor({
     if (!selectedFile) return;
     setServerError(null);
     try {
-      await uploadMutation.mutateAsync(selectedFile);
+      if (onUploadFile) {
+        setCustomUploading(true);
+        await onUploadFile(selectedFile);
+      } else {
+        await uploadMutation.mutateAsync(selectedFile);
+      }
       toast.success("Profile photograph updated.");
       resetState();
       onOpenChange(false);
@@ -81,13 +95,20 @@ export function ProfilePhotoEditor({
           ? error.message
           : "Unable to upload the photograph. Please try again.";
       setServerError(message);
+    } finally {
+      setCustomUploading(false);
     }
   }
 
   async function handleRemove() {
     setServerError(null);
     try {
-      await removeMutation.mutateAsync();
+      if (onRemoveFile) {
+        setCustomRemoving(true);
+        await onRemoveFile();
+      } else {
+        await removeMutation.mutateAsync();
+      }
       toast.success("Profile photograph removed.");
       resetState();
       onOpenChange(false);
@@ -98,6 +119,8 @@ export function ProfilePhotoEditor({
           : "Unable to remove the photograph right now.";
       setServerError(message);
       throw error;
+    } finally {
+      setCustomRemoving(false);
     }
   }
 
@@ -144,7 +167,7 @@ export function ProfilePhotoEditor({
                 setFiles(nextFiles);
               }}
               allowDrop
-              disabled={uploadMutation.isPending || removeMutation.isPending}
+              disabled={isBusy}
             />
 
             {serverError && <FormError>{serverError}</FormError>}
@@ -156,7 +179,7 @@ export function ProfilePhotoEditor({
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={uploadMutation.isPending || removeMutation.isPending}
+                  disabled={isBusy}
                   onClick={() => setConfirmRemoveOpen(true)}
                 >
                   Remove photograph
@@ -167,15 +190,15 @@ export function ProfilePhotoEditor({
               <Button
                 type="button"
                 variant="outline"
-                disabled={uploadMutation.isPending || removeMutation.isPending}
+                disabled={isBusy}
                 onClick={() => handleOpenChange(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="button"
-                disabled={!selectedFile || removeMutation.isPending}
-                isLoading={uploadMutation.isPending}
+                disabled={!selectedFile || isRemoving}
+                isLoading={isUploading}
                 onClick={handleUpload}
               >
                 Upload photograph

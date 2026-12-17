@@ -74,7 +74,7 @@ export function PublicPublicationDetailView({ publication }: PublicPublicationDe
             )}
           </div>
 
-          <h1 className="wrap-anywhere text-heading-1 font-semibold tracking-tight text-foreground">
+          <h1 className="wrap-anywhere font-serif text-heading-1 font-medium tracking-tight text-foreground md:text-display-sm">
             {publication.title}
           </h1>
 

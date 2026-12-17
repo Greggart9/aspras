@@ -17,14 +17,14 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "field-control group flex min-h-10 items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground",
+        "field-control group flex min-h-10 items-center justify-between gap-2 whitespace-nowrap text-left data-placeholder:text-muted-foreground [&>span]:truncate",
         className
       )}
       {...props}
     >
       {children}
       <SelectPrimitive.Icon asChild aria-hidden="true">
-        <ChevronDown className="size-4 text-muted-foreground transition-transform duration-fast group-data-[state=open]:rotate-180" />
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-fast group-data-[state=open]:rotate-180" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );

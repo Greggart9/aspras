@@ -2,6 +2,7 @@ import Link from "@/components/motion/curtain-link";
 import { DashboardBreadcrumbs } from "@/components/layout/dashboard-breadcrumbs";
 import { DashboardUserMenu, type DashboardUser } from "@/components/layout/dashboard-user-menu";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import type { DashboardNavItem } from "@/config/navigation.types";
 import type { PortalContext } from "@/config/roles";
@@ -31,10 +32,13 @@ export function DashboardHeader({
           navigation={navigation} trail={portal} currentLabel={currentBreadcrumb} pathnameOverride={pathnameOverride}
         />
       </div>
-      <Button asChild variant="ghost" size="sm" className="hidden shrink-0 sm:inline-flex">
-        <Link href={routes.home}>Public site</Link>
-      </Button>
-      {user && <DashboardUserMenu user={user} portal={portal} onSignOut={onSignOut} />}
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <ThemeToggle />
+        <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Link href={routes.home}>Public site</Link>
+        </Button>
+        {user && <DashboardUserMenu user={user} portal={portal} onSignOut={onSignOut} />}
+      </div>
     </header>
   );
 }

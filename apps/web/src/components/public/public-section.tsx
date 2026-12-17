@@ -29,7 +29,7 @@ export function PublicSection({
       id={id}
       aria-labelledby={headingId}
       className={cn(
-        "border-t border-border py-section-spacing",
+        "border-t border-border py-12 md:py-16 lg:py-20",
         muted ? "bg-surface" : "bg-background",
         className
       )}
@@ -38,7 +38,7 @@ export function PublicSection({
         <SectionReveal className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0 max-w-2xl space-y-1.5">
-              <h2 id={headingId} className="text-heading-2 font-semibold text-foreground">
+              <h2 id={headingId} className="font-serif text-heading-2 font-medium tracking-tight text-foreground md:text-display-sm">
                 {title}
               </h2>
               {description && (

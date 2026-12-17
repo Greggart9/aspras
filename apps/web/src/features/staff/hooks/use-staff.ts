@@ -14,8 +14,10 @@ import {
   getStaffById,
   listStaff,
   reactivateStaff,
+  removeStaffPhoto,
   sendStaffInvitation,
-  updateStaff
+  updateStaff,
+  uploadStaffPhoto
 } from "@/services/staff.service";
 
 export function useStaffList(params: StaffListQueryParams) {
@@ -88,6 +90,22 @@ export function useReactivateStaff() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => reactivateStaff(id),
+    onSuccess: (staff) => invalidateStaffAndOrgCounts(queryClient, staff.id)
+  });
+}
+
+export function useUploadStaffPhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => uploadStaffPhoto(id, file),
+    onSuccess: (staff) => invalidateStaffAndOrgCounts(queryClient, staff.id)
+  });
+}
+
+export function useRemoveStaffPhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => removeStaffPhoto(id),
     onSuccess: (staff) => invalidateStaffAndOrgCounts(queryClient, staff.id)
   });
 }

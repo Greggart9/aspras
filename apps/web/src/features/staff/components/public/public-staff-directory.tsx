@@ -536,7 +536,7 @@ export function PublicStaffDirectory({
             {directoryQuery.isLoading || isUpdating ? (
               <div
                 role="status"
-                className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+                className="grid gap-5 md:grid-cols-2"
                 aria-label="Loading academic staff cards"
               >
                 {Array.from({ length: 6 }).map((_, idx) => (
@@ -610,7 +610,7 @@ export function PublicStaffDirectory({
               </Card>
             ) : (
               <>
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-5 md:grid-cols-2">
                   {directoryData.items.map((staff) => (
                     <AcademicStaffCard key={staff.id} staff={staff} />
                   ))}

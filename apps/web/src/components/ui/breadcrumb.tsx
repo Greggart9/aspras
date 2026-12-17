@@ -17,7 +17,7 @@ export function BreadcrumbItem({ className, ...props }: ComponentProps<"li">) {
 
 export function BreadcrumbLink({ asChild, className, ...props }: ComponentProps<"a"> & { asChild?: boolean }) {
   const Component = asChild ? Slot : "a";
-  return <Component className={cn("text-link underline hover:text-link-hover", className)} {...props} />;
+  return <Component className={cn("whitespace-nowrap text-muted-foreground no-underline transition-colors duration-fast hover:text-foreground", className)} {...props} />;
 }
 
 export function BreadcrumbPage({ className, ...props }: ComponentProps<"span">) {
