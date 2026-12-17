@@ -30,4 +30,4 @@ USER node
 
 EXPOSE 4000
 
-CMD ["sh", "-c", "pnpm --filter @aspras/api db:deploy && node apps/api/dist/server.js"]
+CMD ["sh", "-c", "set -e; MIGRATE_URL=$(node -e 'const u=new URL(process.env.DIRECT_URL||process.env.DATABASE_URL);if(!process.env.DIRECT_URL)u.hostname=u.hostname.replace(/-pooler\\./,String.fromCharCode(46));process.stdout.write(u.toString())'); DATABASE_URL=\"$MIGRATE_URL\" pnpm --filter @aspras/api db:deploy; exec node apps/api/dist/server.js"]
